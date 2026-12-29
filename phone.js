@@ -2,7 +2,7 @@
 {
   const F = Film, T = F.T, { clamp, lerp, ramp, out, smooth, spring, bump } = F, YEL = '#ffd21f', BONE = '#f3ede0', INK = '#0a0f1e', DIM = '#8d97b5';
   const W = 1000, H = 2120, FONT = '"Atkinson Hyperlegible Next",Verdana,sans-serif';
-  const PTS = [[90, 1050], [295, 1000], [500, 1012], [705, 915], [910, 820]], AT = [22.4, 22.6, 22.8, 23.0, 23.2], UP = 23.4;
+  const VAL = [3, 3.4, 3.9, 4.5, 5], PTS = VAL.map((v, i) => [90 + i * 205, 1050 - (v - 3) * 115]), AT = [22.4, 22.6, 22.8, 23.0, 23.2], UP = 23.4;
   const hexPath = (x, cx, cy, r, round = 0.16) => { const p = Array.from({ length: 6 }, (_, i) => [cx + Math.cos(i * Math.PI / 3 - Math.PI / 2) * r, cy + Math.sin(i * Math.PI / 3 - Math.PI / 2) * r]); x.beginPath(); p.forEach((q, i) => { const a = p[(i + 5) % 6], b = p[(i + 1) % 6], m = (u, v, k) => [lerp(u[0], v[0], k), lerp(u[1], v[1], k)], s = m(q, a, round), e = m(q, b, round); i ? x.lineTo(...s) : x.moveTo(...s); x.quadraticCurveTo(q[0], q[1], ...e); }); x.closePath(); };
   F.hexPath = hexPath;
   const curve = k => { /* smooth line through the points, k 0..1 along x */
@@ -11,8 +11,8 @@
     const txt = (s, X, Y, z, w = 600, c = BONE, al = 'left', tr = -0.02) => { x.font = `${w} ${z}px ${FONT}`; x.fillStyle = c; x.textAlign = al; x.letterSpacing = tr * z + 'px'; x.fillText(s, X, Y); };
     x.globalAlpha = 1; const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#141c36'); g.addColorStop(1, '#0a0f1e'); x.fillStyle = g; x.fillRect(0, 0, W, H);
     const up = spring(t - UP, 2.4, 8), k = t < AT[0] ? 0.03 * ramp(t, 22.2, 22.4) : AT.reduce((a, h, i) => i && t >= AT[i - 1] ? (i - 1 + F.inout(ramp(t, AT[i - 1], h), 2)) / 4 : a, 0);
-    txt('Your average pull', 90, 470, 58, 600, DIM); const v = lerp(3, 5, smooth(k)); txt(v.toFixed(1).replace('.0', ''), 84, 680, 230, 800, BONE, 'left', -0.05);
-    x.globalAlpha = ramp(t, 22.15, 22.4); txt('of 10', 420, 680, 58, 600, DIM); x.globalAlpha = 1;
+    txt('Your average pull', 90, 470, 58, 600, DIM); const v = 3 + (1050 - curve(k)[1]) / 115; txt(v.toFixed(1), 84, 680, 230, 800, BONE, 'left', -0.05);
+    x.globalAlpha = ramp(t, 22.15, 22.4); txt('of 10', 440, 680, 58, 600, DIM); txt('Example data', 910, 680, 46, 400, DIM, 'right', 0); x.globalAlpha = 1;
     x.strokeStyle = 'rgba(160,176,220,.16)'; x.lineWidth = 3; [770, 870, 970, 1070].forEach(y => { x.beginPath(); x.moveTo(90, y); x.lineTo(910, y); x.stroke(); });
     /* the line is the same light that ran up her leg */
     const n = 90, head = curve(k); if (k > 0) {

@@ -3,7 +3,7 @@
    That gives real motion blur, focus blur, soft shadows and smooth edges.
    Units: 1 = 10 cm. y is up, the floor is y = 0. Everything must be a pure function of time. */
 {
-  const T = THREE, F = window.Film = { T, W: 1080, H: 1920, FPS: 30, DUR: 30, demos: {}, shots: [], shutter: 0.5, progress: null };
+  const T = THREE, F = window.Film = { T, W: 1080, H: 1920, FPS: 30, DUR: 34, demos: {}, shots: [], shutter: 0.5, progress: null };
   /* ---------- small tools everyone shares ---------- */
   F.clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
   F.lerp = (a, b, k) => a + (b - a) * k;

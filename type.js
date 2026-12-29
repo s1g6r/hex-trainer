@@ -73,9 +73,9 @@
   const CARDS = {
     /* the number is there with the light. The last line comes down like the cane does, on the same beat, and jolts the rest */
     fall: { from: 0, to: 3.58, fast: [[1.36, 1.62]], draw(X, t) {
-      const B = fit('1 in 4', 672), S = fit('people over 65', 672), y0 = 232 + B * 0.79, y1 = y0 + S * 0.97, y2 = y1 + S * 0.93, off = 1 - smooth(ramp(t, 3.28, 3.55)), hot = a => mix(BONE, [255, 255, 250], Math.exp(-Math.max(0, t - a) * 9)), d = t - 1.5, jolt = d < 0 ? 0 : 15 * Math.exp(-13 * d) * Math.cos(34 * d), tip = d < 0 ? 0 : 0.006 * Math.exp(-11 * d) * Math.cos(30 * d), v = F.in(ramp(t, 1.38, 1.5), 2.2), z = 0.99 + 0.01 * ramp(t, 0, 3.5);
-      about(X, L0, y2, z, tip, () => { X.translate(0, jolt); say(X, '1 in 4', L0, y0, B, { a: off, c: hot(0) }); say(X, 'people over 65', L0, y1, S, { a: ramp(t, 0.56, 0.62) * off, c: hot(0.6) });
-        if (t > 1.38) { const w = set('fall every year.').width * S; about(X, L0 + w / 2, y2, lerp(1.95, 1, v), 0.05 * (1 - v), () => say(X, 'fall every year.', L0, y2 - 120 * (1 - v), S, { a: ramp(t, 1.38, 1.46) * off, c: hot(1.5) })); if (d >= -0.001) say(X, 'CDC', L0 + w + 22, y2, 38, { w: 600, tr: 0.01, a: off * 0.8 }); } }); } },
+      const B = fit('1 in 4', 672), S = fit('people 65 or older', 672), y0 = 232 + B * 0.79, y1 = y0 + S * 0.97, y2 = y1 + S * 0.93, off = 1 - smooth(ramp(t, 3.28, 3.55)), hot = a => mix(BONE, [255, 255, 250], Math.exp(-Math.max(0, t - a) * 9)), d = t - 1.5, jolt = d < 0 ? 0 : 15 * Math.exp(-13 * d) * Math.cos(34 * d), tip = d < 0 ? 0 : 0.006 * Math.exp(-11 * d) * Math.cos(30 * d), v = F.in(ramp(t, 1.38, 1.5), 2.2), z = 0.99 + 0.01 * ramp(t, 0, 3.5);
+      about(X, L0, y2, z, tip, () => { X.translate(0, jolt); say(X, '1 in 4', L0, y0, B, { a: off, c: hot(0) }); say(X, 'people 65 or older', L0, y1, S, { a: ramp(t, 0.56, 0.62) * off, c: hot(0.6) });
+        if (t > 1.38) { const w = set('fall every year.').width * S; about(X, L0 + w / 2, y2, lerp(1.12, 1, v), 0, () => say(X, 'fall every year.', L0, y2 + 150 * (1 - v), S, { a: ramp(t, 1.38, 1.46) * off, c: hot(1.5) })); if (d >= -0.001) say(X, 'CDC', L0 + w + 22, y2, 38, { w: 600, tr: 0.01, a: off * 0.8 }); } }); } },
     /* the first word is leaning; the second comes up under it and sets it straight */
     helps: { from: 4.12, to: 5.76, fast: [[4.4, 4.75]], draw(X, t) {
       const S = fit('Exercise', 900), up = ramp(t, 4.42, 4.6), k = up < 1 ? 0 : 1, lift = t < 4.6 ? 0 : 1 - settle(t, 4.6, 3.2, 9), a = 1 - smooth(ramp(t, 5.58, 5.74)), lean = -0.03 * (1 - lift);
@@ -109,8 +109,8 @@
     parts: { from: 16.4, to: 17.72, fast: [[16.95, 17.09]], draw(X, t, W, H, k) {
       const C = (F.labelCues && F.labelCues.at) || LAB.at;
       label(X, t, 0, ['Feels', 'how hard,', 'how fast'], m => { m.y = 13 * settle(t, C[0], 5, 14); }, W, H, k);                                             // gives a little when touched
-      label(X, t, 1, ['Magnets', 'snap', 'them', 'together'], (m, g, L, j) => { const v = 1 - ramp(t, C[1] - 0.1, C[1]); m.x = (g.u - 0.5) * (v * 130 - 8 * settle(t, C[1], 9, 20)); m.y = (j - 1.5) * 34 * v; }, W, H, k);   // the letters jump together
-      label(X, t, 2, ['Non-slip', 'base'], m => { const v = ramp(t, C[2] - 0.06, C[2]); m.x = 60 * (1 - v); }, W, H, k); } },                                     // slides, then grips dead
+      label(X, t, 1, ['Magnetic'], (m, g, L, j) => { const v = 1 - ramp(t, C[1] - 0.1, C[1]); m.x = (g.u - 0.5) * (v * 130 - 8 * settle(t, C[1], 9, 20)); m.y = (j - 1.5) * 34 * v; }, W, H, k);   // the letters jump together
+      label(X, t, 2, ['Non-slip'], m => { const v = ramp(t, C[2] - 0.06, C[2]); m.x = 60 * (1 - v); }, W, H, k); } },                                     // slides, then grips dead
     /* thrown in, then the band takes up the slack. two lines, high in the frame, clear of the bead */
     fast: { from: 18.1, to: 20.45, fast: [[18.1, 18.4], [18.86, 19.2]], draw(X, t) {
       const S = fit('and it pulls harder.', 900), S1 = S, a = 1 - smooth(ramp(t, 20.26, 20.43)), y0 = 240 + S1 * 0.72, y1 = y0 + S * 0.98, hold = smooth(ramp(t, 19.1, 20.2)), wob = (at, f, d) => Math.sin(f * (t - at)) * Math.exp(-d * (t - at)), slack = t < 19 ? 1 - F.in(ramp(t, 18.87, 19), 1.7) : -0.12 * wob(19, 44, 12);
