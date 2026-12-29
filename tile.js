@@ -53,7 +53,7 @@
   const under = `{ vec3 N=normalize(vN3),V=normalize(vE); N=normalize(transpose(normalMatrix)*normal); float h=max(uDy-vP.y,.06),rr=dot(vP.xz,vP.xz),a2=1.7;
       float ff=a2/(a2+h*h+max(rr-1.2,0.)*1.2); vec3 Lv=normalize(vec3(-vP.x*.55,h,-vP.z*.55)); float nl=max(dot(N,Lv),0.)*.9+.1*max(N.y+.4,0.);
       outgoingLight+=uG*uK*diffuseColor.rgb*(1.-metalnessFactor*.75)*ff*nl*.9;
-      vec3 R=reflect(-V,N); if(R.y>.02){ vec2 q=vP.xz+R.xz*(h/R.y); float sp=.05+roughnessFactor*min(h,2.)*.9; float m=smoothstep(sp,-sp,sdH(q,1.25,.3)); vec3 F0=mix(vec3(.045),diffuseColor.rgb,metalnessFactor); float fr=pow(1.-max(dot(N,V),0.),5.); outgoingLight+=uG*uK*m*(.35+.65*glowP(q,0.))*(F0+(1.-F0)*fr*.7*(1.-roughnessFactor))*(1.-roughnessFactor*.55)*(1./(1.+h*.12)); } }`;
+      vec3 R=reflect(-V,N); if(R.y>.02){ vec2 q=vP.xz+R.xz*(h/R.y); float sp=.05+roughnessFactor*min(h,2.)*.9; float m=smoothstep(sp,-sp,sdH(q,1.25,.3)); vec3 F0=mix(vec3(.045),diffuseColor.rgb,metalnessFactor); float fr=pow(clamp(1.-dot(N,V),0.,1.),5.); outgoingLight+=uG*uK*m*(.35+.65*glowP(q,0.))*(F0+(1.-F0)*fr*.7*(1.-roughnessFactor))*(1.-roughnessFactor*.55)*(1./(1.+h*.12)); } }`;
 
   /* ---------- everything that all tiles share, made once ---------- */
   let S = null;
@@ -191,7 +191,7 @@
       head: gHead,
       roughnessmap_fragment: `{ roughnessFactor=.035+texture2D(roughnessMap,vRoughnessMapUv).g*.16; vec4 c=hc(vP.xz/.052); float e=sdH(vP.xz,1.3772,.405); float sz=.17*smoothstep(-.17,-.42,e); mdot=vP.y>.32?smoothstep(sz,sz-.05,length(c.xy))*step(.01,sz):0.; roughnessFactor=mix(roughnessFactor,.38,mdot*.8); frit=smoothstep(-.26,-.17,e); }`,
       normal_fragment_maps: `if(vP.y>.32){ vec4 c=hc(vP.xz/.052); float e=sdH(vP.xz,1.3772,.405),sz=.17*smoothstep(-.17,-.42,e),l=length(c.xy),k=smoothstep(sz+.02,sz-.03,l)*smoothstep(sz-.13,sz,l)*step(.01,sz); normal=normalize(normal+normalMatrix*vec3(c.x,0.,c.y)/max(l,.01)*k*-.22); }`,
-      opaque_fragment: `{ vec3 V=normalize(vE),N=normalize(vN3); float nv=abs(dot(N,V)),fr=pow(1.-nv,5.),e=sdH(vP.xz,1.3772,.405); float tt=uT*(1.-frit*.97); tt=pow(max(tt,1e-4),1./max(sqrt(1.-(1.-nv*nv)*.38),.3)); float side=1.-smoothstep(.2,.75,abs(N.y)); tt=mix(tt,uT*.55,side*uOpen);
+      opaque_fragment: `{ vec3 V=normalize(vE),N=normalize(vN3); float nv=min(abs(dot(N,V)),1.),fr=pow(clamp(1.-nv,0.,1.),5.),e=sdH(vP.xz,1.3772,.405); float tt=uT*(1.-frit*.97); tt=pow(max(tt,1e-4),1./max(sqrt(1.-(1.-nv*nv)*.38),.3)); float side=1.-smoothstep(.2,.75,abs(N.y)); tt=mix(tt,uT*.55,side*uOpen);
         vec3 C=uC*uOn; float ln=e+.055; float hal=exp(-abs(ln)*34.)*.5+exp(-abs(ln)*9.)*.13; outgoingLight+=C*hal*(vP.y>.3?1.:.4)*(1.+uPress*.5);
         outgoingLight+=C*side*(.32+.5*smoothstep(.29,.34,vP.y)); float ch=smoothstep(-.02,-.008,e)*(1.-side)*step(.3,vP.y); outgoingLight+=C*ch*.75;
         outgoingLight+=C*mdot*glowP(vP.xz,uPress)*.1*(1.-uOpen*.6);
