@@ -192,7 +192,7 @@
       P.phone.set({ t: 23.62 }); P.phone.group.position.set(3.75, 5.3 + 0.08 * Math.sin(t * 2.4), 2.6); P.phone.group.rotation.set(-0.04, lerp(-0.9, -0.3, out(ramp(t, 28.5, 29.2), 3)), 0.02);
       P.tiles.forEach((o, i) => tile(i, { on: i ? 0.3 * all : 0.95 + 0.4 * (b1 + all), press: i ? 0 : 1 }, 11, LY));
       P.leg.group.updateWorldMatrix(true, true); const q = P.leg.anchor.getWorldPosition(V()), a = V(0.9, 0.7, 0.9), p = P.phone.group.position.clone().add(V(-0.2, -0.6, 0.3));
-      const seg = t < 29.1 ? [a, V(0.6, 2.4, 2.2), V(-1.6, 3.4, 2.4), q, 28.62, 29.1] : t < 29.6 ? [q, V(-1.4, 7.0, 2.6), V(2.2, 7.4, 3.2), p, 29.12, 29.6] : [p, V(3.8, 2.2, 3.4), V(2.6, 1.0, 2.2), a, 29.62, 30.0]; bead(new T.CatmullRomCurve3(seg.slice(0, 4)), t < 30 ? ramp(t, seg[4], seg[5]) : 1 + (t - 30) * 3, YEL, 9);
+      const n = t < 29.1 ? 0 : t < 29.6 ? 1 : 2, [a0, a1] = [[28.62, 29.1], [29.12, 29.6], [29.68, 30]][n]; if (F.systemWays) bead(new T.CatmullRomCurve3(F.systemWays()[n]), t < 30 ? ramp(t, a0, a1) : 1 + (t - 30) * 3, YEL, 9);
     },
     cam(t) { const P = F.P; P.leg.group.updateWorldMatrix(true, true); const b = P.leg.anchor.getWorldPosition(V()).toArray(); return ride(t, [[28.5, { at: [b[0] + 1.0, b[1] + 1.5, b[2] + 10.8], look: [b[0], b[1] - 0.1, b[2]], fov: 33, focus: b, aperture: 0.12 }], [29.05, { at: [1.9, 6.6, 30.5], look: [0.55, 3.8, 0], fov: 33, focus: [0, 3, 1.4], aperture: 0.09 }, 'glide'], [30.3, { at: [1.2, 6.1, 29], look: [0.55, 3.8, 0], fov: 33, focus: [0, 3, 1.4], aperture: 0.09 }, 'line'], [30.5, { at: [0.6, 4.0, 15], look: [0.1, 0.6, 0], fov: 33, focus: [0, 0.5, 0], aperture: 0.06 }, 'dive']], shake(t, [[30, 0.6]], 0.05)); },
     look: t => hitLook(t, [[30, 0.7]], { exposure: 1.15, box: [0.5, 3.5, 0, 11] })
