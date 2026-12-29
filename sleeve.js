@@ -331,7 +331,7 @@
 
   /* ---------- seen alone ---------- */
   const floor = g => { const f = F.mesh(new T.CircleGeometry(40, 64), F.mat('#1a1d2b', 0.7)); f.rotation.x = -PI / 2; g.add(f); return g; }, look = (box, o = {}) => () => Object.assign({ env: 'night', bg: '#070a14', box, key: { at: [4, 7, 7], color: '#ffd9ae', power: 3.2, size: 0.16 }, rim: { at: [-6, 5, -6], color: '#9db6ff', power: 3, size: 0.12 }, dome: { color: '#8ea4e0', power: 1 } }, o);
-  const demo = (name, make, set, cam, lk) => { let L; F.demos[name] = { build() { L = F[make](); const g = floor(new T.Group()); g.add(L.group); return g; }, set: t => L.set(set(t)), cam, look: lk, part: () => L }; };
+  const made = {}, demo = (name, make, set, cam, lk) => { let L; F.demos[name] = { build() { const g = made[make] = made[make] || floor(new T.Group()); L = g.part = g.part || F[make](); g.add(L.group); return g; }, set: t => L.set(set(t)), cam, look: lk, part: () => L }; };
   const swell = t => F.inout(clamp(t / 2), 2), hit = t => F.bump(t, 0.5, 0.04, 0.35) + F.bump(t, 1.25, 0.04, 0.35);
   demo('leg', 'makeLeg', t => ({ angle: 0.5 - 0.5 * Math.cos(t * PI / 2), level: lerp(1, 9, swell(t)), pull: hit(t) * 0.8, spin: swell(t) * 5 }), () => ({ at: [7, 5.6, 17], look: [-0.4, 3.0, 0], fov: 32, aperture: 0.05, focus: [-1, 4, 1] }), look([0, 3, 0, 8]));
   demo('spool', 'makeLeg', t => ({ angle: 0.04, level: lerp(3, 8, swell(t)), pull: hit(t), flash: F.bump(t, 0.5, 0.04, 0.5), spin: swell(t) * 7 }), () => ({ at: [0.2, 4.9, 5.6], look: [-1.5, 4.4, 0.95], fov: 26, aperture: 0.06, focus: [-1.7, 4.6, 1.1] }), look([-1, 3.8, 0.6, 2.6]));
