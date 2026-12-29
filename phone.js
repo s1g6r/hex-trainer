@@ -10,7 +10,7 @@
   function draw(x, t) {
     const txt = (s, X, Y, z, w = 600, c = BONE, al = 'left', tr = -0.02) => { x.font = `${w} ${z}px ${FONT}`; x.fillStyle = c; x.textAlign = al; x.letterSpacing = tr * z + 'px'; x.fillText(s, X, Y); };
     x.globalAlpha = 1; const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#141c36'); g.addColorStop(1, '#0a0f1e'); x.fillStyle = g; x.fillRect(0, 0, W, H);
-    const up = spring(t - UP, 2.4, 8), k = t < AT[0] ? 0.03 * ramp(t, 22.2, 22.4) : AT.reduce((a, h, i) => i && t >= AT[i - 1] ? (i - 1 + F.inout(ramp(t, AT[i - 1], h), 2)) / 4 : a, 0);
+    const up = spring(t - UP, 2.4, 8), k = t < AT[0] ? 0.012 * ramp(t, 22.2, 22.4) : Math.max(0.012, 0) + 0.988 * AT.reduce((a, h, i) => i && t >= AT[i - 1] ? (i - 1 + F.inout(ramp(t, AT[i - 1], h), 2)) / 4 : a, 0);
     txt('Your average pull', 90, 470, 58, 600, DIM); const v = 3 + (1050 - curve(k)[1]) / 115; txt(v.toFixed(1), 84, 680, 230, 800, BONE, 'left', -0.05);
     x.globalAlpha = ramp(t, 22.15, 22.4); txt('of 10', 440, 680, 58, 600, DIM); txt('Example data', 910, 680, 46, 400, DIM, 'right', 0); x.globalAlpha = 1;
     x.strokeStyle = 'rgba(160,176,220,.16)'; x.lineWidth = 3; [770, 870, 970, 1070].forEach(y => { x.beginPath(); x.moveTo(90, y); x.lineTo(910, y); x.stroke(); });
