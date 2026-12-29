@@ -75,8 +75,8 @@
     /* the first word is leaning; the second comes up under it and sets it straight */
     helps: { from: 4.1, to: 5.92, fast: [[4.4, 4.75]], draw(X, t) {
       const S = fit('Exercise', 900), up = ramp(t, 4.42, 4.6), k = up < 1 ? 0 : 1, lift = t < 4.6 ? 0 : 1 - settle(t, 4.6, 3.2, 9), a = 1 - smooth(ramp(t, 5.68, 5.9)), lean = -0.052 * (1 - lift);
-      X.save(); X.translate(990, 640); X.rotate(lean); X.translate(-990, -640); say(X, 'Exercise', L0, 640 + 26 * (1 - lift) * 0.6, S, { a: a * smooth(ramp(t, 4.12, 4.3)) }); X.restore();
-      say(X, 'helps.', L0, 640 + S * 0.93 + (k ? -7 * settle(t, 4.6, 3.2, 9) : 210 * (1 - out(up, 1.6))), S, { a: a * smooth(ramp(t, 4.42, 4.52)) }); } },
+      X.save(); X.translate(990, 640); X.rotate(lean); X.translate(-990, -640); say(X, 'Exercise', L0, 640 - 6 * settle(t, 4.6, 3.2, 12), S, { a: a * smooth(ramp(t, 4.12, 4.3)) }); X.restore();
+      say(X, 'helps.', L0, 640 + S * 0.93 + (k ? 0 : 210 * (1 - F.in(up, 1.4))) + 6 * (k ? 1 - settle(t, 4.6, 3.2, 9) : 0) - 6, S, { a: a * smooth(ramp(t, 4.42, 4.52)) }); } },
     /* arrives with no effort at all, then the power goes */
     boring: { from: 5.98, to: 7.62, draw(X, t) {
       const S = fit('boring.', 900), die = smooth(ramp(t, 7.12, 7.58)), a = ramp(t, 5.98, 6.04), grey = mix(BONE, [120, 122, 132], smooth(ramp(t, 6.8, 7.35)));
@@ -107,8 +107,8 @@
       const S = fit('and it pulls', 900), B = fit('harder.', 900), S1 = fit('Press fast,', 900), a = 1 - smooth(ramp(t, 20.6, 20.8)), y0 = 470;
       say(X, 'Press fast,', L0, y0, S1, { a, move: (m, g) => { const at = 18.2 + (1 - g.u) * 0.03, v = 1 - ramp(t, at - 0.11, at); m.x = v > 0 ? -1080 * v : 26 * Math.sin(38 * (t - at)) * Math.exp(-15 * (t - at)); m.k = v > 0 ? -0.22 : 0.12 * Math.sin(38 * (t - at)) * Math.exp(-15 * (t - at)); m.a = v >= 1 ? 0 : 1; } });
       const slack = at => t < at ? 1 - F.in(ramp(t, at - 0.13, at), 1.7) : -0.12 * Math.sin(44 * (t - at)) * Math.exp(-12 * (t - at));
-      say(X, 'and it pulls', L0, y0 + S * 1.02, S, { a: a * ramp(t, 18.87, 18.96), move: (m, g) => { m.x = slack(19) * 150 * (g.u - 0); } });
-      const hold = smooth(ramp(t, 19.1, 20.5)); say(X, 'harder.', L0, y0 + S * 1.02 + B * 0.86, B, { a: a * ramp(t, 18.9, 18.98), move: (m, g) => { m.x = (slack(19.06) * 210 - 30 * hold) * g.u + Math.sin(t * 190 + g.i) * 0.9 * hold * (1 - ramp(t, 20.4, 20.6)); m.sx = 1 - 0.034 * hold; } }); } },
+      say(X, 'and it pulls', L0, y0 + S * 1.02, S, { a: a * ramp(t, 18.87, 18.96), move: (m, g) => { m.x = slack(19) * 85 * (g.u - 0); } });
+      const hold = smooth(ramp(t, 19.1, 20.5)); say(X, 'harder.', L0, y0 + S * 1.02 + B * 0.86, B, { a: a * ramp(t, 18.9, 18.98), move: (m, g) => { m.x = (slack(19.06) * 95 - 30 * hold) * g.u + Math.sin(t * 190 + g.i) * 0.9 * hold * (1 - ramp(t, 20.4, 20.6)); m.sx = 1 - 0.034 * hold; } }); } },
     /* the same words let go: spacing loosens, nothing hits */
     slow: { from: 20.9, to: 21.94, draw(X, t) {
       const S = fit('Slow down,', 860), B = fit('and it eases off.', 860), k = out(ramp(t, 20.92, 21.9), 2.4), a = smooth(ramp(t, 20.92, 21.06)) * (1 - smooth(ramp(t, 21.78, 21.92)));
@@ -128,7 +128,7 @@
   };
   /* one word, cut on the beat, knocked by it and at rest within a few frames */
   function beat(word, at, al, x, y, hit) {
-    return { from: at - 0.001, to: at + 0.499, fast: [[at, at + 0.1]], draw(X, t) { const S = Math.min(350, fit(word, 900)), k = settle(t, at, 5, 17), h = hit(t); X.save(); X.translate(x + (h.x || 0) * k, y + (h.y || 0) * k * 0.4); X.scale(1 + (h.sx || 0) * k, 1 + (h.sy || 0) * k); X.translate(-x, -y); say(X, word, x, y, S, { al, move: h.bend ? (m, g, L) => { const u = g.u - 0.5; m.r = h.bend * k * (u > 0 ? 1 : -1); m.y = Math.abs(u) * S * L.width * Math.abs(h.bend) * k * (h.bend > 0 ? 1 : -1); } : null }); X.restore(); } };
+    return { from: at - 0.001, to: at + 0.499, fast: [[at, at + 0.1]], draw(X, t) { const S = Math.min(410, fit(word, 900)), k = settle(t, at, 5, 17), h = hit(t); X.save(); X.translate(x + (h.x || 0) * k, y + (h.y || 0) * k * 0.4); X.scale(1 + (h.sx || 0) * k, 1 + (h.sy || 0) * k); X.translate(-x, -y); say(X, word, x, y, S, { al, move: h.bend ? (m, g, L) => { const u = g.u - 0.5; m.r = h.bend * k * (u > 0 ? 1 : -1); m.y = Math.abs(u) * S * L.width * Math.abs(h.bend) * k * (h.bend > 0 ? 1 : -1); } : null }); X.restore(); } };
   }
   F.typeCards = CARDS;
   let layer = null; const k0 = { s: 1, x: 0, y: 0 };
@@ -164,11 +164,13 @@
     });
   };
   const solids = new Map(), inside = (p, l) => { let c = false; for (let i = 0, j = l.length - 1; i < l.length; j = i++) if ((l[i][1] > p[1]) !== (l[j][1] > p[1]) && p[0] < (l[j][0] - l[i][0]) * (p[1] - l[i][1]) / (l[j][1] - l[i][1]) + l[i][0]) c = !c; return c; };
+  /* drop points that sit on a straight run, so the flat faces fill cleanly */
+  const thin = l => { let s = 0, best = 1e9; l.forEach((p, i) => { if (p.x + p.y < best) { best = p.x + p.y; s = i; } }); l = [...l.slice(s), ...l.slice(0, s)]; const keep = [0], off = (p, a, b) => Math.abs((b.x - a.x) * (a.y - p.y) - (a.x - p.x) * (b.y - a.y)) / (Math.hypot(b.x - a.x, b.y - a.y) || 1); let a = 0; for (let j = 2; j < l.length; j++) { let bad = false; for (let i = a + 1; i < j && !bad; i++) bad = off(l[i], l[a], l[j]) > 3e-5; if (bad) { a = j - 1; keep.push(a); } } keep.push(l.length - 1); return keep.map(i => l[i]); };
   const solid = (ch, S, D) => {
     const key = ch + S + '|' + D; if (solids.has(key)) return solids.get(key); const loops = trace(ch), pos = [], nor = [], uv = [], idx = [], z2 = D / 2, B = EDGE, SEG = 6, put = (x, y, z, nx, ny, nz, u, v) => { pos.push(x * S, y * S, z * S); nor.push(nx, ny, nz); uv.push(u / 0.55, v / 0.55); return pos.length / 3 - 1; };
     const rows = []; for (let i = 0; i <= SEG; i++) { const a = (1 - i / SEG) * Math.PI / 2; rows.push([B * (1 - Math.cos(a)), z2 - B * (1 - Math.sin(a)), Math.cos(a), Math.sin(a)]); } for (let i = 0; i <= SEG; i++) { const a = i / SEG * Math.PI / 2; rows.push([B * (1 - Math.cos(a)), -z2 + B * (1 - Math.sin(a)), Math.cos(a), -Math.sin(a)]); }
     for (const l of loops) { const n = l.length, st = pos.length / 3; for (const [o, z, c, s] of rows) for (let i = 0; i <= n; i++) { const p = l[i % n]; put(p[0] - p[2] * o, p[1] - p[3] * o, z, p[2] * c, p[3] * c, s, i * STEP, z + 0.31); } for (let r = 0; r < rows.length - 1; r++) for (let i = 0; i < n; i++) { const a = st + r * (n + 1) + i, b = a + n + 1; idx.push(a, b, a + 1, a + 1, b, b + 1); } }
-    for (const o of loops.filter(l => l.area > 0)) { const hs = loops.filter(l => l.area < 0 && inside(l[0], o)), V = l => l.map(p => new T.Vector2(p[0] - p[2] * B, p[1] - p[3] * B)), all = [V(o), ...hs.map(V)], tri = T.ShapeUtils.triangulateShape(all[0], all.slice(1)), flat = all.flat(); for (const s of [1, -1]) { const st = pos.length / 3; flat.forEach(p => put(p.x, p.y, z2 * s, 0, 0, s, p.x, p.y)); tri.forEach(([a, b, c]) => s > 0 ? idx.push(st + a, st + b, st + c) : idx.push(st + a, st + c, st + b)); } }
+    for (const o of loops.filter(l => l.area > 0)) { const hs = loops.filter(l => l.area < 0 && inside(l[0], o)), V = l => thin(l.map(p => new T.Vector2(p[0] - p[2] * (B - 2e-4), p[1] - p[3] * (B - 2e-4)))), all = [V(o), ...hs.map(V)], tri = T.ShapeUtils.triangulateShape(all[0], all.slice(1)), flat = all.flat(); for (const s of [1, -1]) { const st = pos.length / 3; flat.forEach(p => put(p.x, p.y, z2 * s, 0, 0, s, p.x, p.y)); tri.forEach(([a, b, c]) => s > 0 ? idx.push(st + a, st + b, st + c) : idx.push(st + a, st + c, st + b)); } }
     const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(nor, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); g.setIndex(idx); solids.set(key, g); return g;
   };
   let skin = null; const plaster = () => {
@@ -180,9 +182,9 @@
   };
   F.makeLetters = (text, height = 6) => {
     const { relief, tone } = plaster(), group = new T.Group(), S = height / 0.668, D = 0.2, L = set(text, 800, -0.012), U = { glowK: { value: 0 }, glowH: { value: height } };
-    const mat = F.mat('#f3ede0', 0.86, { map: tone, bumpMap: relief, bumpScale: 0.075, roughnessMap: null, sheen: 0.25, sheenRoughness: 0.9, sheenColor: new T.Color('#fff4e2') });
+    const mat = F.mat('#f3ede0', 0.86, { map: tone, bumpMap: relief, bumpScale: 0.16, roughnessMap: null, sheen: 0.25, sheenRoughness: 0.9, sheenColor: new T.Color('#fff4e2') });
     /* glow: yellow light from the tiles at their feet. It falls on faces that look down at it and dies away with height */
-    mat.onBeforeCompile = s => { Object.assign(s.uniforms, U); s.vertexShader = 'varying vec3 vP0,vN0;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvP0=position;vN0=normal;'); s.fragmentShader = 'varying vec3 vP0,vN0;uniform float glowK,glowH;\n' + s.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n{vec3 n0=normalize(vN0);vec2 l=vec2(.03,.42)-vP0.yz/glowH;float d2=dot(l,l)+.012;float k=max(dot(n0.yz,l),0.)/d2*.34+.045/(d2+.12);totalEmissiveRadiance+=diffuseColor.rgb*vec3(1.,.64,.05)*k*glowK;}'); };
+    mat.onBeforeCompile = s => { Object.assign(s.uniforms, U); s.vertexShader = 'varying vec3 vP0,vN0;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvP0=position;vN0=normal;'); s.fragmentShader = 'varying vec3 vP0,vN0;uniform float glowK,glowH;\n' + s.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n{vec3 n0=normalize(vN0);vec2 l=vec2(.03,.4)-vP0.yz/glowH;float d2=dot(l,l)+.012;float k=max(dot(n0.yz,l),0.)/(d2+.05)*.2*exp(-vP0.y/glowH*1.6)+.018/(d2+.1);totalEmissiveRadiance+=diffuseColor.rgb*vec3(1.,.64,.05)*k*glowK;}'); };
     const parts = L.g.map(g => { const o = F.mesh(solid(g.c, S, D), mat, (g.x - L.width / 2) * S, 0, 0); o.userData.lean = (rnd(g.i + 3) - 0.5) * 0.05; o.userData.turn = (rnd(g.i + 5) - 0.5) * 0.07; group.add(o); return o; });
     const n = parts.length, span = 0.56;
     const api = { group, width: L.width * S, depth: D * S, set({ rise = 1, glow = 0 } = {}) { U.glowK.value = glow; for (let i = 0; i < n; i++) { const o = parts[i], a = n > 1 ? (1 - span) * i / (n - 1) : 0, x = ramp(rise, a, a + span), e = x < 1 ? inout(x, 2.3) : 1, up = e + 0.012 * Math.sin(Math.PI * ramp(x, 0.72, 1)); o.visible = x > 0; o.position.y = -height * 1.06 * (1 - up); o.rotation.z = o.userData.lean * (1 - e); o.rotation.y = o.userData.turn * (1 - e); } } }; api.set({ rise: 0, glow: 0 }); return api;
