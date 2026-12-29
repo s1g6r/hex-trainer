@@ -119,7 +119,7 @@
       QUICK.forEach(([i, h]) => { const d = tt - h; if (d < 0 || d > 0.4) return; const k = out(d / 0.4, 3); line(x, hexAt(...HOME[i], 1.74 + 1.5 * k, TOP), 6 * (1 - k) + 2, BONE, A * (1 - ramp(d, 0.1, 0.4)), { close: true, glow: 20 * (1 - k), glowC: YEL }); });
     });
     /* the score jumps off the tile, solid, and hangs beside the leg */
-    STEPS.forEach(([i, h, , s, em, tx, ty, end, yaw], n) => { const d = tt - h; if (d < 0) return; const from = P(HOME[i][0], TOP + 0.4, HOME[i][1]) || [tx, ty]; if (tt < end) { const k = Math.min(1.07, pop(d, 4, 13)), g = out(d / 0.13, 2.4), off = n === 4 ? 0 : IN(ramp(tt, end - 0.12, end), 2), z = em * k * (1 - 0.55 * off) * (1 + 0.03 * ramp(tt, h, end)); solid(X, s, z, lerp(from[0], tx, g), lerp(from[1], ty, g) - 70 * off, yaw * (1 + 2.2 * Math.exp(-d * 9)) * Math.cos(d * 9 * Math.exp(-d * 3)) , 1 - off, Math.exp(-d * 10)); } else if (n === 4) shards(X, s, em * 1.03, tx, ty, yaw, tt - end); });
+    STEPS.forEach(([i, h, , s, em, tx, ty, end, yaw], n) => { const d = tt - h + 0.045; if (d < 0) return; const from = P(HOME[i][0], TOP + 0.4, HOME[i][1]) || [tx, ty]; if (tt < end) { const k = Math.min(1.07, pop(d, 4, 13)), g = out(d / 0.13, 2.4), off = n === 4 ? 0 : IN(ramp(tt, end - 0.12, end), 2), z = em * k * (1 - 0.55 * off) * (1 + 0.03 * ramp(tt, h, end)); solid(X, s, z, lerp(from[0], tx, g), lerp(from[1], ty, g) - 70 * off, yaw * (1 + 2.2 * Math.exp(-d * 9)) * Math.cos(d * 9 * Math.exp(-d * 3)) , 1 - off, Math.exp(-d * 10)); } else if (n === 4) shards(X, s, em * 1.03, tx, ty, yaw, tt - end); });
   };
 
   /* ==================== 4. press, light, pull ==================== */
@@ -182,13 +182,13 @@
   const last = (X, t, tt) => behind(X, ['board'], tt, x => [[0, 13, 3], [0.09, 10.5, 3], [0.2, 8, 2]].forEach(([w, r, lw]) => { const d = tt - 30.5 - w; if (d <= 0 || d > 1.5) return; const k = out(d / 1.4, 3); line(x, hexAt(0, 0, 1.8 + r * k), lw, w ? BONE : YEL, 0.85 * (1 - smooth(ramp(d, 0.25, 1.4))), { close: true, glow: 18 * (1 - k), glowC: YEL }); }));
 
   /* ---------- running order ---------- */
-  const UNDER = [[4.12, 7.55, boring, ['old']], [20.9, 23.95, gauge], [20.9, 23, shade], [26, 28.5, five]], OVER = [[10, 12.1, landing], [13.9, 17.8, play], [19.86, 20.9, pulse], [20.95, 23.95, curves], [28.5, 30.5, system], [30.5, 32.2, last]];
+  const UNDER = [[4.12, 7.55, boring, ['old']], [20.9, 23.95, gauge], [20.9, 23, shade], [26, 28.5, five]], OVER = [[10, 12.1, landing], [13.9, 17.84, play], [19.86, 20.9, pulse], [20.95, 23.95, curves], [28.5, 30.5, system], [30.5, 32.2, last]];
   const FAST = [[10, 11.75], [14, 14.2], [15, 15.2], [16, 17.8], [19.86, 20.6], [21, 21.3], [22, 22.3], [26, 26.14], [26.5, 26.64], [27, 27.14], [27.5, 27.64], [28, 28.14]], HITS = [14, 15, 16, 16.5, 17, 17.56, 26, 26.5, 27, 27.5, 28], WATCH = [[0, 0.5, 0], [-3, 0.5, 3], [3, 0.5, -3]];
   const go = (ctx, W, H, t, list) => {
     const on = list.filter(s => t >= s[0] - 1e-6 && t < s[1] - 1e-6); if (!on.length || !F.shots.length) return; H1 = H / W * 1080; const s = F.shotAt(t), end = Math.max(t, Math.min(t + BLUR, s.to - 1e-4));
     /* how far the picture travels while the shutter is open decides how many copies are needed */
     let far = 0; if (aim(t)) { const p = WATCH.map(Pv); aim(end); WATCH.map(Pv).forEach((q, i) => { if (q && p[i]) far = Math.max(far, Math.hypot(q[0] - p[i][0], q[1] - p[i][1])); }); }
-    const N = Math.round(clamp(far / 3, HITS.some(h => t > h - 0.02 && t < h + 0.05) ? 16 : FAST.some(f => t >= f[0] && t < f[1]) ? 6 : 1, 20)), sum = N > 1 ? sheet(0) : null;
+    const N = Math.round(clamp(far / 3, HITS.some(h => t > h - 0.06 && t < h + 0.05) ? 16 : FAST.some(f => t >= f[0] && t < f[1]) ? 6 : 1, 20)), sum = N > 1 ? sheet(0) : null;
     for (let i = 0; i < N; i++) { const tt = N > 1 ? lerp(t, end, (i + 0.5) / N) : t, X = N > 1 ? sheet(1) : ctx; X.save(); unit(X); aim(tt); pose(tt); for (const [, , fn, cover] of on) { X.save(); try { cover ? behind(X, cover, tt, x => fn(x, t, tt)) : fn(X, t, tt); } catch (e) { F.hudError = fn.name + ': ' + e.message; } X.restore(); } X.restore(); if (sum) { sum.globalCompositeOperation = 'lighter'; sum.globalAlpha = 1 / N; sum.drawImage(X.canvas, 0, 0); } for (const c of masks.values()) if (c) spare.push(c); masks.clear(); }
     if (sum) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.drawImage(sum.canvas, 0, 0); ctx.restore(); }
   };
