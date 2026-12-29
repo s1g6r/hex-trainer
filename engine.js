@@ -28,7 +28,7 @@
   F.pill = (w, h, d, r, bevel = 0.05) => { const s = new T.Shape(), x = w / 2 - r, y = h / 2 - r; s.absarc(x, y, r, 0, Math.PI / 2); s.absarc(-x, y, r, Math.PI / 2, Math.PI); s.absarc(-x, -y, r, Math.PI, 1.5 * Math.PI); s.absarc(x, -y, r, 1.5 * Math.PI, 2 * Math.PI); const g = new T.ExtrudeGeometry(s, { depth: Math.max(0.001, d - bevel * 2), bevelEnabled: true, bevelSize: bevel, bevelOffset: -bevel, bevelThickness: bevel, bevelSegments: 8, curveSegments: 20 }); g.translate(0, 0, -(d - bevel * 2) / 2); return g; };
 
   /* ---------- picture ---------- */
-  let gl, world, cam, rtScene, rtSum, bloomRT = [], quad, qcam, mats = {}, typeC, typeX, typeT, key, dome, rim, envs = {}, sheetC;
+  let gl, world, cam, rtScene, rtSum, bloomRT = [], streakRT = [], quad, qcam, mats = {}, typeC, typeX, typeT, key, dome, rim, envs = {}, sheetC;
   const VS = 'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}';
   const pass = (fs, u, o = {}) => new T.ShaderMaterial(Object.assign({ vertexShader: VS, fragmentShader: 'varying vec2 v;' + fs, uniforms: u, depthTest: false, depthWrite: false }, o));
   const run = (m, to) => { quad.material = m; gl.setRenderTarget(to); gl.render(quad.parent, qcam); };
@@ -54,22 +54,24 @@
     mats.pre = pass('uniform sampler2D a,ty;uniform vec2 p;uniform float th,tg;' + T13 + 'void main(){vec3 c=down();float l=max(c.r,max(c.g,c.b));float q=clamp(l-th+.35,0.,.7);q=q*q/1.4;c*=max(q,l-th)/max(l,1e-4);vec4 t=texture2D(ty,v);c+=pow(t.rgb/max(t.a,1e-3),vec3(2.2))*t.a*tg;gl_FragColor=vec4(c,1.);}', { a: { value: null }, ty: { value: typeT }, p: { value: new T.Vector2() }, th: { value: 1 }, tg: { value: 0 } });
     mats.down = pass('uniform sampler2D a;uniform vec2 p;' + T13 + 'void main(){gl_FragColor=vec4(down(),1.);}', { a: { value: null }, p: { value: new T.Vector2() } });
     mats.up = pass('uniform sampler2D a;uniform vec2 p;uniform float k;vec3 s(vec2 o){return texture2D(a,v+o*p).rgb;}void main(){vec3 c=s(vec2(0))*4.+(s(vec2(1,0))+s(vec2(-1,0))+s(vec2(0,1))+s(vec2(0,-1)))*2.+s(vec2(1,1))+s(vec2(-1,1))+s(vec2(1,-1))+s(vec2(-1,-1));gl_FragColor=vec4(c/16.*k,1.);}', { a: { value: null }, p: { value: new T.Vector2() }, k: { value: 1 } }, { blending: T.CustomBlending, blendSrc: T.OneFactor, blendDst: T.OneFactor, blendEquation: T.AddEquation, transparent: true });
-    mats.out = pass(`uniform sampler2D a,b,ty;uniform float ex,bl,gr,vi,sa,ca,fade,seed,warm;uniform vec3 lift;
+    mats.out = pass(`uniform sampler2D a,b,ty;uniform float ex,bl,gr,vi,sa,ca,fade,seed,warm,sk,pu;uniform vec3 lift,fl;uniform sampler2D st;
       float h(vec2 q){vec3 p=fract(vec3(q.xyx)*.1031+seed);p+=dot(p,p.yzx+33.33);return fract((p.x+p.y)*p.z);}
       vec3 aces(vec3 c){const mat3 m=mat3(.59719,.076,.0284,.35458,.90834,.13383,.04823,.01566,.83777),n=mat3(1.60475,-.10208,-.00327,-.53108,1.10813,-.07276,-.07367,-.00605,1.07602);c=m*c;c=(c*(c+.0245786)-.000090537)/(c*(.983729*c+.432951)+.238081);return clamp(n*c,0.,1.);}
-      void main(){vec2 d=v-.5;vec3 c=vec3(texture2D(a,v+d*ca).r,texture2D(a,v).g,texture2D(a,v-d*ca).b);c+=texture2D(b,v).rgb*bl;c*=ex;
+      void main(){vec2 d=v-.5;vec2 w=v-d*pu*(1.-dot(d,d));vec3 c=vec3(texture2D(a,w+d*ca).r,texture2D(a,w).g,texture2D(a,w-d*ca).b);c+=texture2D(b,w).rgb*bl+texture2D(st,w).rgb*sk*vec3(1.,.86,.62);c*=ex;c+=fl;
         float r=length(d*vec2(.8,1.));c*=1.-smoothstep(.3,.95,r)*vi;c=aces(c*1.35);c=pow(c,vec3(1./2.2));
         float l=dot(c,vec3(.2126,.7152,.0722));c=mix(vec3(l),c,sa);c+=lift*(1.-smoothstep(0.,.45,l));c=mix(c,c*vec3(1.+warm,1.,1.-warm),smoothstep(.3,.9,l));
         vec4 t=texture2D(ty,v);c=mix(c,t.rgb/max(t.a,1e-3),t.a);
         c+=(h(gl_FragCoord.xy)+h(gl_FragCoord.xy+17.3)-1.)*gr*(1.-.55*l);c*=fade;gl_FragColor=vec4(clamp(c,0.,1.),1.);}`,
-      { a: { value: null }, b: { value: null }, ty: { value: typeT }, ex: { value: 1 }, bl: { value: 0.07 }, gr: { value: 0.035 }, vi: { value: 0.55 }, sa: { value: 1.06 }, ca: { value: 0.0012 }, fade: { value: 1 }, seed: { value: 0 }, warm: { value: 0.03 }, lift: { value: new T.Vector3(0.006, 0.009, 0.02) } });
+      { a: { value: null }, b: { value: null }, ty: { value: typeT }, ex: { value: 1 }, bl: { value: 0.07 }, gr: { value: 0.035 }, vi: { value: 0.55 }, sa: { value: 1.06 }, ca: { value: 0.0012 }, fade: { value: 1 }, seed: { value: 0 }, warm: { value: 0.03 }, lift: { value: new T.Vector3(0.006, 0.009, 0.02) }, sk: { value: 0 }, pu: { value: 0 }, fl: { value: new T.Vector3() }, st: { value: null } });
+    mats.wide = pass('uniform sampler2D a;uniform float p;void main(){vec3 c=vec3(0.);float w=0.;for(int i=-12;i<=12;i++){float k=exp(-float(i*i)/50.);c+=max(texture2D(a,v+vec2(float(i)*p,0.)).rgb,0.)*k;w+=k;}gl_FragColor=vec4(c/w,1.);}', { a: { value: null }, p: { value: 0 } });
     if (F.build) await F.build();
   };
   F.size = (w, h) => {
-    F.W = w; F.H = h; gl.setSize(w, h, false); [rtScene, rtSum, ...bloomRT].forEach(r => r && r.dispose());
+    F.W = w; F.H = h; gl.setSize(w, h, false); [rtScene, rtSum, ...bloomRT, ...streakRT].forEach(r => r && r.dispose());
     rtScene = new T.WebGLRenderTarget(w, h, { type: T.HalfFloatType, colorSpace: T.LinearSRGBColorSpace }); rtSum = new T.WebGLRenderTarget(w, h, { type: T.FloatType, minFilter: T.NearestFilter, magFilter: T.NearestFilter, depthBuffer: false });
     try { gl.getContext().getExtension('OES_texture_float_linear') && (rtSum.texture.minFilter = rtSum.texture.magFilter = T.LinearFilter); } catch (e) {}
     bloomRT = []; for (let i = 0, a = w, b = h; i < 7; i++) { a = Math.max(2, a >> 1); b = Math.max(2, b >> 1); bloomRT.push(new T.WebGLRenderTarget(a, b, { type: T.HalfFloatType, depthBuffer: false })); }
+    streakRT = [0, 1].map(() => new T.WebGLRenderTarget(w >> 2, h >> 2, { type: T.HalfFloatType, depthBuffer: false }));
     if (!typeC) { typeC = document.createElement('canvas'); typeX = typeC.getContext('2d'); } typeC.width = w; typeC.height = h; if (typeT) typeT.dispose(); typeT = new T.CanvasTexture(typeC); typeT.premultiplyAlpha = true; typeT.generateMipmaps = false; typeT.minFilter = T.LinearFilter;
     if (mats.pre) { mats.pre.uniforms.ty.value = mats.out.uniforms.ty.value = typeT; }
   };
@@ -77,7 +79,7 @@
   /* A look says how a shot is lit and finished. Shots return one from look(t); missing parts use these.
      key/rim: { at:[x,y,z] direction the light comes from, color, power, size (softness, 0 hard .. 1 huge) }
      dome: soft light from all of the sky with real contact shadows. box: [x,y,z,radius] the area that needs shadows. */
-  const BASE = { env: 'night', envPower: 1, bg: '#05070d', fog: null, box: [0, 0, 0, 12], key: { at: [5, 9, 6], color: '#ffd9ae', power: 3, size: 0.18 }, dome: { color: '#7f96d8', power: 1.1 }, rim: { at: [-7, 5, -8], color: '#8fb0ff', power: 2.2, size: 0.1 }, exposure: 1, bloom: 0.07, threshold: 1, grain: 0.035, vignette: 0.55, saturation: 1.06, warm: 0.03, fade: 1, typeGlow: 0, ca: 0.0012 };
+  const BASE = { env: 'night', envPower: 1, bg: '#05070d', fog: null, box: [0, 0, 0, 12], key: { at: [5, 9, 6], color: '#ffd9ae', power: 3, size: 0.18 }, dome: { color: '#7f96d8', power: 1.1 }, rim: { at: [-7, 5, -8], color: '#8fb0ff', power: 2.2, size: 0.1 }, exposure: 1, bloom: 0.07, threshold: 1, grain: 0.035, vignette: 0.55, saturation: 1.06, warm: 0.03, fade: 1, typeGlow: 0, ca: 0.0012, flash: null, streak: 0.02, punch: 0 };
   F.BASE = BASE;
   let envScale = -1; const baseEnv = new WeakMap(), setEnv = k => { world.traverse(o => o.material && [].concat(o.material).forEach(m => { if (m.envMapIntensity == null) return; if (!baseEnv.has(m)) baseEnv.set(m, m.envMapIntensity); m.envMapIntensity = baseEnv.get(m) * k; })); envScale = k; };
   const v1 = new T.Vector3(), v2 = new T.Vector3(), v3 = new T.Vector3();
@@ -108,14 +110,16 @@
     typeT.needsUpdate = true; const px = (m, r) => m.uniforms.p.value.set(1 / r.width, 1 / r.height);
     mats.pre.uniforms.a.value = rtSum.texture; mats.pre.uniforms.th.value = L.threshold; mats.pre.uniforms.tg.value = L.typeGlow; px(mats.pre, rtSum); run(mats.pre, bloomRT[0]);
     for (let i = 1; i < bloomRT.length; i++) { mats.down.uniforms.a.value = bloomRT[i - 1].texture; px(mats.down, bloomRT[i - 1]); run(mats.down, bloomRT[i]); }
+    if (L.streak > 0.001) { mats.wide.uniforms.a.value = bloomRT[1].texture; mats.wide.uniforms.p.value = 0.012; run(mats.wide, streakRT[0]); mats.wide.uniforms.a.value = streakRT[0].texture; mats.wide.uniforms.p.value = 0.035; run(mats.wide, streakRT[1]); }
     gl.autoClear = false; for (let i = bloomRT.length - 1; i > 0; i--) { mats.up.uniforms.a.value = bloomRT[i].texture; px(mats.up, bloomRT[i]); mats.up.uniforms.k.value = 1.0; run(mats.up, bloomRT[i - 1]); } gl.autoClear = true;
-    const u = mats.out.uniforms; u.a.value = rtSum.texture; u.b.value = bloomRT[0].texture; u.ex.value = L.exposure; u.bl.value = L.bloom; u.gr.value = L.grain; u.vi.value = L.vignette; u.sa.value = L.saturation; u.warm.value = L.warm; u.fade.value = L.fade; u.ca.value = L.ca; u.seed.value = (frame * 0.6180339) % 1; run(mats.out, null); gl.setRenderTarget(null);
+    const u = mats.out.uniforms; u.a.value = rtSum.texture; u.b.value = bloomRT[0].texture; u.ex.value = L.exposure; u.bl.value = L.bloom; u.gr.value = L.grain; u.vi.value = L.vignette; u.sa.value = L.saturation; u.warm.value = L.warm; u.fade.value = L.fade; u.ca.value = L.ca; u.sk.value = L.streak; u.pu.value = L.punch; u.st.value = streakRT[1].texture; if (L.flash) { const q = new T.Color(L.flash[0]).multiplyScalar(L.flash[1]); u.fl.value.set(q.r, q.g, q.b); } else u.fl.value.set(0, 0, 0); u.seed.value = (frame * 0.6180339) % 1; run(mats.out, null); gl.setRenderTarget(null);
   }
-  let shown = null;
+  let shown = null; F.auto = true;
   F.shotAt = t => F.shots.find(s => t >= s.from - 1e-6 && t < s.to - 1e-6) || F.shots[F.shots.length - 1];
   /* Draw one frame. n = how many passes are averaged (1 quick, 16 preview, 64 final). */
   F.frame = (t, n = 16) => {
     const s = F.shotAt(t), frame = Math.round(t * F.FPS); if (shown !== s) { F.hideAll && F.hideAll(); s.enter && s.enter(); shown = s; envScale = -1; }
+    if (n >= 48 && F.auto) { const a = s.cam(t), b = s.cam(Math.min(s.to - 1e-4, t + F.shutter / F.FPS)), d = q => { const v = q.look.map((x, i) => x - q.at[i]), l = Math.hypot(...v); return [v.map(x => x / l), l]; }, [p, m] = d(a), [q] = d(b), ang = Math.hypot(...p.map((x, i) => x - q[i])), mv = Math.hypot(...a.at.map((x, i) => x - b.at[i])) / Math.min(m, 9), px = (ang + mv) / (a.fov * Math.PI / 180) * F.H; n = Math.round(Math.min(320, Math.max(n, px / 2.2))); } F.passes = n;
     const L = oneScene(world, x => s.cam(x), x => s.set && s.set(x), x => s.look ? s.look(x) : null, t, n, Math.min(F.shutter / F.FPS, Math.max(0, s.to - t - 1e-4)), frame); if (F.drawType) F.drawType(typeX, F.W, F.H, t); develop(L, frame);
   };
   /* Look at one part on its own: Film.demos.name = { build() returns object, set(t), cam(t), look(t), draw(ctx,W,H,t) } */
