@@ -51,19 +51,19 @@
   const L = o => Object.assign({}, NIGHT, o), S = F.shots = [], shot = (from, to, o) => S.push(Object.assign({ from, to }, o));
 
   /* 1 ---------- stakes: a cane, a pool of light, a fall ---------- */
-  const caneAngle = t => { if (t < 2.45) return 0.012 * Math.sin(t * 5.2) * (1 + t) + 0.02 * ramp(t, 1.6, 2.45); const u = ramp(t, 2.45, 3.0), q = Math.PI / 2; if (u < 1) return 0.02 + (q - 0.02) * Math.pow(u, 2.5); const b = t - 3.0; const hop = (s, d, h) => b > s && b < s + d ? h * Math.sin((b - s) / d * Math.PI) : 0; return q - hop(0, 0.22, 0.075) - hop(0.22, 0.14, 0.026); };
+  const HIT = 1.5, caneAngle = t => { const q = Math.PI / 2; if (t < 0.92) return 0.05 * Math.sin(t * 7.2 + 0.6) * (0.5 + t); const a0 = 0.05 * Math.sin(0.92 * 7.2 + 0.6) * 1.42, u = ramp(t, 0.92, HIT); if (u < 1) return lerp(a0, q, Math.pow(u, 2.5)); const b = t - HIT, hop = (s, d, h) => b > s && b < s + d ? h * Math.sin((b - s) / d * Math.PI) : 0; return q - hop(0, 0.22, 0.085) - hop(0.22, 0.14, 0.03); };
   shot(0, 4, {
     enter() { show('room', 'cane', 'dust'); const r = F.P.room; ['rug', 'wall', 'lamp', 'chair', 'window'].forEach(k => r[k] && (r[k].visible = false)); F.P.cane.group.rotation.y = -1.02; F.P.cane.group.position.set(-1.1, 0, -1.6); },
-    set(t) { F.P.cane.set({ angle: caneAngle(t) }); { const u = ramp(t, 3.0, 4.0), q = out(u, 2.6); ember([lerp(3.4, 0.9, q), 0.35 + 3.1 * q + 0.5 * Math.sin(Math.PI * Math.min(1, u * 1.6)), lerp(5.8, 4.5, q)], t < 3 ? 0 : 0.5 + 0.5 * Math.exp(-u * 5) + 0.3 * u); } F.P.dust.set({ t, amount: 0.7 }); spot(-1 + 6.5 * Math.sin(t * 2.6 - 0.4) * Math.exp(-t * 0.16), 24, 5 + 1.5 * Math.cos(t * 2.6), 1.1 * Math.sin(t * 2.6 - 0.4), 0.4, 1500 * (t < 0.055 ? 1 : t < 0.11 ? 0.25 : 1) * (1 - smooth(ramp(t, 3.35, 3.75))), 0.24); },
-    cam(t) { const k = t / 4, f = IN(ramp(t, 2.45, 3.0), 2.2); return cam([lerp(1.6, 1.0, k), lerp(lerp(2.9, 2.5, k), 1.0, f), lerp(27, 19.5, k) - 2.5 * f], [0, lerp(5.8, 2.6, f), 0], { fov: 31, roll: -6 * f, aperture: 0.12, focus: mix([-1, 4, -1], [1.4, 0.3, 3], f) }, shake(t, [[3.0, 1.4], [3.22, 0.5]], 0.09)); },
+    set(t) { F.P.cane.set({ angle: caneAngle(t) }); { const u = ramp(t, HIT, 4.0), q = out(u, 2.2); ember([lerp(3.0, -0.6, q) + 0.4 * Math.sin(t * 2.3) * u, 0.35 + 2.6 * q + 0.7 * Math.sin(Math.PI * Math.min(1, u * 3)), lerp(5.4, 4.2, q)], t < HIT ? 0 : 0.6 + 0.6 * Math.exp(-u * 8) + 0.15 * u); } F.P.dust.set({ t, amount: 0.7 }); spot(-1 + 6.5 * Math.sin(t * 2.6 - 0.4) * Math.exp(-t * 0.16), 24, 5 + 1.5 * Math.cos(t * 2.6), 1.1 * Math.sin(t * 2.6 - 0.4), 0.4, 1500 * (t < 0.055 ? 1 : t < 0.11 ? 0.25 : 1) * (1 - 0.55 * ramp(t, 1.6, 3.2)) * (1 - smooth(ramp(t, 3.5, 3.85))), 0.24); },
+    cam(t) { const k = t / 4, f = IN(ramp(t, 0.92, HIT), 2.2), g = smooth(ramp(t, HIT, 4)); return cam([lerp(1.8, 1.2, k) - 1.4 * g, lerp(3.4, 1.3, f) + 0.5 * g, 30 - 1.6 * t * (1 - f) - 6 * f - 1.8 * g], [0.2, lerp(7.4, 4.3, f) - 0.2 * g, 0], { fov: 31, roll: -5 * f * (1 - g), aperture: 0.12, focus: mix([-1, 4, -1], [1.4, 0.3, 3], f) }, shake(t, [[HIT, 2.2], [HIT + 0.22, 0.6]], 0.11)); },
     look: t => L({ key: null, rim: { at: [-5, 3, -9], color: '#8fb0ff', power: 0.5 * (1 - ramp(t, 3.4, 3.9)), size: 0.1 }, dome: null, envPower: 0.06 * (1 - ramp(t, 3.4, 3.9)), box: [0, 3, 0, 10],  })
   });
   /* 2 ---------- the boring band ---------- */
   shot(4, 8, {
     enter() { show('room', 'old', 'dust'); const r = F.P.room; ['rug', 'lamp', 'chair', 'plant'].forEach(k => r[k] && (r[k].visible = false)); r.set({ lamp: 0, window: 0.12 }); },
-    set(t) { const s = out(ramp(t, 6.0, 7.5), 2); F.P.old.set({ sag: s, dust: ramp(t, 5.6, 7) }); { const u = ramp(t, 4, 6.4), d = IN(ramp(t, 6.4, 7.4), 2); ember([lerp(0.9, -1.5, smooth(u)) + 0.35 * Math.sin(t * 2.3), lerp(3.45, 5.3, smooth(u)) + 0.25 * Math.sin(t * 3.1) - 4.9 * d, lerp(4.5, 3.2, u)], (t > 7.5 ? 0 : 1) * (0.8 + 0.2 * Math.sin(t * 9)) * (1 - 0.75 * ramp(t, 6.3, 7.4))); } F.P.dust.set({ t, amount: 0.8 }); const flick = t > 6.8 ? 1 - 0.35 * (Math.sin(t * 61) > 0.3 ? 1 : 0) : 1; spot(5, 24, 9, 0, -1, 1050 * smooth(ramp(t, 4.1, 4.5)) * (1 - 0.35 * ramp(t, 5.8, 6.8)) * (1 - smooth(ramp(t, 6.85, 7.55))) * flick, 0.27, t < 6 ? '#ffe2b8' : '#e9e4dc'); },
-    cam(t) { const k = ramp(t, 4, 7.6); return cam([lerp(3.4, 2.4, k), lerp(4.2, 5, k), lerp(25, 20.5, k)], [0, lerp(5.0, 4.4, k), 0], { fov: 31, aperture: 0.16, focus: [0, 5, 0] }); },
-    look: t => L({ key: null, rim: { at: [-7, 4, -5], color: '#8fb0ff', power: 0.5 * ramp(t, 4, 4.8) * (1 - ramp(t, 6.8, 7.5)), size: 0.1 }, dome: null, envPower: 0.08 * (1 - ramp(t, 6.8, 7.5)), saturation: lerp(1.05, 0.55, ramp(t, 5.8, 7)), box: [0, 4, 0, 10], fade: t >= 7.6 ? 0 : 1 })
+    set(t) { const s = out(ramp(t, 5.85, 7.4), 2); F.P.old.set({ sag: s, dust: ramp(t, 5.6, 7) }); { const u = inout(ramp(t, 4, 5.85), 1.6), d = IN(ramp(t, 6.0, 7.4), 2.2); ember([lerp(-0.6, 0.45, u) + 0.9 * Math.sin(u * Math.PI) * -1 + 0.25 * d, lerp(2.95, 2.55, u) + 0.8 * Math.sin(u * Math.PI) - 2.4 * d, lerp(4.2, 0.5, u)], (t > 7.5 ? 0 : 1) * (0.85 + 0.15 * Math.sin(t * 11)) * (1 - 0.75 * ramp(t, 5.9, 7.4))); } F.P.dust.set({ t, amount: 0.8 }); const flick = t > 6.8 ? 1 - 0.35 * (Math.sin(t * 61) > 0.3 ? 1 : 0) : 1; spot(5, 24, 9, 0, -1, 1050 * smooth(ramp(t, 4.1, 4.5)) * (1 - 0.35 * ramp(t, 5.8, 6.8)) * (1 - smooth(ramp(t, 6.85, 7.55))) * flick, 0.27, t < 5.85 ? '#ffd9a0' : '#e4e2de'); },
+    cam(t) { const k = ramp(t, 4, 7.6); return cam([lerp(8.5, -3.5, smooth(k)), lerp(3.6, 4.6, k), lerp(25, 21, k)], [0, lerp(6.2, 5.8, k), 0], { fov: 31, aperture: 0.16, focus: [0, 5, 0] }); },
+    look: t => L({ key: null, rim: { at: [-7, 4, -5], color: '#8fb0ff', power: 0.5 * ramp(t, 4, 4.8) * (1 - ramp(t, 6.8, 7.5)), size: 0.1 }, dome: null, envPower: 0.08 * (1 - ramp(t, 6.8, 7.5)), saturation: lerp(1.08, 0.2, smooth(ramp(t, 5.8, 6.3))), box: [0, 4, 0, 10], fade: t >= 7.6 ? 0 : 1 })
   });
 
 
@@ -84,10 +84,10 @@
   const falling = (t, i) => {
     const h = landAt(i), d = t - h; if (!i && t < 10) { const u = ramp(t, 9.76, 10); return { y: HIGH * (1 - Math.pow(u, 1.7)), r: 0, on: 0.16 + 0.5 * ramp(t, 9.5, 9.76) + 0.5 * u, see: 1 }; }
     if (d < 0) { const u = clamp(1 + d / 0.2); return { y: 12 * (1 - Math.pow(u, 1.8)), r: (1 - u) * (i % 2 ? 0.6 : -0.6), on: 0.3 + u * 0.5, see: d > -0.2 }; }
-    return { y: 0.2 * Math.exp(-d * 17) * Math.abs(Math.sin(d * 25)), r: 0.06 * Math.exp(-d * 13) * Math.cos(d * 40) * (i % 2 ? 1 : -1), on: 0.34 + 1.0 * Math.exp(-d * 6), see: 1 };
+    return { y: 0.2 * Math.exp(-d * 17) * Math.abs(Math.sin(d * 25)), r: 0.06 * Math.exp(-d * 13) * Math.cos(d * 40) * (i % 2 ? 1 : -1), on: 0.72 + 0.7 * Math.exp(-d * 7), see: 1 };
   };
   const dropSet = t => {
-    const P = F.P, full = out(ramp(t, 12, 12.1), 2), gone = t > 13.86; P.room.set({ lamp: 0.85 + 0.15 * full, window: 1 }); P.room.chair && (P.room.chair.visible = gone);
+    const P = F.P, full = out(ramp(t, 12, 12.1), 2), gone = t > 13.86, seen = smooth(ramp(t, 9.76, 9.98)); P.room.set({ lamp: (0.85 + 0.15 * full) * seen, window: seen }); P.room.chair && (P.room.chair.visible = gone);
     P.letters.group.visible = t > 11.98 && !gone; P.letters.group.position.set(0.2, 0, -7.5); P.letters.group.scale.setScalar(0.72); P.letters.set({ rise: ramp(t, 12.0, 12.95) * (1 - IN(ramp(t, 13.55, 13.86), 2)), glow: 0.35 * bump(t, 12.0, 0.02, 0.5) });
     const lit = !gone ? full : 0;
     P.tiles.forEach((o, i) => { const f = falling(t, i), [x, z] = at(KEYS[i]); o.group.position.set(x, f.y, z); o.group.rotation.set(f.r, 0, f.r * 0.6); o.group.visible = !!f.see; const br = t > 12.4 ? 0.92 + 0.12 * Math.cos((t - 12.5) * Math.PI * 4) : 1.1; let on = f.see ? lerp(f.on, br, lit) : 0; if (t > 13.5) on = i === 5 ? 1.1 : on * (1 - smooth(ramp(t, 13.5 + i * 0.03, 13.7 + i * 0.03))); tile(i, { on }, 11, LY); P.puffs[i].set({ x, z, t: t - landAt(i), amount: 1 }); P.puffs[i].group.visible = t > landAt(i) && t < landAt(i) + 0.9; });
@@ -95,16 +95,16 @@
   const dropCam = t => {
     const h = HX(), fov = 33, k = Math.tan(fov * Math.PI / 360), dist = 1.52 / (h.r / 960 * k), off = (960 - h.y) / 960 * k * dist, top = y => ({ at: [0, y + 0.3 + dist, off + 0.001], look: [0, y + 0.3, off], up: [0, 0, -1], fov, aperture: 0.02 });
     if (t < 9.76) return ride(t, [[9.4, top(HIGH)], [9.76, top(HIGH), 'line']]);
-    return ride(t, [[9.76, top(HIGH)], [10.0, { at: [-1.6, 1.0, 9.2], look: [0.5, 2.0, -3], up: [0, 1, -0.02], aperture: 0.12, focus: [0, 0.4, 1.3] }, 'dive'], [10.2, { at: [-1.4, 0.95, 8.8], look: [0.5, 2.0, -3], focus: [0, 0.4, 1.3] }, 'line'],
-      [10.5, { at: [6.4, 1.3, 9.4], look: [-1.4, 2.1, -3], roll: 5, focus: [0, 0.4, 2.6] }, 'whip'], [10.7, { at: [6.0, 1.25, 9.2], look: [-1.4, 2.1, -3], roll: 5, focus: [0, 0.4, 2.6] }, 'line'],
-      [11.0, { at: [-6.0, 2.6, 10.2], look: [1.0, 1.5, -2], roll: -6, focus: [-0.6, 0.4, 1.6] }, 'whip'], [11.2, { at: [-5.6, 2.7, 10], look: [1.0, 1.5, -2], roll: -6, focus: [-0.6, 0.4, 1.6] }, 'line'],
+    return ride(t, [[9.76, top(HIGH)], [10.0, { at: [-1.6, 2.0, 9.6], look: [0.5, 1.6, -3], up: [0, 1, -0.02], aperture: 0.12, focus: [0, 0.4, 1.3] }, 'dive'], [10.2, { at: [-1.4, 1.9, 9.2], look: [0.5, 1.6, -3], focus: [0, 0.4, 1.3] }, 'line'],
+      [10.5, { at: [6.4, 2.6, 10.2], look: [-1.2, 1.5, -3], roll: 5, focus: [0, 0.4, 2.6] }, 'whip'], [10.7, { at: [6.0, 2.5, 10], look: [-1.2, 1.5, -3], roll: 5, focus: [0, 0.4, 2.6] }, 'line'],
+      [11.0, { at: [-6.0, 4.4, 11.4], look: [0.8, 0.9, -1.6], roll: -6, focus: [-0.6, 0.4, 1.6] }, 'whip'], [11.2, { at: [-5.6, 4.5, 11.2], look: [0.8, 0.9, -1.6], roll: -6, focus: [-0.6, 0.4, 1.6] }, 'line'],
       [11.5, { at: [0.4, 23.5, 3.4], look: [0, 0, 0.1], roll: -24, aperture: 0.08 }, 'whip'], [11.75, { at: [0.2, 24, 3.2], look: [0, 0, 0], roll: -10, aperture: 0.08 }, 'line'],
       [12.0, { at: [-1.4, 1.25, 13], look: [0, 1.7, -2], focus: [0, 0.4, 2.5] }, 'whip'], [13.5, { at: [1.0, 4.2, 28.5], look: [0.1, 3.0, -2], focus: [0, 0.4, 1] }, 'land'], [14.02, { at: [6.5, 1.35, 9.4], look: [1.5, 1.35, 2.7], fov: 35, focus: [1.6, 0.5, 3.4], aperture: 0.13 }, 'whip'], [14.8, { at: [5.9, 1.4, 8.8], look: [1.4, 1.35, 2.5], fov: 35, focus: [1.6, 0.5, 3.2], aperture: 0.13 }, 'line']], shake(t, hits.concat([[12, 1.6]]), 0.11));
   };
   /* 3 ---------- the question, in the dark; the real glass wakes up under the drawn line ---------- */
   shot(8, 9.4, { enter() { show('dust'); }, set(t) { F.P.dust.set({ t, amount: 0.5 }); }, cam: t => cam([0, 5, 20], [0, 5, 0], { fov: 31 }), look: t => L({ key: null, dome: null, rim: null, envPower: 0, bg: '#030409', fog: null, typeGlow: 1.2, bloom: 0.1, streak: 0.05 }) });
   shot(9.4, 9.76, { enter() { show('board'); }, set(t) { dropSet(t); }, cam: dropCam, look: t => L({ key: { at: [6, 5, 5], color: '#ffd7a6', power: 1.6 * smooth(ramp(t, 9.5, 9.76)), size: 0.3 }, rim: { at: [-7, 3, -5], color: '#9dbaff', power: 2 * smooth(ramp(t, 9.45, 9.7)), size: 0.2 }, dome: null, envPower: 0.6 * smooth(ramp(t, 9.45, 9.76)), bg: '#030409', fog: null, typeGlow: 1.2, bloom: 0.1, streak: 0.05, box: [0, HIGH, 0, 4] }) });
-  shot(9.76, 13.86, { enter() { show('room', 'board', 'fx'); }, set: dropSet, cam: dropCam, look: t => hitLook(t, hits.concat([[12, 1.7]]), { key: { at: [5, 8, 4], color: '#ffcf98', power: 0.95 + 0.5 * ramp(t, 12, 12.1), size: 0.3 }, box: t < 10 ? [0, lerp(HIGH, 0, Math.pow(ramp(t, 9.76, 10), 1.7)), 0, 14] : [0, 1, -1, 14], fog: ['#070b16', 34, 75] }) });
+  shot(9.76, 13.86, { enter() { show('room', 'board', 'fx'); }, set: dropSet, cam: dropCam, look: t => hitLook(t, hits.concat([[12, 1.7]]), { envPower: 0.6 - 0.05 * ramp(t, 9.76, 10), dome: { color: '#8a97c0', power: 0.5 * smooth(ramp(t, 9.76, 9.98)) }, key: { at: [5, 8, 4], color: '#ffcf98', power: (0.95 + 0.5 * ramp(t, 12, 12.1)) * smooth(ramp(t, 9.76, 9.98)), size: 0.3 }, box: t < 10 ? [0, lerp(HIGH, 0, Math.pow(ramp(t, 9.76, 10), 1.7)), 0, 14] : [0, 1, -1, 14], fog: ['#070b16', 34, 75] }) });
 
   /* 5 ---------- hit the light, then dive into it ---------- */
   const play = steps => t => { const s = F.P.tiles.map(() => ({ on: 0, press: 0 })); steps.forEach(([i, from, hit]) => { if (t < from) return; const up = out(ramp(t, from, from + 0.07), 2); if (t < hit) s[i].on = Math.max(s[i].on, up); else { const d = t - hit; s[i].on = Math.max(s[i].on, 1.35 * Math.exp(-d * 5)); s[i].press = Math.max(s[i].press, d < 0.3 ? 1 : 1 - ramp(d, 0.3, 0.45)); } }); s.forEach((q, i) => tile(i, q, 11, LY)); };
@@ -115,19 +115,19 @@
   const gameSet = t => { F.P.room.set({ lamp: 1, window: 1 }); F.P.room.chair && (F.P.room.chair.visible = true); playA(t); doStep(t, pathA); const [x, z] = at('0,1'); F.P.puffs[5].set({ x, z, t: t - 14, amount: 0.4 }); };
   const gameCam = t => {
     if (t < 14.62) return dropCam(t); const [x, z] = at(KEYS[DIVE]), a = dropCam(14.62);
-    return ride(t, [[14.62, a], [15.0, { at: [1.2, 15.5, 9.5], look: [0.2, 0.2, 0.3], roll: 10, aperture: 0.1 }, 'whip'], [15.5, { at: [-0.4, 15, 8.4], look: [-0.4, 0.2, 0.2], roll: 2, aperture: 0.1 }, 'soft'], [16.0, { at: [x, 0.72, z + 0.02], look: [x, 0.3, z], up: [0, 0, -1], fov: 40, aperture: 0.02 }, 'dive']], shake(t, [[15, 0.8]], 0.08));
+    return ride(t, [[14.62, a], [15.0, { at: [1.2, 17, 8.6], look: [0.2, 0.2, -1.9], roll: 10, aperture: 0.1 }, 'whip'], [15.5, { at: [-0.4, 16.4, 7.6], look: [-0.3, 0.2, -1.8], roll: 2, aperture: 0.1 }, 'soft'], [16.0, { at: [x, 0.72, z + 0.02], look: [x, 0.3, z], up: [0, 0, -1], fov: 40, aperture: 0.02 }, 'dive']], shake(t, [[15, 0.8]], 0.08));
   };
   shot(13.86, 16, { enter() { show('room', 'board', 'step', 'fx'); }, set: t => { if (t < 14) { dropSet(t); doStep(t, pathA); } else gameSet(t); }, cam: gameCam, look: t => hitLook(t, [[14, 1.1], [15, 0.8], [15.5, 0.5]], { box: [0, 1, 0, 14]}) });
 
   /* 6 ---------- inside: it bursts apart, one layer per beat ---------- */
-  const labels = t => { const c = F.shotAt(t).cam(t), k = F.lc || (F.lc = new T.PerspectiveCamera()); k.fov = c.fov; k.aspect = F.W / F.H; k.position.set(...c.at); k.up.set(...(c.up || [0, 1, 0])); k.lookAt(...c.look); k.updateProjectionMatrix(); k.updateMatrixWorld(); const O = F.P.hero.layerObjs; F.labelCues = { at: [16.45, 16.7, 17, 17.25], out: [17.7, 17.7, 17.7, 17.7], layer: [0, 2, 4, 5] }; F.labelPoints = Array.from({ length: 7 }, (_, i) => { const side = i === 0 || i === 4 ? -1 : 1, y = O ? O[i].getWorldPosition(wp).y + 0.18 : F.P.hero.group.position.y + 7 - i * 1.15, r = i === 4 ? 0.75 : 1.3; wp.set(side * r, y, 0.55).project(k); return { x: wp.x / 2 + 0.5, y: 0.5 - wp.y / 2 }; }); };
+  const labels = t => { const c = F.shotAt(t).cam(t), k = F.lc || (F.lc = new T.PerspectiveCamera()); k.fov = c.fov; k.aspect = F.W / F.H; k.position.set(...c.at); k.up.set(...(c.up || [0, 1, 0])); k.lookAt(...c.look); k.updateProjectionMatrix(); k.updateMatrixWorld(); const O = F.P.hero.layerObjs;  F.labelPoints = Array.from({ length: 7 }, (_, i) => { const side = i === 0 || i === 4 ? -1 : 1, y = O ? O[i].getWorldPosition(wp).y + 0.18 : F.P.hero.group.position.y + 7 - i * 1.15, r = i === 4 ? 0.75 : 1.3; wp.set(side * r, y, 0.55).project(k); return { x: wp.x / 2 + 0.5, y: 0.5 - wp.y / 2 }; }); };
   const POP = [16, 16.25, 16.5, 16.75, 17, 17.25, 17.5], shut = t => IN(ramp(t, 17.73, 17.97), 2.6);
   /* the frame it ends on is the frame the next shot starts on: same tile, same place, new world */
   const REL = [1.9, 3.3, 9.2];
   shot(16, 18, {
     enter() { show('hero', 'dust'); },
     set(t) {
-      const P = F.P, back = shut(t), GAP = [1.2, 1.25, 1.2, 1.2, 1.08, 1.02], kick = 1 + 0.035 * bump(t, 17.5, 0.02, 0.35), op = GAP.map((g, i) => g * spring(t - POP[i] + 0.02, 2.4, 8.5) * (1 - back) * kick), tall = [0, 1, 2, 3, 4, 5].map(i => op.slice(i).reduce((a, b) => a + b, 0)), FULL = [6.95, 5.75, 4.5, 3.3, 2.1, 1.02], l = tall.map((h, i) => h / FULL[i]).concat(0); P.hero.set({ on: 0.8 + 0.4 * bump(t, 16, 0.01, 0.4) + 0.5 * back, press: 0, layers: l }); P.dust.set({ t, amount: 0.3 });
+      const P = F.P, back = shut(t), GAP = [1.2, 1.25, 1.2, 1.2, 1.08, 1.02], kick = 1 + 0.035 * bump(t, 17.5, 0.02, 0.35), op = GAP.map((g, i) => g * spring(t - POP[i] + 0.02, 2.4, 8.5) * (1 - back) * kick), tall = [0, 1, 2, 3, 4, 5].map(i => op.slice(i).reduce((a, b) => a + b, 0)), FULL = [6.95, 5.75, 4.5, 3.3, 2.1, 1.02], l = tall.map((h, i) => h / FULL[i]).concat(0); P.hero.set({ on: 0.8 + 0.4 * bump(t, 16, 0.01, 0.4) + 0.5 * back, press: 0, layers: l }); if (P.hero.layerObjs) [2, 3, 4].forEach(i => { if (op[i - 1] < 0.12) P.hero.layerObjs[i].visible = false; }); P.dust.set({ t, amount: 0.3 });
       P.hero.group.rotation.set(0, lerp(-0.45, 0.62, smooth((t - 16) / 1.8)) * (1 - back) + back * Math.PI / 3 * 2, 0); P.hero.group.position.y = (3.55 - tall[0] / 2) * (1 - back); glowAt(7, P.hero.group, 1, 4, LY, 4); labels(t);
     },
     look: t => hitLook(t, POP.map((p, i) => [p, i ? 0.35 : 1.2]), { env: 'studio', envPower: 0.8, bg: '#05070e', fog: null, key: { at: [6, 7, 7], color: '#fff0dc', power: 2.4, size: 0.35 }, rim: { at: [-7, 3, -6], color: '#a9c1ff', power: 3, size: 0.2 }, dome: { color: '#8a97c0', power: 0.4 }, box: [0, 3.5, 0, 6], exposure: 1.12}),
@@ -135,32 +135,32 @@
   });
 
   /* 7 ---------- chase the light into the band ---------- */
-  const levels = [[19, 5], [20, 8], [21, 4]], levelAt = t => { let a = 3; levels.forEach(([h, v]) => { if (t >= h) a = lerp(a, v, spring(t - h, 2.2, 9)); }); return a; };
+  const levels = [[19, 5], [20, 8], [21, 4]], levelAt = t => { let a = 3; levels.forEach(([h, v]) => { if (t >= h) a = lerp(a, v, out(ramp(t, h, h + 0.32), 3)); }); return a; };
   const TX = 0.35, linkEnter = () => { show('room', 'leg', 'board'); F.P.tiles.forEach((t, i) => (t.group.visible = i === 0)); F.P.tiles[0].group.position.set(TX, 0, 0); F.P.leg.group.position.set(-0.55, 0.46, 0); };
   const HUB = () => { const P = F.P; P.leg.group.updateWorldMatrix(true, true); return P.leg.anchor.getWorldPosition(V()); };
   const trail = () => { const b = HUB(); return new T.CatmullRomCurve3([V(TX + 0.7, 0.75, 0.8), V(2.5, 0.85, 2.3), V(2.3, 2.6, 3.0), V(1.0, b.y - 0.5, 2.6), b]); };
   const linkSet = t => {
-    const P = F.P, on = [18, 19.5, 20.5], land = on.reduce((m, p) => Math.max(m, t >= p ? Math.exp(-(t - p) * 5) : 0), 0), lift = on.slice(1).reduce((m, p) => Math.max(m, t < p ? Math.sin(Math.PI * ramp(t, p - 0.34, p)) : 0), 0), ext = 0.85 * smooth(ramp(t, 21.05, 21.8));
-    P.leg.set({ angle: Math.max(lift * 0.12, ext), level: levelAt(t), pull: bump(t, 19, 0.02, 0.35) + 1.2 * bump(t, 20, 0.02, 0.35) - 0.9 * bump(t, 21, 0.02, 0.5), flash: Math.max(bump(t, 19, 0.03, 0.4), bump(t, 20, 0.03, 0.4), bump(t, 21, 0.03, 0.6)), flashColor: t > 20.8 ? BONE : YEL, spin: levelAt(t) * 1.25 }); P.room.set({ lamp: 1, window: 1 });
+    const P = F.P, on = [18, 18.15, 18.3, 19.5, 20.5], land = on.reduce((m, p) => Math.max(m, t >= p ? Math.exp(-(t - p) * (p < 18.3 ? 14 : 5)) : 0), 0), lift = on.slice(1).reduce((m, p) => Math.max(m, t < p ? Math.sin(Math.PI * ramp(t, p - (p < 19 ? 0.13 : 0.34), p)) * (p < 19 ? 1.5 : 1) : 0), 0), ext = 0.85 * smooth(ramp(t, 21.05, 21.8));
+    P.leg.set({ angle: Math.max(lift * 0.12, ext), level: levelAt(t), pull: bump(t, 19, 0.02, 0.35) + 1.2 * bump(t, 20, 0.02, 0.35) - 0.9 * bump(t, 21, 0.02, 0.5), flash: 0.6 * Math.max(bump(t, 19, 0.03, 0.22), bump(t, 20, 0.03, 0.22), bump(t, 21, 0.03, 0.4)), flashColor: t > 20.8 ? BONE : YEL, spin: levelAt(t) * 3.2 }); P.room.set({ lamp: 1, window: 1 });
     tile(0, { on: Math.max(land * 1.35, ramp(t, 19.2, 19.28) * (t < 19.5 ? 1 : 0), ramp(t, 20.2, 20.28) * (t < 20.5 ? 1 : 0)), press: land > 0.25 ? 1 : 0 }, 11, LY);
-    const w = t < 19.3 ? [18.08, 19] : t < 20.3 ? [19.52, 20] : [20.55, 21]; bead(trail(), t < w[1] ? ramp(t, w[0], w[1]) : 1 + (t - w[1]) * 3, t > 20.4 ? BONE : YEL);
+    const w = t < 19.3 ? [18.34, 19] : t < 20.3 ? [19.52, 20] : [20.55, 21]; bead(trail(), t < w[1] ? ramp(t, w[0], w[1]) : 1 + (t - w[1]) * 3, t > 20.4 ? BONE : YEL);
   };
   const linkCam = t => {
-    const b = HUB().toArray(), sh = shake(t, [[18, 1.2], [19, 0.9], [20, 1.3]], 0.06), h = (x, y, z) => [b[0] + x, b[1] + y, b[2] + z];
+    const b = HUB().toArray(), sh = shake(t, [[18, 1.1], [18.15, 1.2], [18.3, 1.5], [19, 1.2], [20, 1.7]], 0.06), h = (x, y, z) => [b[0] + x, b[1] + y, b[2] + z];
     if (t < 19) { /* behind the bead, a step late, closing in */
-      const k = clamp(inout(ramp(t - 0.05, 18.08, 19), 1.7)), p = trail().getPoint(k), a = smooth(ramp(t, 18.06, 18.4)), z = smooth(ramp(t, 18.5, 19)); const near = [p.x + lerp(2.6, 1.7, z), p.y + lerp(0.9, 0.55, z), p.z + lerp(6.2, 4.7, z)], look = [lerp(p.x, b[0] + 0.1, z), lerp(p.y, b[1] - 0.15, z), lerp(p.z, b[2], z)];
+      const k = clamp(inout(ramp(t - 0.04, 18.34, 19), 1.7)), p = trail().getPoint(k), a = smooth(ramp(t, 18.32, 18.6)), z = smooth(ramp(t, 18.6, 19)); const near = [p.x + lerp(2.6, 1.9, z), p.y + lerp(0.9, 0.35, z), p.z + lerp(6.2, 6.0, z)], look = [lerp(p.x, b[0] + 0.75, z), lerp(p.y, b[1] - 0.1, z), lerp(p.z, b[2], z)];
       return cam(mix([TX + REL[0], 0.12 + REL[1], REL[2]], near, a), mix([TX, 0.47, 0], look, a), { fov: lerp(33, 30, z), roll: 7 * Math.sin(a * Math.PI) - 4 * Math.sin(z * Math.PI), aperture: 0.09, focus: look }, sh);
     }
-    return ride(t, [[19, { at: h(1.7, 0.55, 4.7), look: h(0.1, -0.15, 0), fov: 30, aperture: 0.08, focus: b }], [19.7, { at: h(1.2, 0.35, 4.5), look: h(0.05, -0.15, 0), fov: 30, aperture: 0.08, focus: b }, 'line'], [20, { at: h(-1.5, 0.95, 4.1), look: h(0, 0.2, 0), fov: 28, roll: -4, aperture: 0.08, focus: b }, 'whip'], [20.5, { at: h(-1.2, 0.85, 4.0), look: h(0, 0.2, 0), fov: 28, roll: -4, aperture: 0.08, focus: b }, 'line'], [21, { at: [4.4, 5.4, 17], look: [1.0, 3.6, 0], fov: 34, aperture: 0.13, focus: [0.3, 4.2, 1] }, 'whip'], [21.82, { at: [3.7, 5.2, 16.3], look: [1.2, 3.7, 0], fov: 34, aperture: 0.13, focus: [0.3, 4.2, 1] }, 'soft'], [22, { at: [2.6, 5.2, 16], look: [-10, 4.4, 0], fov: 34, aperture: 0.13, focus: [-4, 4, 0] }, 'dive']], sh);
+    return ride(t, [[19, { at: h(1.9, 0.35, 6.0), look: h(0.75, -0.1, 0), fov: 30, aperture: 0.08, focus: b }], [19.7, { at: h(1.4, 0.25, 5.8), look: h(0.7, -0.1, 0), fov: 30, aperture: 0.08, focus: b }, 'line'], [20, { at: h(-0.9, 0.9, 5.2), look: h(0.45, 0.15, 0), fov: 28, roll: -4, aperture: 0.08, focus: b }, 'whip'], [20.5, { at: h(-0.6, 0.8, 5.0), look: h(0.45, 0.15, 0), fov: 28, roll: -4, aperture: 0.08, focus: b }, 'line'], [21, { at: [4.4, 5.4, 17], look: [1.0, 3.6, 0], fov: 34, aperture: 0.13, focus: [0.3, 4.2, 1] }, 'whip'], [21.82, { at: [3.7, 5.2, 16.3], look: [1.2, 3.7, 0], fov: 34, aperture: 0.13, focus: [0.3, 4.2, 1] }, 'soft'], [22, { at: [2.6, 5.2, 16], look: [-10, 4.4, 0], fov: 34, aperture: 0.13, focus: [-4, 4, 0] }, 'dive']], sh);
   };
-  shot(18, 22, { enter: linkEnter, set: linkSet, cam: linkCam, look: t => { const m = smooth(ramp(t, 18.6, 19)) * (1 - smooth(ramp(t, 20.6, 20.9))); return hitLook(t, [[18, 1.3], [19, 0.9], [20, 1.2], [21, 0.3]], { exposure: 1.15 + 0.1 * m, box: [0.6, 3.2, 0, lerp(10, 6.5, m)], key: { at: [5, 7, 8], color: '#ffd4a2', power: 1.6 + 0.7 * m, size: 0.3 } }); } });
+  shot(18, 22, { enter: linkEnter, set: linkSet, cam: linkCam, look: t => { const m = smooth(ramp(t, 18.6, 19)) * (1 - smooth(ramp(t, 20.6, 20.9))); return hitLook(t, [[18, 1.0], [18.15, 0.8], [18.3, 1.0], [19, 0.9], [20, 1.2], [21, 0.3]], { exposure: 1.15 + 0.1 * m, box: [0.6, 3.2, 0, lerp(10, 6.5, m)], key: { at: [5, 7, 8], color: '#ffd4a2', power: 1.6 + 0.7 * m, size: 0.3 } }); } });
 
   const phoneEnter = () => { show('room', 'phone', 'board'); F.P.phone.group.position.set(0, 1.95, 6.2); };
   shot(22, 24, {
     enter: phoneEnter,
     set(t) { const P = F.P; P.room.set({ lamp: 1, window: 1 }); P.phone.set({ t }); const k = ramp(t, 22, 24); P.phone.group.rotation.set(-0.06 + 0.03 * k, lerp(-0.34, 0.1, out(ramp(t, 22, 22.7), 3)) + 0.05 * k, 0.015); allTiles(i => ({ on: i === 0 ? 0.35 : 0 })); },
     look: t => hitLook(t, [[23.4, 0.7]], { exposure: 1.12, box: [0, 4, 6, 9], key: { at: [5, 6, 7], color: '#ffd4a2', power: 1.5, size: 0.3 } }),
-    cam: t => ride(t, [[22, { at: [2.6, 5.0, 20.4], look: [9, 5.0, 6], aperture: 0.12, focus: [3, 5, 6.4] }], [22.3, { at: [-1.2, 5.0, 20.2], look: [0, 5.15, 6], focus: [0, 5, 6.4], aperture: 0.1 }, 'land'], [23.4, { at: [0.4, 4.9, 19.0], look: [0.05, 5.0, 6], focus: [0, 5, 6.4], aperture: 0.1 }, 'line'], [24, { at: [0.9, 3.4, 15.6], look: [0.55, 2.5, 6], focus: [0, 3, 6.4], aperture: 0.1 }, 'dive']], shake(t, [[23.4, 0.6]], 0.05))
+    cam: t => ride(t, [[22, { at: [2.6, 5.0, 20.4], look: [9, 5.0, 6], aperture: 0.12, focus: [3, 5, 6.4] }], [22.3, { at: [-1.2, 5.0, 20.2], look: [0, 5.15, 6], focus: [0, 5, 6.4], aperture: 0.1 }, 'land'], [23.4, { at: [0.4, 4.9, 19.0], look: [0.05, 5.0, 6], focus: [0, 5, 6.4], aperture: 0.1 }, 'line'], [24, { at: [0.9, 5.0, 15.6], look: [0.6, 5.0, 6], focus: [0, 5, 6.4], aperture: 0.1 }, 'dive']], shake(t, [[23.4, 0.6]], 0.05))
   });
   const PHONE_END = S.length;
 
@@ -171,15 +171,15 @@
   shot(22, 22.5, { enter() { show('room', 'board'); }, set: beat(22), cam: locked, look: t => hitLook(t, [[22, 1]], { box: [0, 1, 0, 12] }) });
   shot(22.5, 23, { enter() { show('room', 'board'); const P = F.P; ['rug', 'chair', 'lamp', 'plant'].forEach(k => P.room[k] && (P.room[k].visible = false)); P.board.rotation.x = Math.PI / 2; P.board.position.set(1.5, 12.5, -16.9); }, set: t => { beat(22.5)(t); F.P.room.set({ lamp: 1, window: 1, pool: [1, -14, 60, 90, 1] }); }, cam: locked, look: t => hitLook(t, [[22.5, 1]], { exposure: 1.35, box: [1.5, 12, -16, 10], key: { at: [-8, 5, 4], color: '#ffd9b0', power: 3.4, size: 0.25 }, dome: { color: '#8a97c0', power: 1.0 }, fog: null }) });
   shot(23, 23.5, { enter() { show('room', 'board'); const P = F.P; P.room.table && (P.room.table.visible = true); P.board.position.set(0, 7.2, 0); P.board.scale.setScalar(0.62); }, set: beat(23), cam: locked, look: t => hitLook(t, [[23, 1]], { box: [0, 7.5, 0, 8] }) });
-  const hubCam = (who, y) => t => { const P = F.P[who]; P.group.updateWorldMatrix(true, true); const b = P.anchor.getWorldPosition(V()).toArray(), k = ramp(t, 23.5, 24.5); return cam([b[0] + lerp(3.0, 0.8, k), b[1] + 1.3, b[2] + lerp(9.0, 8.0, k)], [b[0], b[1] - 0.1, b[2]], { fov: 33, aperture: 0.12, focus: b }); };
+  const hubCam = (who, y) => t => { const P = F.P[who]; P.group.updateWorldMatrix(true, true); const b = P.anchor.getWorldPosition(V()).toArray(), k = ramp(t, 23.5, 24.5); const q = who === 'arm' ? 0.64 : 1; return cam([b[0] + lerp(3.0, 0.8, k) * q, b[1] + 1.3 * q, b[2] + lerp(9.0, 8.0, k) * q], [b[0], b[1] - 0.1, b[2]], { fov: 33, aperture: 0.12, focus: b }); };
   shot(23.5, 24, { enter() { show('room', 'leg'); F.P.leg.group.position.set(-0.55, 0.12, 0); }, set(t) { const P = F.P; P.room.set({ lamp: 1, window: 1 }); P.leg.set({ angle: 0.1 + 0.6 * out(ramp(t, 23.5, 24), 1.6), level: 6, pull: 0.5 * bump(t, 23.5, 0.01, 0.4), flash: bump(t, 23.5, 0.01, 0.4), flashColor: YEL, spin: t * 3 }); }, cam: hubCam('leg'), look: t => hitLook(t, [[23.5, 1]], { exposure: 1.2, box: [1, 3.5, 0, 8], key: { at: [5, 7, 8], color: '#ffd4a2', power: 1.9, size: 0.3 } }) });
   shot(24, 24.5, { enter() { show('room', 'arm'); F.P.arm.group.position.set(0, 5, 0); }, set(t) { const P = F.P; P.room.set({ lamp: 1, window: 1 }); P.arm.set({ angle: 0.15 + 0.6 * out(ramp(t, 24, 24.5), 1.6), level: 6, pull: 0.5 * bump(t, 24, 0.01, 0.4), flash: bump(t, 24, 0.01, 0.4), flashColor: YEL, spin: t * 3 }); }, cam: hubCam('arm'), look: t => hitLook(t, [[24, 1]], { exposure: 1.2, box: [0, 5.5, 0, 7], key: { at: [5, 7, 8], color: '#ffd4a2', power: 1.9, size: 0.3 } }) });
 
   /* 9 ---------- the name ---------- */
   shot(24.5, 28, {
     enter() { show('room', 'board'); },
-    set(t) { const P = F.P, d = t - 24.5, wave = i => { const [x, z] = at(KEYS[i]); return Math.hypot(x, z) * 0.05; }, off = smooth(ramp(t, 26.6, 27.5)); P.room.set({ lamp: 1 - 0.9 * off, window: 1 - off }); allTiles(i => ({ on: 1.15 * out(ramp(d, wave(i), wave(i) + 0.08), 2) * (0.92 + 0.08 * Math.cos((d - wave(i)) * Math.PI * 2)) * (i ? 1 - smooth(ramp(t, 25.6 + i * 0.12, 26.1 + i * 0.12)) : 1 - smooth(ramp(t, 26.65, 27.3))) + (i ? 0 : 0.5 * bump(t, 26.5, 0.02, 0.3)), press: i ? 0 : bump(t, 26.5, 0.04, 0.4) })); },
-    look: t => hitLook(t, [[24.5, 1.8], [26.5, 0.3]], { fade: 1 - smooth(ramp(t, 27.1, 27.85)), box: [0, 2, -2, 15], fog: ['#070b16', 34, 75]}),
+    set(t) { const P = F.P, d = t - 24.5, wave = i => { const [x, z] = at(KEYS[i]); return Math.hypot(x, z) * 0.05; }, off = smooth(ramp(t, 26.3, 27.6)); P.room.set({ lamp: 1 - 0.75 * off, window: 1 - 0.7 * off }); allTiles(i => ({ on: 1.15 * out(ramp(d, wave(i), wave(i) + 0.08), 2) * (0.92 + 0.08 * Math.cos((d - wave(i)) * Math.PI * 2)) * (i ? 1 - smooth(ramp(t, 25.9 + i * 0.13, 26.3 + i * 0.13)) : 1) + (i ? 0 : 0.5 * bump(t, 26.5, 0.02, 0.3)), press: i ? 0 : bump(t, 26.5, 0.04, 0.4) })); },
+    look: t => hitLook(t, [[24.5, 1.8], [26.5, 0.3]], { fade: 1 - smooth(ramp(t, 27.8, 27.96)), box: [0, 2, -2, 15], fog: ['#070b16', 34, 75]}),
     cam: t => ride(t, [[24.5, { at: [0.3, 2.0, 1.6], look: [0, 0.2, 0], fov: 40, up: [0, 1, -0.4], aperture: 0.03 }], [25.4, { at: [1.6, 6.2, 23], look: [0, 3.9, -2], fov: 33, aperture: 0.13, focus: [0, 0.4, 1] }, 'land'], [28, { at: [-0.8, 7.4, 26], look: [0, 4.4, -2], fov: 33, aperture: 0.13, focus: [0, 0.4, 1] }, 'line']], shake(t, [[24.5, 1.6]], 0.12))
   });
 
@@ -194,5 +194,5 @@
     iris(24, 0.2); fill(15.84, 16); iris(16, 0.24); if (t >= 26.3 && t < 26.5) { const k = IN(ramp(t, 26.3, 26.47), 2.4); x.fillStyle = YEL; F.hexPath(x, W / 2, H * 0.49, H * 0.95 * k); x.fill(); } iris(26.5, 0.22, 0.56);
   };
   /* where the reaction-time readouts sit: beside the tile that was hit */
-  const rp = F.frame; F.frame = (t, n) => { F.readPoint = t >= 13.9 && t < 14.7 ? { x: 0.5, y: 0.79 } : { x: 0.62, y: 0.83 }; return rp(t, n); };
+  const rp = F.frame; F.frame = (t, n) => { F.readPoint = t >= 13.9 && t < 14.7 ? { x: 0.5, y: 0.66 } : { x: 0.5, y: 0.58 }; return rp(t, n); };
 }
