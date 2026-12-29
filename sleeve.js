@@ -61,7 +61,7 @@
       lining: F.mat('#c9bda6', 0.98, { map: feltC, normalMap: nf, sheen: 1, sheenRoughness: 0.6, sheenColor: F.col('#fff2da'), envMapIntensity: 0.5 }),
       sole: F.mat('#d9cfba', 0.62, { normalMap: at(nsp, 3, 3), normalScale: v2(0.7), roughnessMap: rough, envMapIntensity: 0.7 }),
       thread: F.mat('#d8ccb2', 0.7, { sheen: 0.6, sheenColor: F.col('#ffffff') }), threadDark: F.mat('#39456d', 0.65, { sheen: 0.6, sheenColor: F.col('#8fa0d8') }),
-      tape: F.mat('#141b31', 0.42, { normalMap: nsp, normalScale: v2(0.35), clearcoat: 0.25, clearcoatRoughness: 0.45 }), web: F.mat('#3a4566', 0.75, { map: deep(wb, 0.35), normalMap: nb, normalScale: v2(0.9), sheen: 0.5, sheenColor: F.col('#8fa0d8') }),
+      tape: F.mat('#18203a', 0.5, { normalMap: nsp, normalScale: v2(0.4), roughnessMap: rough, sheen: 0.2, sheenColor: F.col('#8fa0d8') }), web: F.mat('#3a4566', 0.75, { map: deep(wb, 0.35), normalMap: nb, normalScale: v2(0.9), sheen: 0.5, sheenColor: F.col('#8fa0d8') }),
       poly: F.mat('#1c2338', 0.5, { normalMap: nsp, normalScale: v2(0.5) }), bone: F.mat('#f3ede0', 0.56, { normalMap: at(nsp, 2, 2), normalScale: v2(0.22), roughnessMap: rough, sheen: 0.35, sheenRoughness: 0.4, sheenColor: F.col('#ffffff') }),
       alu: F.mat('#c9ccd2', 0.3, { metalness: 1, anisotropy: 0.75, roughnessMap: rough }), steel: F.mat('#a9aeb9', 0.28, { metalness: 1 }), glass: F.mat('#05070e', 0.09, { clearcoat: 1, clearcoatRoughness: 0.03, roughnessMap: rough }), pit: F.mat('#070a13', 0.7),
       skin: F.mat('#c58e6d', 0.56, { normalMap: at(nsp, 2, 2), normalScale: v2(0.25), sheen: 0.5, sheenRoughness: 0.5, sheenColor: F.col('#ff9d75'), vertexColors: true })
@@ -128,15 +128,15 @@
   /* round the limb: r(s, a, straight) is the surface */
   const tube = (R, r, s0, s1, nu, nv, scale = 1) => { const f = st => (u, v, o) => { const s = lerp(s0, s1, v), a = u * PI * 2, q = r(s, a, st); o[0] = s; o[1] = Math.cos(a) * q; o[2] = Math.sin(a) * q; }, c = Math.max(1, Math.round(2 * PI * r((s0 + s1) / 2, PI / 2, 0) * scale)); return grid(nu, nv, f(0), { f2: f(1), uv: (u, v) => [u * c, lerp(s0, s1, v) * scale], skin: R.weigh }); };
   /* a raised strip glued on the surface along a closed path p(t) -> [s, a] */
-  const strip = (R, r, p, width, high, n, { scale = 2, nw = 10 } = {}) => {
-    const S = st => (u, v, o) => { const e = 1e-3, [s, a] = p(u), [s1, a1] = p((u + e) % 1), [s0, a0] = p((u - e + 1) % 1), rr = r(s, a, st); let ds = s1 - s0, da = a1 - a0; if (da > PI) da -= 2 * PI; if (da < -PI) da += 2 * PI; da *= rr; const l = Math.hypot(ds, da) || 1, w = (v - 0.5) * width, x = Math.abs(v * 2 - 1), S = s + da / l * w, A = a - ds / l * w / rr, q = r(S, A, st) + 0.002 + high * Math.sqrt(1 - Math.pow(x, 6)) - (x > 0.98 ? 0.006 : 0); o[0] = S; o[1] = Math.cos(A) * q; o[2] = Math.sin(A) * q; };
+  const strip = (R, r, p, width, high, n, { scale = 2, nw = 22 } = {}) => {
+    const S = st => (u, v, o) => { const e = 1e-3, [s, a] = p(u), [s1, a1] = p((u + e) % 1), [s0, a0] = p((u - e + 1) % 1), rr = r(s, a, st); let ds = s1 - s0, da = a1 - a0; if (da > PI) da -= 2 * PI; if (da < -PI) da += 2 * PI; da *= rr; const l = Math.hypot(ds, da) || 1, w = (v - 0.5) * width, x = Math.abs(v * 2 - 1), S = s + da / l * w, A = a - ds / l * w / rr, q = r(S, A, st) + 0.002 + high * Math.sqrt(1 - Math.pow(x, 14)) - (x > 0.98 ? 0.006 : 0); o[0] = S; o[1] = Math.cos(A) * q; o[2] = Math.sin(A) * q; };
     return grid(n, nw, S(0), { f2: S(1), uv: (u, v) => [u * Math.round(5 * scale), v * width * scale], skin: R.weigh });
   };
   /* loose hairs standing off the cloth */
-  const fuzz = (R, r, s0, s1, count, len, seed) => {
+  const fuzz = (R, r, s0, s1, count, len, seed, worn = [9, 9]) => {
     const q = F.rng(seed), P = [], N = [], I = [], D = [], S = [];
     for (let i = 0; i < count; i++) {
-      const s = lerp(s0, s1, q()), a = q() * PI * 2, d = q() * PI * 2, l = len * (0.35 + q() * q() * 1.6), up = 0.25 + q() * 0.8, cu = (q() - 0.5) * 2.4, w = 0.0016 + q() * 0.0014, b = P.length / 3, ca = Math.cos(a), sa = Math.sin(a), A = r(s, a, 0), B = r(s, a, 1) - A;
+      const s = lerp(s0, s1, q()), a = q() * PI * 2, d = q() * PI * 2, l = len * (0.35 + q() * q() * 1.6), up = 0.25 + q() * 0.8, cu = (q() - 0.5) * 2.4, w = 0.0007 + q() * 0.0007, b = P.length / 3, ca = Math.cos(a), sa = Math.sin(a), A = r(s, a, 0), B = r(s, a, 1) - A; if (s > worn[0] - 0.05 && s < worn[1] + 0.05) continue;
       for (let k = 0; k < 4; k++) { const t = k / 3, h = A + l * up * Math.sin(t * 1.5) * 0.7, dd = d + cu * t, ww = w * (1 - t * 0.7); for (const sd of [-1, 1]) { const px = Math.cos(dd) * l * t - Math.sin(dd) * ww * sd, py = Math.sin(dd) * l * t + Math.cos(dd) * ww * sd; P.push(s + px, ca * h - sa * py, sa * h + ca * py); N.push(0, ca, sa); D.push(0, ca * B, sa * B); S.push(s); } if (k) I.push(b + k * 2 - 2, b + k * 2 - 1, b + k * 2, b + k * 2 - 1, b + k * 2 + 1, b + k * 2); }
     }
     const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(N, 3)); g.setAttribute('uv', new T.BufferAttribute(new Float32Array(P.length / 3 * 2), 2)); g.setIndex(I); g.morphTargetsRelative = true; g.morphAttributes.position = [new T.Float32BufferAttribute(D, 3)]; g.morphAttributes.normal = [new T.BufferAttribute(new Float32Array(P.length), 3)]; g.userData.s = S; R.weigh(g); return g;
@@ -172,12 +172,12 @@
     const hub = new T.Group(), q0 = r(sh, PI / 2, 0), hz = q0 - 0.02; hub.position.set(sh, 0, hz); hub.scale.setScalar(k); root.add(hub); const anchor = new T.Object3D(); anchor.position.z = 0.32; hub.add(anchor);
     { /* soft skirt that carries it down on to the cloth */
       const low = (x, y) => { const Y = y * k, a = Math.atan2(Math.sqrt(Math.max(0.02, q0 * q0 - Y * Y)), Y), q = r(sh + x * k, a, 0) + 0.012; return (Math.sqrt(Math.max(0.01, q * q - Y * Y)) - hz) / k; };
-      hub.add(F.mesh(grid(200, 26, (u, v, q) => { const a = u * PI * 2, w = 1 - v, rr = lerp(0.55, 0.735, Math.pow(w, 0.75)), x = Math.cos(a) * rr, y = Math.sin(a) * rr; q[0] = x; q[1] = y; q[2] = lerp(low(x, y) - (w > 0.97 ? 0.02 : 0), 0.05, Math.pow(1 - smooth(w), 1.6)); }, { uv: (u, v) => [u * 8, v] }), m.tape));
-      const li = []; for (let i = 0; i < 74; i++) { const a = i / 74 * PI * 2, x = Math.cos(a) * 0.7, y = Math.sin(a) * 0.7, e = 0.02, x1 = x - y * e, y1 = y + x * e, z = low(x, y), y2 = y * 1.03; li.push([[x, y, z + 0.018], [x1 - x, y1 - y, low(x1, y1) - z], [0, -(low(x, y2) - z) / (y2 - y || 1), 1]]); } hub.add(F.mesh(stitches(li, 0.04, 0.007), m.threadDark));
+      hub.add(F.mesh(grid(200, 26, (u, v, q) => { const a = u * PI * 2, w = 1 - v, rr = lerp(0.55, 0.7, Math.pow(w, 0.75)), x = Math.cos(a) * rr, y = Math.sin(a) * rr; q[0] = x; q[1] = y; q[2] = lerp(low(x, y) - (w > 0.97 ? 0.02 : 0), 0.05, Math.pow(1 - smooth(w), 1.6)); }, { uv: (u, v) => [u * 8, v] }), m.tape));
+      const li = []; for (let i = 0; i < 74; i++) { const a = i / 74 * PI * 2, x = Math.cos(a) * 0.668, y = Math.sin(a) * 0.668, e = 0.02, x1 = x - y * e, y1 = y + x * e, z = low(x, y), y2 = y * 1.03; li.push([[x, y, z + 0.018], [x1 - x, y1 - y, low(x1, y1) - z], [0, -(low(x, y2) - z) / (y2 - y || 1), 1]]); } hub.add(F.mesh(stitches(li, 0.04, 0.007), m.threadDark));
     }
     hub.add(F.mesh(turned([[0.5, 0.02, 0], [0.575, 0.03, 0.02], [0.575, 0.088, 0.012], [0.5, 0.092, 0]]), m.bone));
     hub.add(F.mesh(turned([[0.505, 0.06, 0], [0.505, 0.22, 0]]), m.pit));
-    hub.add(F.mesh(turned([[0.5, 0.186, 0], [0.578, 0.19, 0.012], [0.583, 0.232, 0.03], [0.545, 0.3, 0.05], [0.488, 0.322, 0.012], [0.483, 0.306, 0.004], [0.47, 0.306, 0]], 200), m.bone));
+    hub.add(F.mesh(turned([[0.5, 0.186, 0], [0.578, 0.19, 0.012], [0.583, 0.232, 0.03], [0.545, 0.3, 0.05], [0.522, 0.309, 0.003], [0.52, 0.304, 0.001], [0.515, 0.306, 0.001], [0.513, 0.313, 0.003], [0.488, 0.322, 0.012], [0.483, 0.306, 0.004], [0.47, 0.306, 0]], 200), m.bone));
     hub.add(F.mesh(turned([[0.485, 0.30, 0], [0.482, 0.311, 0.003], [0.388, 0.311, 0.003], [0.385, 0.3, 0]], 200), m.glass));
     hub.add(F.mesh(turned([[0.39, 0.3, 0], [0.389, 0.322, 0.006], [0.352, 0.324, 0.008], [0.343, 0.29, 0.01], [0.343, 0.17, 0.01], [0.1, 0.168, 0]], 200, 1.5), m.alu));
     /* spool: a machined cap over the wound band */
@@ -193,7 +193,7 @@
     const bandM = m.bandMat(), coil = F.mesh(faced(0.2, 0.332, 90, 360, (q, a) => { const p = 0.0215, x = (q - 0.2 - a / (2 * PI) * p) / p, y = x - Math.floor(x); return 0.262 + 0.02 * Math.sqrt(Math.max(0, 1 - Math.pow(Math.abs(y * 2 - 1), 3.5))) - (q > 0.3315 ? 0.09 : 0); }), bandM); spool.add(coil); fuse(spool, [coil]);
     /* ten lights */
     const SEG = 10, sw = 0.41, seg = new T.Shape(), ra = 0.414, rb = 0.458, rm = (ra + rb) / 2, h2 = sw / 2; for (let i = 0; i <= 14; i++) { const a = lerp(-h2, h2, i / 14); seg[i ? 'lineTo' : 'moveTo'](Math.cos(a) * rb, Math.sin(a) * rb); } seg.quadraticCurveTo(Math.cos(h2 + 0.05) * rm, Math.sin(h2 + 0.05) * rm, Math.cos(h2) * ra, Math.sin(h2) * ra); for (let i = 13; i >= 0; i--) { const a = lerp(-h2, h2, i / 14); seg.lineTo(Math.cos(a) * ra, Math.sin(a) * ra); } seg.quadraticCurveTo(Math.cos(h2 + 0.05) * rm, -Math.sin(h2 + 0.05) * rm, Math.cos(h2) * rb, -Math.sin(h2) * rb);
-    const lm = F.mat('#2a2410', 0.35, { emissive: F.col('#ffffff'), emissiveIntensity: 1, clearcoat: 0.6, clearcoatRoughness: 0.15 }); lm.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace('#include <color_fragment>', '').replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance *= vColor;'); };
+    const lm = F.mat('#16140e', 0.35, { emissive: F.col('#ffffff'), emissiveIntensity: 1, clearcoat: 0.6, clearcoatRoughness: 0.15 }); lm.onBeforeCompile = s => { s.vertexShader = 'varying vec2 vL;' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvL = vec2((length(position.xy) - 0.436) / 0.027, atan(position.y, position.x) / 0.23);'); s.fragmentShader = 'varying vec2 vL;' + s.fragmentShader.replace('#include <color_fragment>', '').replace('#include <emissivemap_fragment>', 'float q = vL.x * vL.x, w = vL.y * vL.y; totalEmissiveRadiance *= vColor * (0.55 + 0.75 * (1. - q) * (1. - w * w));'); };
     const lights = new T.InstancedMesh(new T.ExtrudeGeometry(seg, { depth: 0.002, bevelEnabled: true, bevelSize: 0.005, bevelThickness: 0.005, bevelSegments: 4, curveSegments: 6 }), lm, SEG), c = new T.Color(), mx = new T.Matrix4(); lights.frustumCulled = false; lights.receiveShadow = true; hub.add(lights);
     for (let i = 0; i < SEG; i++) { mx.makeRotationZ(o.gauge - i * 0.555).setPosition(0, 0, 0.3095); lights.setMatrixAt(i, mx); lights.setColorAt(i, c.set('#000')); }
     const glow = F.mat('#17130a', 0.4, { emissive: F.col('#ffd21f'), emissiveIntensity: 0 }); hub.add(F.mesh(join([[new T.TorusGeometry(0.3885, 0.0045, 10, 200), new T.Matrix4().makeTranslation(0, 0, 0.314)], [new T.TorusGeometry(0.508, 0.012, 10, 200), new T.Matrix4().makeTranslation(0, 0, 0.138)]]), glow));
@@ -229,30 +229,30 @@
     }
     return { anchor, set(th, open, { level = 3, pull = 0, flash = 0, flashColor = '#ffd21f', spin = 0 }, tilt = 0) {
       level = clamp(level, 0, 10); pull = clamp(pull, -1, 1); if (th !== wa || level !== wb || pull !== wc || tilt !== wu) { drawBand(th, open, level, pull, tilt); wa = th; wb = level; wc = pull; wu = tilt; } spool.rotation.z = spin;
-      if (level !== la || flash !== lb || flashColor !== lc) { la = level; lb = flash; if (flashColor !== lc) FC.set(lc = flashColor); for (let i = 0; i < SEG; i++) { const on = clamp(level - i); c.copy(Y).multiplyScalar(0.018 + on * 2.3); c.r += FC.r * flash * 3; c.g += FC.g * flash * 3; c.b += FC.b * flash * 3; lights.setColorAt(i, c); } lights.instanceColor.needsUpdate = true; glow.emissive.copy(FC); glow.emissiveIntensity = flash * 5; }
+      if (level !== la || flash !== lb || flashColor !== lc) { la = level; lb = flash; if (flashColor !== lc) FC.set(lc = flashColor); for (let i = 0; i < SEG; i++) { const on = clamp(level - i); c.copy(Y).multiplyScalar(0.012 + on * 1.75); c.r += FC.r * flash * 3; c.g += FC.g * flash * 3; c.b += FC.b * flash * 3; lights.setColorAt(i, c); } lights.instanceColor.needsUpdate = true; glow.emissive.copy(FC); glow.emissiveIntensity = flash * 5; }
     } };
   }
 
   /* ---------- trousers ---------- */
   /* the leg in s: thigh from 0, knee bends from sB to sE, then hem and ankle */
   const LEG = { sB: 4.045, sE: 5.545, sg: -1, hem: 8.02, ankle: 8.72 }, MID = (LEG.sB + LEG.sE) / 2;
-  const under = (s, a, st) => { const front = Math.cos(a); return 0.9 - 0.15 * step(1.2, 4.2, s) - 0.04 * step(5.4, 7.2, s) + gauss(s - MID, 0.62) * (1 - st) * 0.17 * Math.pow(Math.max(0, front), 1.5) + gauss(s - 6.35, 0.75) * 0.05 * (0.5 - 0.5 * front); };
+  const under = (s, a, st) => { const front = Math.cos(a); return 0.83 - 0.15 * step(1.2, 4.2, s) - 0.05 * step(5.4, 7.2, s) + gauss(s - MID, 0.62) * (1 - st) * 0.17 * Math.pow(Math.max(0, front), 1.5) + gauss(s - 6.35, 0.75) * 0.05 * (0.5 - 0.5 * front); };
   /* cloth squeezed by the sleeve: thin inside it, piled up in rolls where it comes out */
-  const squeeze = (q, inner, s, ca, sa, worn, seed, size) => { const deep = Math.min(s - worn[0], worn[1] - s); if (deep > 0) return lerp(q, inner - 0.03, step(0, 0.1, deep)); const f = -deep, am = Math.exp(-f * 1.9 / size), e = s < worn[0] ? worn[0] : worn[1]; return q - 0.075 * size * Math.exp(-f * 14) + am * step(0, 0.16, f) * size * (0.05 + 0.1 * ridge(n3(ca * 1.1 + seed, sa * 1.1 + e, Math.pow(f / size + 0.05, 0.8) * 3.6 + ca * 0.5 + sa * 0.3))); };
+  const squeeze = (q, inner, s, ca, sa, worn, seed, size) => { const deep = Math.min(s - worn[0], worn[1] - s); if (deep > 0) return lerp(q, inner - 0.03, step(0, 0.1, deep)); const f = -deep, am = Math.exp(-f * 1.9 / size), e = s < worn[0] ? worn[0] : worn[1]; return q - 0.075 * size * Math.exp(-f * 14) + am * step(0, 0.16, f) * size * (0.05 + 0.075 * ridge(n3(ca * 0.7 + seed, sa * 0.7 + e, Math.pow(f / size + 0.05, 0.75) * 2.6 + ca * 0.5 + sa * 0.3))); };
   const trouser = (seed, worn, hem) => (s, a, st) => {
-    const ca = Math.cos(a), sa = Math.sin(a), n = (f, g, o) => n3(ca * f + seed + o, sa * f + seed * 1.7, s * g + o * 3.1), inner = under(s, a, st), down = Math.max(0, -ca); let q = lerp(inner + 0.05, 0.75, step(5.6, 7.4, s) * 0.8);
+    const ca = Math.cos(a), sa = Math.sin(a), n = (f, g, o) => n3(ca * f + seed + o, sa * f + seed * 1.7, s * g + o * 3.1), inner = under(s, a, st), down = Math.max(0, -ca); let q = lerp(inner + 0.05, 0.68, step(5.6, 7.4, s) * 0.8);
     q += (0.09 * down * down + 0.03 * n(0.7, 0.5, 9)) * (1 - 0.6 * step(3.6, 4.6, s)) + 0.03 * n(1.1, 0.9, 4) + st * 0.13 * down * down * step(5.4, 6.4, s); /* cloth hangs under the limb */
     /* folds that run from the knee up to the seat */
-    q += 0.085 * ridge(n3(ca * 1.6 + seed, sa * 1.6 + s * 0.42, s * 0.62 + seed)) * (0.35 + 0.65 * down) * (1 - step(3.4, 4.4, s) * 0.7) + 0.03 * ridge(n3(ca * 3.1 + s * 0.5, sa * 3.1 - s * 0.35 + seed, s * 0.8));
+    q += 0.075 * ridge(n3(ca * 1.2 + seed, sa * 1.2 + s * 0.5, s * 0.4 + seed)) * (0.35 + 0.65 * down) * (1 - step(3.4, 4.4, s) * 0.7) ;
     /* the back of the knee crushes when bent, with folds fanning to the sides; the front pulls flat */
     if (!worn) { const w = gauss(s - MID, 0.75), back = smooth((0.35 - ca) / 1.1); q += (1 - st * 0.75) * w * back * 0.1 * ridge(n3(ca * 0.9 + seed, sa * 0.9, (s - MID) * (3.0 - 0.8 * ca) + seed * 2)) + w * 0.05 * st * ridge(n(1.2, 2.6, 7)) + 0.045 * gauss(s - MID - 1.0, 0.7) * ridge(n3(ca * 1.2, sa * 1.2 + s * 0.9, s * 1.6 + seed)); }
     else q = squeeze(q, inner, s, ca, sa, worn, seed, 1);
     /* the hem breaks over the shoe */
-    const h = hem - s; if (h < 1.7) { const am = step(1.7, 0.5, h) * step(0.02, 0.22, h); q += am * (0.095 * ridge(n3(ca + seed * 3, sa, s * 2.2 + ca * 0.55 + seed)) + 0.04 * ridge(n(1.8, 1.4, 21))) + 0.02 * step(0.3, 0, h) + 0.09 * step(0.5, 0, h) * n(1.3, 0.2, 2); }
+    const h = hem - s; if (h < 1.7) { const am = step(1.7, 0.5, h) * step(0.02, 0.22, h); q += am * 0.08 * ridge(n3(ca * 0.7 + seed * 3, sa * 0.7, s * 1.7 + ca * 0.5 + seed)) + 0.02 * step(0.3, 0, h) + 0.09 * step(0.5, 0, h) * n(1.3, 0.2, 2); }
     /* a soft pressed crease down the front, and the outer seam */
     return q + 0.02 * gauss(sa, 0.07) * step(4.9, 6, s) - 0.009 * gauss(ca + 0.02, 0.012) + 0.006 * step(0, 0.03, ca + 0.02) * (1 - step(0.09, 0.12, ca + 0.02)); };
-  function dress(R, r, hem, seed) {
-    const m = mats(); R.wear(tube(R, r, 0, hem, 300, 520, 1), m.wool); R.wear(fuzz(R, r, 0.8, hem, 15000, 0.085, seed), m.hair);
+  function dress(R, r, hem, seed, worn) {
+    const m = mats(); R.wear(tube(R, r, 0, hem, 300, 520, 1), m.wool); R.wear(fuzz(R, r, 0.6, hem, worn ? 30000 : 42000, 0.05, seed, worn), m.hair);
     /* turned hem: over the edge and up inside */
     const inn = st => (u, v, o) => { const a = u * PI * 2, k = v * 0.7, t = Math.min(1, k / 0.05), q = r(hem - Math.max(0, k - 0.05), a, st) - 0.035 * (1 - Math.cos(t * PI)) / 2; o[0] = hem + (t < 1 ? Math.sin(t * PI) * 0.018 : 0.05 - k); o[1] = Math.cos(a) * q; o[2] = Math.sin(a) * q; };
     R.wear(grid(300, 60, inn(0), { f2: inn(1), uv: (u, v) => [u * 5, v], skin: R.weigh }), m.wool);
@@ -267,7 +267,7 @@
     const sp = rounded([[-0.6, 0.012, 0], [-0.09, 0, 0.05], [0.005, 0.035, 0.05], [0.028, 0.1, 0.03], [0.02, 0.108, 0.002], [0.02, 0.12, 0.002], [0.03, 0.128, 0.01], [0.022, 0.225, 0.02], [-0.06, 0.232, 0]], 6, 0.03);
     g.add(F.mesh(grid(n, sp.length - 1, (u, v, o) => { const p = sp[Math.round(v * (sp.length - 1))]; out(u, Math.max(-0.2, p.x), t2); if (p.x < -0.2) { const k = clamp((-0.2 - p.x) / 0.4); t2[0] = lerp(t2[0], 0.55, k); t2[1] = lerp(t2[1], 0, k); } o[0] = t2[0]; o[1] = p.y + spring(t2[0]); o[2] = t2[1]; }, { uv: (u, v) => [u * 7, v] }), m.sole));
     /* upper: each line climbs from the welt to the collar */
-    const collar = (u, o) => { out(u, 0, c2); const a = Math.atan2(c2[1], c2[0] - 0.1), c = Math.cos(a); o[0] = 0.02 + c * (0.46 + 0.1 * Math.max(0, c)); o[2] = Math.sin(a) * 0.335; o[1] = 0.86 + 0.13 * Math.max(0, -c) ** 2 - 0.02 * c + 0.07 * Math.max(0, c) ** 4; return o; };
+    const collar = (u, o) => { out(u, 0, c2); const a = Math.atan2(c2[1], c2[0] - 0.1), c = Math.cos(a); o[0] = 0.02 + c * (0.46 + 0.1 * Math.max(0, c)); o[2] = Math.sin(a) * 0.35; o[1] = 0.86 + 0.13 * Math.max(0, -c) ** 2 - 0.02 * c + 0.07 * Math.max(0, c) ** 4; return o; };
     const upper = (u, v, o) => { out(u, -0.035, t2); collar(u, C); const x = t2[0], z = t2[1], y = 0.2 + spring(x), toe = step(0.35, 1.5, x), ax = x + (x > 1.1 ? 0.04 : 0) + (x < -0.3 ? -0.045 : 0), bx = lerp(C[0] + (x < -0.2 ? -0.02 : 0), C[0] + 0.42, toe), by = C[1] - lerp(0.3, 0.1, toe), w = 1 - v, k0 = w * w * w, k1 = 3 * w * w * v, k2 = 3 * w * v * v, k3 = v * v * v; o[0] = k0 * x + k1 * ax + k2 * bx + k3 * C[0]; o[1] = k0 * y + k1 * (y + 0.42) + k2 * by + k3 * C[1]; o[2] = k0 * z + k1 * z * 1.05 + k2 * C[2] * lerp(1.12, 1.05, toe) + k3 * C[2];
       const s = Math.sin(v * PI); o[1] += 0.022 * s * n3(o[0] * 1.8 + 7, o[1] * 2, o[2] * 2) + 0.016 * s * ridge(n3(o[0] * 3.4, o[1] * 0.8 + 3, o[2] * 0.9)) * step(0.4, 0.9, o[0]) * (1 - step(1.2, 1.5, o[0])); };
     g.add(F.mesh(grid(n, 90, upper, { uv: (u, v) => [u * 6, v * 1.3] }), m.felt));
@@ -276,18 +276,18 @@
     g.add(F.mesh(grid(n, 12, (u, v, o) => { collar(u, C); o[0] = C[0] * (1 - 0.12 * v); o[1] = C[1] - v * 0.4; o[2] = C[2] * (1 - 0.1 * v); }, { uv: (u, v) => [u * 4, v] }), m.lining));
     { const li = [], p0 = [0, 0, 0], p1 = [0, 0, 0], p2 = [0, 0, 0]; for (let i = 0; i < 118; i++) { const u = i / 118; upper(u, 0.075, p0); upper((u + 0.003) % 1, 0.075, p1); upper(u, 0.12, p2); const d = [p1[0] - p0[0], p1[1] - p0[1], p1[2] - p0[2]], e = [p2[0] - p0[0], p2[1] - p0[1], p2[2] - p0[2]]; li.push([p0.slice(), d, [d[1] * e[2] - d[2] * e[1], d[2] * e[0] - d[0] * e[2], d[0] * e[1] - d[1] * e[0]]]); } g.add(F.mesh(stitches(li, 0.036, 0.0075), m.thread)); }
     /* sock */
-    g.add(F.mesh(grid(312, 80, (u, v, o) => { const a = -u * PI * 2, y = lerp(0.55, 2.1, v), q = 0.352 + 0.05 * step(1.0, 1.9, y) + 0.05 * step(1.0, 0.7, y) + 0.02 * ridge(n3(Math.cos(a), Math.sin(a), y * 3.2)) * step(1.9, 1.0, y) + 0.007 * Math.pow(Math.abs(Math.sin(a * 26)), 0.7); o[0] = Math.cos(a) * q * 1.1 - 0.02 + 0.06 * step(1.1, 0.7, y); o[1] = y; o[2] = Math.sin(a) * q * 0.93; }, { uv: (u, v) => [u * 3, v * 2] }), m.sock));
+    g.add(F.mesh(grid(312, 80, (u, v, o) => { const a = -u * PI * 2, y = lerp(0.55, 2.1, v), q = 0.3 + 0.07 * step(1.0, 1.9, y) + 0.02 * ridge(n3(Math.cos(a), Math.sin(a), y * 3.2)) * step(1.9, 1.0, y) + 0.007 * Math.pow(Math.abs(Math.sin(a * 26)), 0.7); o[0] = Math.cos(a) * q * 1.1 - 0.02 + 0.03 * step(1.1, 0.7, y); o[1] = y; o[2] = Math.sin(a) * q * 0.93; }, { uv: (u, v) => [u * 3, v * 2] }), m.sock));
     return fuse(g);
   }
 
   /* ---------- the seated leg ---------- */
   F.makeLeg = () => {
     const group = new T.Group(), p = { x: 0, y: 0 }, WORN = [2.4, 6.92]; let K;
-    const half = (worn, seed) => { const R = rig(LEG); dress(R, trouser(seed, worn, LEG.hem), LEG.hem, seed * 1000 | 0); R.fk(PI / 2, LEG.ankle, 0, p); K = ANKLE - p.y; R.root.position.set(-p.x, K, 0); const f = foot(), an = new T.Group(); an.position.x = LEG.ankle; f.position.y = -ANKLE; an.add(f); R.tip.add(an); group.add(R.root); return { R, an }; };
+    const half = (worn, seed) => { const R = rig(LEG); dress(R, trouser(seed, worn, LEG.hem), LEG.hem, seed * 1000 | 0, worn || undefined); R.fk(PI / 2, LEG.ankle, 0, p); K = ANKLE - p.y; R.root.position.set(-p.x, K, 0); const f = foot(), an = new T.Group(); an.position.x = LEG.ankle; f.position.y = -ANKLE; an.add(f); R.tip.add(an); group.add(R.root); return { R, an }; };
     const main = half(WORN, 1.3), other = half(null, 4.1); other.R.root.position.z = -2.15; other.R.bend(PI / 2, 0); other.an.rotation.z = PI / 2;
     /* a knit skin over the cloth: firm, a bit thicker at the cuffs, crushed at the back of the knee */
     const m0 = 3.92, m1 = 5.72, r = (s, a, st) => { const ca = Math.cos(a), sa = Math.sin(a), x0 = s - WORN[0], x1 = WORN[1] - s, w = gauss(s - MID, 0.62); let q = under(s, a, st) + 0.018 + 0.02 * Math.max(step(m0 + 0.03, m0 - 0.03, s), step(m1 - 0.03, m1 + 0.03, s)) - 0.012 * (gauss(x0 - 0.2, 0.02) + gauss(x1 - 0.2, 0.02)) + 0.014 * (step(0.2, 0.17, x0) + step(0.2, 0.17, x1)); q += (1 - st) * w * smooth((0.25 - ca) / 1.1) * 0.055 * ridge(n3(ca * 0.8 + 3, sa * 0.8, (s - MID) * 4.2)) + 0.014 * n3(ca * 1.4, sa * 1.4 + 5, s * 1.3) + w * 0.012 * ridge(n3(ca * 2, sa * 2, s * 2.4 + 9)); for (const c of [3.12, 6.32]) q -= 0.016 * gauss(s - c, 0.2); return q; };
-    const S = sleeve(main.R, { r, s0: WORN[0], s1: WORN[1], hub: 3.12, tie: 6.32, k: 1, m0, m1, sB: LEG.sB, sE: LEG.sE, sg: LEG.sg, cap: 0, buckle: 0.35, gauge: -1.0 });
+    const S = sleeve(main.R, { r, s0: WORN[0], s1: WORN[1], hub: 3.12, tie: 6.32, k: 0.92, m0, m1, sB: LEG.sB, sE: LEG.sE, sg: LEG.sg, cap: 0, buckle: 0.35, gauge: -1.0 });
     const set = ({ angle = 0, level = 3, pull = 0, flash = 0, flashColor, spin = 0, other: ot = true } = {}) => { const a = clamp(angle), th = lerp(PI / 2, 0.03, a); main.R.bend(th, smooth(a)); main.an.rotation.z = PI / 2 - 0.2 * Math.sin(a * PI / 2); other.R.root.visible = ot; S.set(th, a, { level, pull, flash, flashColor, spin }); };
     set(); return { group, anchor: S.anchor, set, knee: K };
   };
@@ -319,7 +319,7 @@
     const m = mats(), group = new T.Group(), R = rig(ARM), mid = (ARM.sB + ARM.sE) / 2, WORN = [1.52, 4.86], p = { x: 0, y: 0 }; group.add(R.root);
     const under = (s, a, st) => 0.6 - 0.09 * step(0.6, 2.7, s) - 0.05 * step(3.6, 5.0, s) + (1 - st) * 0.1 * gauss(s - mid, 0.32) * Math.max(0, -Math.cos(a)) ** 2 + 0.03 * gauss(s - 4.1, 0.5);
     const jump = (s, a, st) => { const ca = Math.cos(a), sa = Math.sin(a), inner = under(s, a, st); let q = inner + 0.045 + 0.04 * step(4.8, 5.3, s) + 0.02 * n3(ca + 2, sa, s * 1.2) + 0.045 * ridge(n3(ca * 1.5 + s * 0.3, sa * 1.5, s + 4)); q = squeeze(q, inner, s, ca, sa, WORN, 1, 0.75); return lerp(q, 0.355, step(5.32, 5.52, s)); };
-    R.wear(tube(R, jump, 0, 5.5, 280, 420, 1), m.jumper); R.wear(fuzz(R, jump, 0.5, 5.5, 9000, 0.1, 66), m.hair);
+    R.wear(tube(R, jump, 0, 5.5, 280, 420, 1), m.jumper); R.wear(fuzz(R, jump, 0.5, 5.5, 26000, 0.07, 66, WORN), m.hair);
     R.wear(tube(R, (s, a) => 0.352 + 0.02 * Math.sin(clamp((s - 5.46) / 0.5) * PI) + 0.011 * Math.pow(Math.abs(Math.sin(a * 22)), 0.7) - 0.05 * Math.pow(clamp((s - 5.86) / 0.06), 2) - (s < 5.49 ? 0.03 : 0), 5.44, 5.92, 264, 60, 1.3), m.jumperRib);
     const m0 = 2.64, m1 = 3.8, r = (s, a, st) => { const ca = Math.cos(a), sa = Math.sin(a), x0 = s - WORN[0], x1 = WORN[1] - s; let q = under(s, a, st) + 0.016 + 0.014 * Math.max(step(m0 + 0.02, m0 - 0.02, s), step(m1 - 0.02, m1 + 0.02, s)) + 0.01 * (step(0.14, 0.12, x0) + step(0.14, 0.12, x1)); q += (1 - st) * gauss(s - mid, 0.4) * smooth((ca + 0.15) / 1.1) * 0.04 * ridge(n3(ca * 0.8 + 3, sa * 0.8, (s - mid) * 6)) + 0.01 * n3(ca * 1.4, sa * 1.4 + 5, s * 1.6); for (const c of [2.02, 4.42]) q -= 0.012 * gauss(s - c, 0.14); return q; };
     const S = sleeve(R, { r, s0: WORN[0], s1: WORN[1], hub: 2.02, tie: 4.42, k: 0.7, m0, m1, sB: ARM.sB, sE: ARM.sE, sg: ARM.sg, cap: PI, buckle: 2.7, gauge: -0.3 });
@@ -335,5 +335,7 @@
   const swell = t => F.inout(clamp(t / 2), 2), hit = t => F.bump(t, 0.5, 0.04, 0.35) + F.bump(t, 1.25, 0.04, 0.35);
   demo('leg', 'makeLeg', t => ({ angle: 0.5 - 0.5 * Math.cos(t * PI / 2), level: lerp(1, 9, swell(t)), pull: hit(t) * 0.8, spin: swell(t) * 5 }), () => ({ at: [7, 5.6, 17], look: [-0.4, 3.0, 0], fov: 32, aperture: 0.05, focus: [-1, 4, 1] }), look([0, 3, 0, 8]));
   demo('spool', 'makeLeg', t => ({ angle: 0.04, level: lerp(3, 8, swell(t)), pull: hit(t), flash: F.bump(t, 0.5, 0.04, 0.5), spin: swell(t) * 7 }), () => ({ at: [0.2, 4.9, 5.6], look: [-1.5, 4.4, 0.95], fov: 26, aperture: 0.06, focus: [-1.7, 4.6, 1.1] }), look([-1, 3.8, 0.6, 2.6]));
+  demo('cloth', 'makeLeg', t => ({ angle: 0, level: 2 }), () => ({ at: [5, 3.4, 7.5], look: [-0.1, 1.9, 0], fov: 30, aperture: 0.03, focus: [0.3, 1.6, 0.7] }), look([0, 2, 0, 5]));
+  demo('hand', 'makeArm', t => ({ angle: 0, level: 4 }), () => ({ at: [6.2, 3.2, 3.4], look: [3.2, 0.5, 0], fov: 32, aperture: 0.02, focus: [3.2, 0.7, 0.1] }), look([2.5, 0.5, 0, 3]));
   demo('arm', 'makeArm', t => ({ angle: 0.5 - 0.5 * Math.cos(t * PI / 2), level: lerp(2, 8, swell(t)), pull: hit(t) * 0.7, spin: swell(t) * 5 }), () => ({ at: [6, 5, 9], look: [1.2, 1.1, 0], fov: 30, aperture: 0.04, focus: [1.6, 0.6, 0.4] }), look([1, 1, 0, 5]));
 }
