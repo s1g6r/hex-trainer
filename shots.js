@@ -87,8 +87,8 @@
     return { y: 0.2 * Math.exp(-d * 17) * Math.abs(Math.sin(d * 25)), r: 0.06 * Math.exp(-d * 13) * Math.cos(d * 40) * (i % 2 ? 1 : -1), on: 0.72 + 0.7 * Math.exp(-d * 7), see: 1 };
   };
   const dropSet = t => {
-    const P = F.P, full = out(ramp(t, 12, 12.1), 2), gone = t > 13.86, seen = smooth(ramp(t, 9.76, 9.98)); P.room.set({ lamp: (0.85 + 0.15 * full) * seen, window: seen }); P.room.chair && (P.room.chair.visible = gone);
-    P.letters.group.visible = t > 11.98 && !gone; P.letters.group.position.set(0.2, 0, -7.5); P.letters.group.scale.setScalar(0.65); P.letters.set({ rise: ramp(t, 12.0, 12.95) * (1 - IN(ramp(t, 13.55, 13.86), 2)), glow: 0.35 * bump(t, 12.0, 0.02, 0.5) });
+    const P = F.P, full = out(ramp(t, 12, 12.1), 2), gone = t > 13.4, seen = smooth(ramp(t, 9.76, 9.98)); P.room.set({ lamp: (0.85 + 0.15 * full) * seen, window: seen }); P.room.chair && (P.room.chair.visible = gone);
+    P.letters.group.visible = false; P.letters.group.position.set(0.2, 0, -7.5); P.letters.group.scale.setScalar(0.65); P.letters.set({ rise: ramp(t, 12.0, 12.95) * (1 - IN(ramp(t, 13.55, 13.86), 2)), glow: 0.35 * bump(t, 12.0, 0.02, 0.5) });
     const lit = !gone ? full : 0;
     P.tiles.forEach((o, i) => { const f = falling(t, i), [x, z] = at(KEYS[i]); o.group.position.set(x, f.y, z); o.group.rotation.set(f.r, 0, f.r * 0.6); o.group.visible = !!f.see; const br = t > 12.4 ? 0.92 + 0.12 * Math.cos((t - 12.5) * Math.PI * 4) : 1.1; let on = f.see ? lerp(f.on, br, lit) : 0; if (t > 13.5) on = i === 5 ? 1.1 : on * (1 - smooth(ramp(t, 13.5 + i * 0.03, 13.7 + i * 0.03))); tile(i, { on }, 11, LY); P.puffs[i].set({ x, z, t: t - landAt(i), amount: 1 }); P.puffs[i].group.visible = t > landAt(i) && t < landAt(i) + 0.9; });
   };
