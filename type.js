@@ -146,7 +146,7 @@
   /* a press: a ring snaps out from the point of contact and the time counts up beside it */
   function react(at, val) { return { from: at, to: at + 0.76, draw(X, t, W, H, k0) {
     const P = F.readPoint, q = P && isFinite(P.x) && isFinite(P.y) ? P : { x: 0.5, y: 0.6 }, x = clamp((q.x * W - k0.x) / k0.s, 60, 1020), y = clamp((q.y * H - k0.y) / k0.s, 300, 1500), d = t - at, a = 1 - ramp(d, 0.66, 0.75), n = val * out(ramp(d, 0, 0.15), 1.4), Y = 1614, hit = 1 + 0.07 * settle(t, at + 0.15, 6, 18);
-    X.strokeStyle = rgb(BONE); for (const [w, r0, r1, t0, t1, p] of [[6, 30, 170, 0, 0.42, 2.6], [3, 20, 280, 0.03, 0.5, 2.2]]) { const k = ramp(d, t0, t1); if (k > 0 && k < 1) { X.lineWidth = w * (1 - 0.6 * k); X.globalAlpha = a * base * (1 - k * k); X.beginPath(); X.arc(x, y, lerp(r0, r1, out(k, p)), 0, 7); X.stroke(); } }
+    X.strokeStyle = rgb(BONE); if (q.x >= 0) for (const [w, r0, r1, t0, t1, p] of [[6, 30, 170, 0, 0.42, 2.6], [3, 20, 280, 0.03, 0.5, 2.2]]) { const k = ramp(d, t0, t1); if (k > 0 && k < 1) { X.lineWidth = w * (1 - 0.6 * k); X.globalAlpha = a * base * (1 - k * k); X.beginPath(); X.arc(x, y, lerp(r0, r1, out(k, p)), 0, 7); X.stroke(); } }
     about(X, L0, Y, hit, 0, () => { digits(X, n.toFixed(1) + ' s', L0 - 6, Y, 190, a * ramp(d, 0, 0.03), 0, 800); }); say(X, 'to react', L0, Y + 70, 54, { w: 600, tr: -0.015, a: a * ramp(d, 0.04, 0.1) }); } }; }
   /* a counter wheel: the figures roll past, one above the other */
   function level(from, to, turns, dur) { return { from, to: to + 0.001, fast: turns.map(q => [q[0] - 0.02, q[0] + dur + 0.05]), draw(X, t) {
