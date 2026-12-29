@@ -3,7 +3,7 @@
    That gives real motion blur, focus blur, soft shadows and smooth edges.
    Units: 1 = 10 cm. y is up, the floor is y = 0. Everything must be a pure function of time. */
 {
-  const T = THREE, F = window.Film = { T, W: 1080, H: 1920, FPS: 30, DUR: 28, demos: {}, shots: [], shutter: 0.5, progress: null };
+  const T = THREE, F = window.Film = { T, W: 1080, H: 1920, FPS: 30, DUR: 30, demos: {}, shots: [], shutter: 0.5, progress: null };
   /* ---------- small tools everyone shares ---------- */
   F.clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
   F.lerp = (a, b, k) => a + (b - a) * k;
@@ -120,7 +120,7 @@
   F.frame = (t, n = 16) => {
     const s = F.shotAt(t), frame = Math.round(t * F.FPS); if (shown !== s) { F.hideAll && F.hideAll(); s.enter && s.enter(); shown = s; envScale = -1; }
     if (n >= 48 && F.auto) { const a = s.cam(t), b = s.cam(Math.min(s.to - 1e-4, t + F.shutter / F.FPS)), d = q => { const v = q.look.map((x, i) => x - q.at[i]), l = Math.hypot(...v); return [v.map(x => x / l), l]; }, [p, m] = d(a), [q] = d(b), ang = Math.hypot(...p.map((x, i) => x - q[i])), mv = Math.hypot(...a.at.map((x, i) => x - b.at[i])) / Math.min(m, 9), px = (ang + mv) / (a.fov * Math.PI / 180) * F.H; n = Math.round(Math.min(320, Math.max(n, px / 2.2))); } F.passes = n;
-    const L = oneScene(world, x => s.cam(x), x => s.set && s.set(x), x => s.look ? s.look(x) : null, t, n, Math.min(F.shutter / F.FPS, Math.max(0, s.to - t - 1e-4)), frame); if (F.drawType) F.drawType(typeX, F.W, F.H, t); develop(L, frame);
+    const L = oneScene(world, x => s.cam(x), x => s.set && s.set(x), x => s.look ? s.look(x) : null, t, n, Math.min(F.shutter / F.FPS, Math.max(0, s.to - t - 1e-4)), frame); if (F.drawType) F.drawType(typeX, F.W, F.H, t); if (F.overlay) { typeX.setTransform(1, 0, 0, 1, 0, 0); typeX.globalAlpha = 1; F.overlay(typeX, F.W, F.H, t); } develop(L, frame);
   };
   /* Look at one part on its own: Film.demos.name = { build() returns object, set(t), cam(t), look(t), draw(ctx,W,H,t) } */
   F.demo = (name, t = 0, n = 16) => { const d = F.demos[name]; if (shown !== d) { F.hideAll && F.hideAll(); world.children.slice().forEach(o => { if (o.userData.demo) world.remove(o); }); if (d.build) { const g = d.group || (d.group = d.build()); g.userData.demo = true; g.visible = true; world.add(g); } shown = d; envScale = -1; } const L = oneScene(world, x => d.cam ? d.cam(x) : { at: [9, 7, 12], look: [0, 0, 0], fov: 28 }, x => d.set && d.set(x), x => d.look ? d.look(x) : { env: 'studio' }, t, n, F.shutter / F.FPS, Math.round(t * F.FPS)); if (d.draw) d.draw(typeX, F.W, F.H, t); develop(L, Math.round(t * F.FPS)); return 'drawn'; };

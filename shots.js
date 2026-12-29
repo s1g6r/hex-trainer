@@ -18,7 +18,7 @@
   F.stubs = () => Object.keys(stub).filter(n => !F[n]);
 
   F.build = async () => {
-    const w = F.world, P = F.P = { room: make('makeRoom'), cane: make('makeCane'), old: make('makeOldBand'), dust: make('makeDust'), leg: make('makeLeg'), arm: make('makeArm'), step: make('makeStep'), hero: make('makeTile'), tiles: KEYS.map(() => make('makeTile')), puffs: KEYS.map(() => make('makePuff')) };
+    const w = F.world, P = F.P = { room: make('makeRoom'), cane: make('makeCane'), old: make('makeOldBand'), dust: make('makeDust'), leg: make('makeLeg'), arm: make('makeArm'), step: make('makeStep'), hero: make('makeTile'), phone: make('makePhone'), tiles: KEYS.map(() => make('makeTile')), puffs: KEYS.map(() => make('makePuff')) };
     P.letters = F.makeLetters ? F.makeLetters('HEX', 5.6) : { group: new T.Group(), set() {} };
     P.board = new T.Group(); P.tiles.forEach((t, i) => { const [x, z] = at(KEYS[i]); t.group.position.set(x, 0, z); P.board.add(t.group); });
     P.fx = new T.Group(); P.puffs.forEach(p => P.fx.add(p.group));
@@ -28,9 +28,9 @@
     P.spot = new T.SpotLight('#ffe2b8', 0, 60, 0.3, 0.75, 1.2); P.spot.castShadow = true; P.spot.shadow.mapSize.set(2048, 2048); P.spot.shadow.bias = -0.0006; P.spot.shadow.camera.near = 4; w.add(P.spot, P.spot.target);
     /* light that travels from a tile to the band: a bright bead, smeared by the shutter, with a thinning tail */
     P.bead = new T.Group(); const bg = new T.SphereGeometry(1, 20, 14); P.beads = Array.from({ length: 110 }, (_, i) => { const m = new T.Mesh(bg, new T.MeshBasicMaterial({ color: YEL, transparent: true })); m.scale.setScalar(0.12 * Math.pow(1 - i / 110, 1.5) + 0.008); P.bead.add(m); return m; }); P.beadLight = new T.PointLight(YEL, 0, 12, 2); w.add(P.beadLight);
-    /* a second studio floor for the exploded view: nothing but black */
-    ['room', 'cane', 'old', 'dust', 'leg', 'arm', 'step', 'hero', 'letters'].forEach(k => w.add(P[k].group)); w.add(P.board, P.fx, P.bead);
-    F.hideAll = () => { ['room', 'cane', 'old', 'dust', 'leg', 'arm', 'step', 'hero', 'letters'].forEach(k => (P[k].group.visible = false)); P.board.visible = P.fx.visible = P.bead.visible = false; P.glow.forEach(l => (l.intensity = 0)); P.spot.intensity = 0; P.beadLight.intensity = 0; ['table'].forEach(k => P.room[k] && (P.room[k].visible = false)); ['floor', 'rug', 'wall', 'lamp', 'chair'].forEach(k => P.room[k] && (P.room[k].visible = true)); P.room.group.position.set(0, 0, 0); P.board.position.set(0, 0.12, 0); P.board.rotation.set(0, 0, 0); P.board.scale.setScalar(1); P.tiles.forEach((t, i) => { const [x, z] = at(KEYS[i]); t.group.position.set(x, 0, z); t.group.rotation.set(0, 0, 0); t.group.visible = true; t.group.scale.setScalar(1); }); [P.leg, P.arm, P.step, P.hero, P.letters, P.old, P.cane].forEach(o => { o.group.position.set(0, 0, 0); o.group.rotation.set(0, 0, 0); o.group.scale.setScalar(1); }); F.labelPoints = null; };
+    P.ember = new T.Group(); [[0.055, 26], [0.1, 1.2]].forEach(([q, k], i) => { const m = new T.Mesh(bg, new T.MeshBasicMaterial({ color: new T.Color(YEL).multiplyScalar(k), transparent: true, opacity: i ? 0.25 : 1, depthWrite: !i })); m.scale.setScalar(q); P.ember.add(m); }); w.add(P.ember);
+    ['room', 'cane', 'old', 'dust', 'leg', 'arm', 'step', 'hero', 'phone', 'letters'].forEach(k => w.add(P[k].group)); w.add(P.board, P.fx, P.bead);
+    F.hideAll = () => { ['room', 'cane', 'old', 'dust', 'leg', 'arm', 'step', 'hero', 'phone', 'letters'].forEach(k => (P[k].group.visible = false)); P.board.visible = P.fx.visible = P.bead.visible = false; P.glow.forEach(l => (l.intensity = 0)); P.spot.intensity = 0; P.beadLight.intensity = 0; ['table'].forEach(k => P.room[k] && (P.room[k].visible = false)); ['floor', 'rug', 'wall', 'lamp', 'chair', 'plant'].forEach(k => P.room[k] && (P.room[k].visible = true)); P.ember.visible = false; P.room.group.position.set(0, 0, 0); P.board.position.set(0, 0.12, 0); P.board.rotation.set(0, 0, 0); P.board.scale.setScalar(1); P.tiles.forEach((t, i) => { const [x, z] = at(KEYS[i]); t.group.position.set(x, 0, z); t.group.rotation.set(0, 0, 0); t.group.visible = true; t.group.scale.setScalar(1); }); [P.leg, P.arm, P.step, P.hero, P.phone, P.letters, P.old, P.cane].forEach(o => { o.group.position.set(0, 0, 0); o.group.rotation.set(0, 0, 0); o.group.scale.setScalar(1); }); F.labelPoints = null; };
     F.hideAll();
   };
   const show = (...k) => k.forEach(n => { const p = F.P[n]; if (p && p.group) p.group.visible = true; else if (p) p.visible = true; });
@@ -43,6 +43,7 @@
   const cam = (at, look, o = {}, sh = [0, 0]) => Object.assign({ at: [at[0] + sh[0], at[1] + sh[1], at[2]], look: [look[0] + sh[0] * 0.6, look[1] + sh[1] * 0.6, look[2]] }, o);
   /* the bead's path, 0..1 */
   const bead = (curve, u, c = YEL, power = 14) => { const P = F.P, on = u > 0 && u < 1.25; P.bead.visible = on; P.beadLight.intensity = 0; if (!on) return; P.beads.forEach((b, i) => { const k = clamp(inout(u, 1.7) - i * 0.0019 * (1 + Math.sin(clamp(u) * Math.PI) * 1.8)); b.position.copy(curve.getPoint(k)); b.visible = k > 0.001 && k < 0.999; b.material.color.set(c).multiplyScalar(2 + 14 * Math.pow(1 - i / 110, 3)); }); if (u < 1) { P.beadLight.position.copy(curve.getPoint(clamp(inout(u, 1.7)))); P.beadLight.color.set(c); P.beadLight.intensity = power; } };
+  const ember = (p, k) => { const P = F.P; P.ember.visible = k > 0.01; P.beadLight.intensity = 0; if (k <= 0.01) return; P.ember.position.set(...p); P.ember.scale.setScalar(0.35 + 0.65 * k); P.beadLight.position.set(...p); P.beadLight.color.set('#ffb63a'); P.beadLight.intensity = 5 * k; };
   const NIGHT = { env: 'night', envPower: 0.55, bg: '#04060c', fog: ['#070b16', 24, 60], box: [0, 1, 0, 13], key: { at: [6, 8, 5], color: '#ffcf98', power: 1.5, size: 0.3 }, dome: { color: '#8a97c0', power: 0.5 }, rim: { at: [-6, 4.5, -9], color: '#9dbaff', power: 1.6, size: 0.15 }, exposure: 1.1, bloom: 0.08 };
   const L = o => Object.assign({}, NIGHT, o), S = F.shots = [], shot = (from, to, o) => S.push(Object.assign({ from, to }, o));
 
@@ -50,16 +51,16 @@
   const caneAngle = t => { if (t < 2.45) return 0.02 * Math.sin(t * 0.9); const u = ramp(t, 2.45, 3.0), q = Math.PI / 2; if (u < 1) return q * Math.pow(u, 2.6); const b = t - 3.0; const hop = (s, d, h) => b > s && b < s + d ? h * Math.sin((b - s) / d * Math.PI) : 0; return q - hop(0, 0.22, 0.075) - hop(0.22, 0.14, 0.026); };
   shot(0, 4, {
     enter() { show('room', 'cane', 'dust'); const r = F.P.room; ['rug', 'wall', 'lamp', 'chair', 'window'].forEach(k => r[k] && (r[k].visible = false)); F.P.cane.group.rotation.y = -1.02; F.P.cane.group.position.set(-1.1, 0, -1.6); },
-    set(t) { F.P.cane.set({ angle: caneAngle(t) }); F.P.dust.set({ t, amount: 0.7 }); spot(-2, 26, 3, 0, 0, 1500 * smooth(ramp(t, 0.05, 1.1)) * (1 - smooth(ramp(t, 3.35, 3.75))), 0.24); },
+    set(t) { F.P.cane.set({ angle: caneAngle(t) }); { const u = ramp(t, 3.0, 4.0), q = out(u, 2.6); ember([lerp(3.4, 0.9, q), 0.35 + 3.1 * q + 0.5 * Math.sin(Math.PI * Math.min(1, u * 1.6)), lerp(5.8, 4.5, q)], t < 3 ? 0 : 0.5 + 0.5 * Math.exp(-u * 5) + 0.3 * u); } F.P.dust.set({ t, amount: 0.7 }); spot(-2, 26, 3, 0, 0, 1500 * (t < 0.055 ? 1 : t < 0.11 ? 0.25 : 1) * (1 - smooth(ramp(t, 3.35, 3.75))), 0.24); },
     cam(t) { const k = t / 4, f = IN(ramp(t, 2.45, 3.0), 2.2); return cam([lerp(1.6, 1.0, k), lerp(lerp(2.9, 2.5, k), 1.0, f), lerp(25, 21.5, k) - 3 * f], [0, lerp(5.8, 2.6, f), 0], { fov: 31, roll: -6 * f, aperture: 0.12, focus: mix([-1, 4, -1], [1.4, 0.3, 3], f) }, shake(t, [[3.0, 1.4], [3.22, 0.5]], 0.09)); },
-    look: t => L({ key: null, rim: { at: [-5, 3, -9], color: '#8fb0ff', power: 0.5 * smooth(ramp(t, 0.2, 1.4)) * (1 - ramp(t, 3.4, 3.9)), size: 0.1 }, dome: null, envPower: 0.06 * (1 - ramp(t, 3.4, 3.9)), box: [0, 3, 0, 10], fade: smooth(ramp(t, 0, 0.35)) * (1 - ramp(t, 3.7, 3.97)) })
+    look: t => L({ key: null, rim: { at: [-5, 3, -9], color: '#8fb0ff', power: 0.5 * (1 - ramp(t, 3.4, 3.9)), size: 0.1 }, dome: null, envPower: 0.06 * (1 - ramp(t, 3.4, 3.9)), box: [0, 3, 0, 10],  })
   });
   /* 2 ---------- the boring band ---------- */
   shot(4, 8, {
     enter() { show('room', 'old', 'dust'); const r = F.P.room; ['rug', 'lamp', 'chair', 'plant'].forEach(k => r[k] && (r[k].visible = false)); r.set({ lamp: 0, window: 0.12 }); },
-    set(t) { const s = out(ramp(t, 6.0, 7.5), 2); F.P.old.set({ sag: s, dust: ramp(t, 5.6, 7) }); F.P.dust.set({ t, amount: 0.8 }); const flick = t > 6.8 ? 1 - 0.35 * (Math.sin(t * 61) > 0.3 ? 1 : 0) : 1; spot(5, 24, 9, 0, -1, 1500 * smooth(ramp(t, 4.0, 4.7)) * (1 - 0.35 * ramp(t, 5.8, 6.8)) * (1 - smooth(ramp(t, 6.85, 7.55))) * flick, 0.27, t < 6 ? '#ffe2b8' : '#e9e4dc'); },
+    set(t) { const s = out(ramp(t, 6.0, 7.5), 2); F.P.old.set({ sag: s, dust: ramp(t, 5.6, 7) }); { const u = ramp(t, 4, 6.4), d = IN(ramp(t, 6.4, 7.4), 2); ember([lerp(0.9, -1.5, smooth(u)) + 0.35 * Math.sin(t * 2.3), lerp(3.45, 5.3, smooth(u)) + 0.25 * Math.sin(t * 3.1) - 4.9 * d, lerp(4.5, 3.2, u)], (t > 7.5 ? 0 : 1) * (0.8 + 0.2 * Math.sin(t * 9)) * (1 - 0.75 * ramp(t, 6.3, 7.4))); } F.P.dust.set({ t, amount: 0.8 }); const flick = t > 6.8 ? 1 - 0.35 * (Math.sin(t * 61) > 0.3 ? 1 : 0) : 1; spot(5, 24, 9, 0, -1, 1050 * smooth(ramp(t, 4.1, 4.5)) * (1 - 0.35 * ramp(t, 5.8, 6.8)) * (1 - smooth(ramp(t, 6.85, 7.55))) * flick, 0.27, t < 6 ? '#ffe2b8' : '#e9e4dc'); },
     cam(t) { const k = ramp(t, 4, 7.6); return cam([lerp(3.4, 2.4, k), lerp(4.2, 5, k), lerp(25, 20.5, k)], [0, lerp(5.0, 4.4, k), 0], { fov: 31, aperture: 0.16, focus: [0, 5, 0] }); },
-    look: t => L({ key: null, rim: { at: [-7, 4, -5], color: '#8fb0ff', power: 0.5 * ramp(t, 4, 4.8) * (1 - ramp(t, 6.8, 7.5)), size: 0.1 }, dome: null, envPower: 0.08 * (1 - ramp(t, 6.8, 7.5)), saturation: lerp(1.05, 0.55, ramp(t, 5.8, 7)), box: [0, 4, 0, 10], fade: t >= 7.6 ? 0 : ramp(t, 4, 4.3) })
+    look: t => L({ key: null, rim: { at: [-7, 4, -5], color: '#8fb0ff', power: 0.5 * ramp(t, 4, 4.8) * (1 - ramp(t, 6.8, 7.5)), size: 0.1 }, dome: null, envPower: 0.08 * (1 - ramp(t, 6.8, 7.5)), saturation: lerp(1.05, 0.55, ramp(t, 5.8, 7)), box: [0, 4, 0, 10], fade: t >= 7.6 ? 0 : 1 })
   });
 
 
@@ -147,9 +148,18 @@
       const k = clamp(inout(ramp(t - 0.05, 18.08, 19), 1.7)), p = trail().getPoint(k), a = smooth(ramp(t, 18.06, 18.4)), z = smooth(ramp(t, 18.5, 19)); const near = [p.x + lerp(2.6, 1.7, z), p.y + lerp(0.9, 0.55, z), p.z + lerp(6.2, 4.7, z)], look = [lerp(p.x, b[0] + 0.1, z), lerp(p.y, b[1] - 0.15, z), lerp(p.z, b[2], z)];
       return cam(mix([TX + REL[0], 0.12 + REL[1], REL[2]], near, a), mix([TX, 0.47, 0], look, a), { fov: lerp(33, 30, z), roll: 7 * Math.sin(a * Math.PI) - 4 * Math.sin(z * Math.PI), aperture: 0.09, focus: look }, sh);
     }
-    return ride(t, [[19, { at: h(1.7, 0.55, 4.7), look: h(0.1, -0.15, 0), fov: 30, aperture: 0.08, focus: b }], [19.7, { at: h(1.2, 0.35, 4.5), look: h(0.05, -0.15, 0), fov: 30, aperture: 0.08, focus: b }, 'line'], [20, { at: h(-1.5, 0.8, 3.9), look: h(0, -0.1, 0), fov: 28, roll: -4, aperture: 0.08, focus: b }, 'whip'], [20.5, { at: h(-1.2, 0.7, 3.8), look: h(0, -0.1, 0), fov: 28, roll: -4, aperture: 0.08, focus: b }, 'line'], [21, { at: [4.4, 5.4, 17], look: [1.0, 3.6, 0], fov: 34, aperture: 0.13, focus: [0.3, 4.2, 1] }, 'whip'], [22, { at: [3.6, 5.2, 16.2], look: [1.2, 3.7, 0], fov: 34, aperture: 0.13, focus: [0.3, 4.2, 1] }, 'soft']], sh);
+    return ride(t, [[19, { at: h(1.7, 0.55, 4.7), look: h(0.1, -0.15, 0), fov: 30, aperture: 0.08, focus: b }], [19.7, { at: h(1.2, 0.35, 4.5), look: h(0.05, -0.15, 0), fov: 30, aperture: 0.08, focus: b }, 'line'], [20, { at: h(-1.5, 0.95, 4.1), look: h(0, 0.2, 0), fov: 28, roll: -4, aperture: 0.08, focus: b }, 'whip'], [20.5, { at: h(-1.2, 0.85, 4.0), look: h(0, 0.2, 0), fov: 28, roll: -4, aperture: 0.08, focus: b }, 'line'], [21, { at: [4.4, 5.4, 17], look: [1.0, 3.6, 0], fov: 34, aperture: 0.13, focus: [0.3, 4.2, 1] }, 'whip'], [21.82, { at: [3.7, 5.2, 16.3], look: [1.2, 3.7, 0], fov: 34, aperture: 0.13, focus: [0.3, 4.2, 1] }, 'soft'], [22, { at: [5.2, 5.3, 15.5], look: [13, 3.8, 0], fov: 34, aperture: 0.13, focus: 16 }, 'dive']], sh);
   };
   shot(18, 22, { enter: linkEnter, set: linkSet, cam: linkCam, look: t => { const m = smooth(ramp(t, 18.6, 19)) * (1 - smooth(ramp(t, 20.6, 20.9))); return hitLook(t, [[18, 1.3], [19, 0.9], [20, 1.2], [21, 0.3]], { exposure: 1.15 + 0.1 * m, box: [0.6, 3.2, 0, lerp(10, 6.5, m)], key: { at: [5, 7, 8], color: '#ffd4a2', power: 1.6 + 0.7 * m, size: 0.3 } }); } });
+
+  const phoneEnter = () => { show('room', 'phone', 'board'); F.P.phone.group.position.set(0, 3.35, 6.2); };
+  shot(22, 24, {
+    enter: phoneEnter,
+    set(t) { const P = F.P; P.room.set({ lamp: 1, window: 1 }); P.phone.set({ t }); const k = ramp(t, 22, 24); P.phone.group.rotation.set(-0.06 + 0.03 * k, lerp(-0.34, 0.1, out(ramp(t, 22, 22.7), 3)) + 0.05 * k, 0.015); allTiles(i => ({ on: i === 0 ? 0.35 : 0 })); },
+    look: t => hitLook(t, [[23.4, 0.7]], { exposure: 1.12, box: [0, 4, 6, 9], key: { at: [5, 6, 7], color: '#ffd4a2', power: 1.5, size: 0.3 } }),
+    cam: t => ride(t, [[22, { at: [-3.4, 5.0, 20.4], look: [-13, 4.6, 4], aperture: 0.12, focus: 14 }], [22.3, { at: [-1.2, 5.0, 20.2], look: [0, 5.15, 6], focus: [0, 5, 6.4], aperture: 0.1 }, 'land'], [23.4, { at: [0.4, 4.9, 19.0], look: [0.05, 5.0, 6], focus: [0, 5, 6.4], aperture: 0.1 }, 'line'], [24, { at: [0.9, 4.2, 15.6], look: [0.55, 3.6, 6], focus: [0, 4, 6.4], aperture: 0.1 }, 'dive']], shake(t, [[23.4, 0.6]], 0.05))
+  });
+  const PHONE_END = S.length;
 
   /* 8 ---------- one tile, three worlds; one spool, two joints ---------- */
   const LOCK = t => { const k = ramp(t, 22, 23.5); return [lerp(3.2, -2.4, k), lerp(12.8, 11.2, k), lerp(9.6, 8.6, k)]; };
@@ -169,4 +179,15 @@
     look: t => hitLook(t, [[24.5, 1.8], [26.5, 0.3]], { fade: 1 - smooth(ramp(t, 27.1, 27.85)), box: [0, 2, -2, 15], fog: ['#070b16', 34, 75], flash: [YEL, 0.9 * Math.exp(-(t - 24.5) * 13)] }),
     cam: t => ride(t, [[24.5, { at: [0.3, 2.0, 1.6], look: [0, 0.2, 0], fov: 40, up: [0, 1, -0.4], aperture: 0.03 }], [25.4, { at: [1.6, 6.2, 23], look: [0, 3.9, -2], fov: 33, aperture: 0.13, focus: [0, 0.4, 1] }, 'land'], [28, { at: [-0.8, 7.4, 26], look: [0, 4.4, -2], fov: 33, aperture: 0.13, focus: [0, 0.4, 1] }, 'line']], shake(t, [[24.5, 1.6]], 0.12))
   });
+
+  /* everything after the phone was written two seconds earlier */
+  S.slice(PHONE_END).forEach(q => { const { set, cam: c, look } = q; q.from += 2; q.to += 2; q.set = t => set(t - 2); q.cam = t => c(t - 2); q.look = t => look(t - 2); });
+  /* the unlocked level swells until it is the whole picture, then opens onto the real tile */
+  const pj = new T.PerspectiveCamera(), project = (p, t) => { const c = F.shotAt(t).cam(t); pj.fov = c.fov; pj.aspect = F.W / F.H; pj.position.set(...c.at); pj.up.set(...(c.up || [0, 1, 0])); pj.lookAt(...c.look); pj.updateProjectionMatrix(); pj.updateMatrixWorld(); p.project(pj); return { x: p.x / 2 + 0.5, y: 0.5 - p.y / 2 }; };
+  F.overlay = (x, W, H, t) => {
+    if (t >= 23.7 && t < 24) { const g = F.P.phone.group; g.updateWorldMatrix(true, false); const p = project(g.localToWorld(F.P.phone.level4.clone()), t), k = IN(ramp(t, 23.7, 23.97), 2.6), X = lerp(p.x * W, W / 2, k), Y = lerp(p.y * H, H / 2, k); x.fillStyle = YEL; F.hexPath(x, X, Y, lerp(60, H * 0.95, k)); x.globalAlpha = Math.min(1, k * 30); x.fill(); x.globalAlpha = 1; }
+    if (t >= 24 && t < 24.2) { const k = out(ramp(t, 23.98, 24.2), 2); x.fillStyle = YEL; F.hexPath(x, W / 2, H / 2, lerp(120, H * 1.0, k)); x.rect(W + 5, -5, -W - 10, H + 10); x.fill('evenodd'); }
+  };
+  /* where the reaction-time readouts sit: beside the tile that was hit */
+  const rp = F.frame; F.frame = (t, n) => { F.readPoint = t >= 13.9 && t < 14.7 ? { x: 0.74, y: 0.66 } : { x: 0.72, y: 0.6 }; return rp(t, n); };
 }

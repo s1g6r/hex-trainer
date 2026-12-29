@@ -3,7 +3,7 @@ window.boot = async (base, files) => {
   document.documentElement.innerHTML = '<head><title>Film</title></head><body style="margin:0;background:#05070d;color:#fff;font:14px sans-serif;overflow:hidden"></body>';
   const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;600;800&display=swap'; document.head.append(l);
   window.THREE = undefined; window.Film = undefined;
-  files = files || ['three.min.js', 'engine.js', 'tile.js', 'sleeve.js', 'step.js', 'room.js', 'type.js', 'shots.js'];
+  files = files || ['three.min.js', 'engine.js', 'tile.js', 'sleeve.js', 'step.js', 'room.js', 'type.js', 'phone.js', 'shots.js'];
   const got = await Promise.all(files.map(f => fetch(base + f).then(r => r.ok ? r.text() : null)));
   await new Promise(r => { l.onload = r; l.onerror = r; setTimeout(r, 4000); });
   await Promise.all([400, 600, 800].map(w => document.fonts.load(w + ' 100px "Atkinson Hyperlegible Next"').catch(() => {})));
