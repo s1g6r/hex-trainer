@@ -19,7 +19,7 @@
 
   F.build = async () => {
     const w = F.world, P = F.P = { room: make('makeRoom'), cane: make('makeCane'), old: make('makeOldBand'), dust: make('makeDust'), leg: make('makeLeg'), arm: make('makeArm'), step: make('makeStep'), hero: make('makeTile'), tiles: KEYS.map(() => make('makeTile')), puffs: KEYS.map(() => make('makePuff')) };
-    P.letters = F.makeLetters ? F.makeLetters('HEX', 7.5) : { group: new T.Group(), set() {} };
+    P.letters = F.makeLetters ? F.makeLetters('HEX', 5.6) : { group: new T.Group(), set() {} };
     P.board = new T.Group(); P.tiles.forEach((t, i) => { const [x, z] = at(KEYS[i]); t.group.position.set(x, 0, z); P.board.add(t.group); });
     P.fx = new T.Group(); P.puffs.forEach(p => P.fx.add(p.group));
     /* lamps that belong to the lit tiles */
@@ -80,9 +80,9 @@
   shot(10.5, 11, Object.assign({}, drop, { look: dropLook, cam: t => cam([-7.2 + (t - 10.5) * 1.2, 1.7, 7.2], [0.2, 0.3, 1.2], { fov: 33, aperture: 0.13, focus: [-0.6, 0.3, 2.4] }, shake(t, hits, 0.12)) }));
   shot(11, 12, Object.assign({}, drop, { look: dropLook, cam(t) { const k = inout(ramp(t, 11, 12.1), 2); return cam([lerp(5, 0.4, k), lerp(17, 25, k), lerp(13, 5.5, k)], [0, 0, lerp(0.4, 0, k)], { fov: 34, aperture: 0.1, roll: lerp(-14, 0, k) }, shake(t, hits, 0.14)); } }));
   shot(12, 14, Object.assign({}, drop, {
-    enter() { drop.enter(); show('letters'); F.P.letters.group.position.set(0, 0, -8.5); },
+    enter() { drop.enter(); show('letters'); F.P.letters.group.position.set(0, 0, -8.6); },
     set(t) { drop.set(t); F.P.letters.set({ rise: ramp(t, 12.0, 13.0), glow: 0.5 * bump(t, 12.0, 0.02, 0.5) }); },
-    look: dropLook, cam(t) { const k = out(ramp(t, 12, 14), 2.2); return cam([lerp(-1.5, 2.6, k), lerp(1.3, 5.2, k), lerp(16, 25.5, k)], [0, lerp(1.6, 3.2, k), -2], { fov: 33, aperture: 0.13, focus: [0, 0.3, 1.5] }, shake(t, [[12, 1.6]], 0.13)); }
+    look: dropLook, cam(t) { const k = out(ramp(t, 12, 14), 2.2); return cam([lerp(-2.2, 1.6, k), lerp(1.3, 4.6, k), lerp(17, 27.5, k)], [0, lerp(1.4, 2.4, k), -2], { fov: 33, aperture: 0.13, focus: [0, 0.3, 1.5] }, shake(t, [[12, 1.6]], 0.13)); }
   }));
 
   /* 5 ---------- hit the light ---------- */
@@ -96,15 +96,18 @@
   shot(15, 16, { enter() { show('room', 'board', 'step', 'fx'); }, set: gameSet, look: t => L({ exposure: 1.1 + 0.2 * bump(t, 15, 0.01, 0.2) }), cam: t => cam([lerp(-1.2, 0.6, t - 15), 21, 8.5], [0, 0, 0.3], { fov: 33, aperture: 0.1, roll: lerp(5, 0, t - 15) }, shake(t, [[15, 0.7]], 0.08)) });
 
   /* 6 ---------- the tile comes apart, one layer per beat ---------- */
+  /* where the name tags point: the edge of each layer nearest its tag */
+  const labels = t => { const c = F.shotAt(t).cam(t), k = F.lc || (F.lc = new T.PerspectiveCamera()); k.fov = c.fov; k.aspect = F.W / F.H; k.position.set(...c.at); k.lookAt(...c.look); k.updateProjectionMatrix(); k.updateMatrixWorld(); const O = F.P.hero.layerObjs; F.labelCues = { layer: [0, 2, 4, 5] }; F.labelPoints = Array.from({ length: 7 }, (_, i) => { const side = i === 0 || i === 4 ? -1 : 1, y = O ? O[i].getWorldPosition(wp).y + 0.18 : F.P.hero.group.position.y + 7 - i * 1.15, r = i === 4 ? 0.75 : 1.3; wp.set(side * r, y, 0.55).project(k); return { x: wp.x / 2 + 0.5, y: 0.5 - wp.y / 2 }; }); };
   const POP = [16, 16.25, 16.5, 16.75, 17, 17.25, 17.5];
   shot(16, 18, {
     enter() { show('hero', 'dust'); },
     set(t) {
       const P = F.P, back = IN(ramp(t, 17.75, 17.97), 2.4), l = POP.map(p => spring(t - p + 0.02, 2.6, 9) * (1 - back)); P.hero.set({ on: 0.75 + 0.35 * bump(t, 16, 0.01, 0.3) + 0.5 * back, press: 0, layers: l }); P.dust.set({ t, amount: 0.3 });
-      P.hero.group.rotation.set(0, lerp(-0.35, 0.75, (t - 16) / 2) + back * 1.2, 0); P.hero.group.position.y = lerp(3.4, 0, l.reduce((a, b) => a + b, 0) / 7); glowAt(7, P.hero.group, 1, 5, YEL, 4);
+      P.hero.group.rotation.set(0, lerp(-0.35, 0.75, (t - 16) / 2) + back * 1.2, 0); P.hero.group.position.y = lerp(3.4, 0, l.reduce((a, b) => a + b, 0) / 7); glowAt(7, P.hero.group, 1, 4, YEL, 4);
+      labels(t);
     },
     look: t => L({ env: 'studio', envPower: 0.8, bg: '#05070e', fog: null, key: { at: [6, 7, 7], color: '#fff0dc', power: 2.4, size: 0.35 }, rim: { at: [-7, 3, -6], color: '#a9c1ff', power: 3, size: 0.2 }, dome: { color: '#8a97c0', power: 0.4 }, box: [0, 3.5, 0, 6], bloom: 0.07 }),
-    cam(t) { const k = (t - 16) / 2; return cam([lerp(2.2, -1.6, k), lerp(8.2, 7.4, k), 22.5], [0, 3.7, 0], { fov: 29, aperture: 0.05, focus: [0, 3.7, 0.5] }, shake(t, POP.map(p => [p, 0.4]).concat([[17.97, 1.5]]), 0.05)); }
+    cam(t) { const k = (t - 16) / 2, d = lerp(17.5, 19.6, out(ramp(t, 16, 17.5), 2)), y = 3.75; return cam([lerp(2.4, -1.8, k), y + d * 0.4, d * 0.92], [0, y, 0], { fov: 29, aperture: 0.05, focus: [0, y, 0.9] }, shake(t, POP.map(p => [p, 0.4]).concat([[17.97, 1.5]]), 0.05)); }
   });
 
   /* 7 ---------- the press reaches the band ---------- */
