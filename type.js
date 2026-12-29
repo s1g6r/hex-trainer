@@ -113,12 +113,12 @@
       label(X, t, 3, 1, ['Magnets', 'snap them', 'together'], 1, -84, (m, g, L, j) => { const v = t < C[3] ? 1 - ramp(t, C[3] - 0.1, C[3]) : 0; m.x = (g.u - 0.5) * (v * 90 - 5 * settle(t, C[3], 9, 20)); m.y = (j - 1) * 30 * v; }, W, H, k); } },  // the letters jump together
     /* thrown in, then the band takes up the slack. two lines, high in the frame, clear of the bead */
     fast: { from: 18.1, to: 20.45, fast: [[18.1, 18.4], [18.86, 19.2]], draw(X, t) {
-      const S1 = fit('Press fast,', 900), S = fit('and it pulls harder.', 900), a = 1 - smooth(ramp(t, 20.26, 20.43)), y0 = 244 + S1 * 0.72, y1 = y0 + S * 1.14, hold = smooth(ramp(t, 19.1, 20.2)), wob = (at, f, d) => Math.sin(f * (t - at)) * Math.exp(-d * (t - at)), slack = t < 19 ? 1 - F.in(ramp(t, 18.87, 19), 1.7) : -0.12 * wob(19, 44, 12);
+      const S = fit('and it pulls harder.', 900), S1 = S, a = 1 - smooth(ramp(t, 20.26, 20.43)), y0 = 240 + S1 * 0.72, y1 = y0 + S * 0.98, hold = smooth(ramp(t, 19.1, 20.2)), wob = (at, f, d) => Math.sin(f * (t - at)) * Math.exp(-d * (t - at)), slack = t < 19 ? 1 - F.in(ramp(t, 18.87, 19), 1.7) : -0.12 * wob(19, 44, 12);
       say(X, 'Press fast,', L0, y0, S1, { a, move: (m, g) => { const at = 18.22 + (1 - g.u) * 0.03, v = 1 - ramp(t, at - 0.11, at); m.x = v > 0 ? -1080 * v : 24 * wob(at, 38, 15); m.k = v > 0 ? -0.22 : 0.12 * wob(at, 38, 15); m.a = v >= 1 ? 0 : 1; } });
       say(X, 'and it pulls harder.', L0, y1, S, { a: a * ramp(t, 18.88, 18.96), move: (m, g, L) => { const h = clamp((g.i - (L.g.length - 8)) / 7); m.x = slack * 85 * g.u - 16 * hold * h; if (h > 0) { m.x += Math.sin(t * 190 + g.i) * 0.8 * hold; m.sx = 1 - 0.03 * hold; } } }); } },
     /* the same place, let go: spacing loosens, nothing hits */
     slow: { from: 20.92, to: 21.92, draw(X, t) {
-      const S1 = fit('Slow down,', 862), S = fit('and it eases off.', 862), k = out(ramp(t, 20.94, 21.9), 2.4), a = smooth(ramp(t, 20.93, 21.05)) * (1 - smooth(ramp(t, 21.76, 21.9))), y0 = 244 + S1 * 0.72, y1 = y0 + S * 1.14, mv = (m, g) => { m.x = 38 * k * g.u; };
+      const S = fit('and it pulls harder.', 900), S1 = S, k = out(ramp(t, 20.94, 21.9), 2.4), a = smooth(ramp(t, 20.93, 21.05)) * (1 - smooth(ramp(t, 21.76, 21.9))), y0 = 240 + S1 * 0.72, y1 = y0 + S * 0.98, mv = (m, g) => { m.x = 38 * k * g.u; };
       say(X, 'Slow down,', L0, y0 + 8 * k, S1, { a, move: mv }); say(X, 'and it eases off.', L0, y1 + 15 * k, S, { a, move: mv }); } },
     floor: beat('Floor', 22), wall: beat('Wall', 22.5), table: beat('Table', 23), knee: beat('Knee', 23.5), elbow: beat('Elbow', 24),
     /* rides the camera back from the lens and locks together the way the tiles do */
