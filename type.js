@@ -12,11 +12,14 @@
   /* spacing set by eye on top of the font's own, in thousandths of the size */
   const HAND = { '1 ': -40, ' i': -20, 'n ': -20, ' 4': -45, 'r 6': 0, 'fa': -6, 'ry': -8, 'y ': -20, 'r.': -26, 'e.': -4, 'r,': -20, 't,': -6, 'rc': -6, 'ci': 4, 'xe': -8, 'Ex': -6, 'x ': -10, ' T': -30, 'Tr': -34, 'Ta': -40, 'Wa': -26, 'Wh': -4, 'ex': -12, 'Fl': -4, 'Kn': -6, 'We': -20, "t'": -10, "'s": -6, 't\u2019': -10, '\u2019s': -8, 'g.': -4, 'ow': -4, 'wn': -4, 'w ': -20, 'f.': -14, 'ff': -4, 'li': 4, 'il': 4, 'll': 6, 'it': 2, 'ti': 2 };
   const M = (s, w) => { const k = w + s; let v = memo.get(k); if (!v) { ruler.font = `${w} 1000px ${FACE}`; ruler.fontKerning = 'normal'; const m = ruler.measureText(s); v = { w: m.width / 1000, l: -m.actualBoundingBoxLeft / 1000, r: m.actualBoundingBoxRight / 1000 }; memo.set(k, v); } return v; };
+  /* where each letter's ink starts and ends on every row, so no two letters ever touch */
+  const edges = new Map(), edge = (c, w) => { const k = w + c; let v = edges.get(k); if (v) return v; const q = document.createElement('canvas'), W = 420, H = 300, Z = 200, x = (q.width = W, q.height = H, q.getContext('2d', { willReadFrequently: true })); x.font = `${w} ${Z}px ${FACE}`; x.fillText(c, 100, 210); const d = x.getImageData(0, 0, W, H).data, l = [], r = []; for (let j = 0; j < H; j++) { let a = 9, b = -9; for (let i = 0; i < W; i++) if (d[(j * W + i) * 4 + 3] > 100) { if (a === 9) a = (i - 100) / Z; b = (i + 1 - 100) / Z; } l.push(a); r.push(b); } v = { l, r }; edges.set(k, v); return v; };
+  const gap = (a, b, w) => { const A = edge(a, w), B = edge(b, w); let g = 9; for (let j = 4; j < A.r.length - 4; j++) for (let q = -4; q <= 4; q += 2) g = Math.min(g, B.l[j + q] - A.r[j]); return g; };
   const lines = new Map();
   /* a line at size 1: letters with x from the ink's left edge, and the ink's width */
   const set = (s, w = 800, tr = -0.035) => {
     const k = w + '|' + tr + '|' + s; let L = lines.get(k); if (L) return L; const g = []; let x = 0;
-    for (let i = 0; i < s.length; i++) { const c = s[i], p = s[i - 1]; if (i) x += M(p + c, w).w - M(p, w).w - M(c, w).w + (HAND[p + c] || 0) / 1000; const m = M(c, w); if (c !== ' ') g.push({ c, x, w: m.w, i: g.length }); x += m.w + (c === ' ' ? tr * 1.6 : tr); }
+    for (let i = 0; i < s.length; i++) { const c = s[i], p = s[i - 1]; if (i) x += M(p + c, w).w - M(p, w).w - M(c, w).w + (HAND[p + c] || 0) / 1000; const m = M(c, w), z = g[g.length - 1]; if (i && c !== ' ' && p !== ' ') x = Math.max(x, z.x + (tr < -0.03 ? 0.024 : 0.03) - gap(p, c, w)); if (c !== ' ') g.push({ c, x, w: m.w, i: g.length }); x += m.w + (c === ' ' ? tr * 1.6 : tr); }
     const a = g[0].x + M(g[0].c, w).l, z = g[g.length - 1]; g.forEach(q => { q.x -= a; }); L = { g, width: z.x + M(z.c, w).r, w, n: g.length }; g.forEach(q => { q.u = (q.x + q.w / 2) / L.width; }); lines.set(k, L); return L;
   };
   const fit = (s, width, w, tr) => width / set(s, w, tr).width;       // the size that makes a line exactly this wide
@@ -82,14 +85,18 @@
       const S = fit('boring.', 900), die = smooth(ramp(t, 7.12, 7.58)), a = ramp(t, 5.98, 6.04), grey = mix(BONE, [120, 122, 132], smooth(ramp(t, 6.8, 7.35)));
       say(X, 'But it\u2019s', L0, 610 + 26 * F.in(ramp(t, 6.95, 7.6), 2), S, { a: a * (1 - smooth(ramp(t, 6.9, 7.45))), c: mix(BONE, grey, 0.8) });
       say(X, 'boring.', L0, 610 + S * 0.93, S, { a: a * (1 - die), c: grey, move: (m, g) => { const r = rnd(g.i + 1), d = 6.8 + 0.2 * rnd(g.i + 1, 2), k = F.in(ramp(t, d, d + 0.78), 1.9), hang = Math.sin(Math.PI * g.u); m.y = S * k * (0.16 + 0.5 * hang + 0.16 * r); m.r = k * ((g.u - 0.5) * -0.75 + (r - 0.5) * 0.34); m.sy = 1 - 0.1 * k; m.px = g.u < 0.5 ? 0.15 : 0.85; } }); } },
+    /* the light runs a third of the way round on each pluck, tightens, and is blown past the camera */
+    ring: { from: 8, to: 10.24, draw(X, t, W, H) {
+      const cx = 540, cy = 850, squeeze = F.in(ramp(t, 9.05, 10), 1.8), shake = squeeze * squeeze * 3.2, sx = Math.sin(t * 131) * shake, sy = Math.sin(t * 173 + 1) * shake, z = lerp(1, 0.86, squeeze), run = a => out(ramp(t, a, a + 0.34), 3) / 3;
+      if (t < 10) return F.drawHex(X, W, H, run(8) + run(8.5) + run(9), cx + sx, cy + sy, 515 * z, 0.88 + 0.12 * squeeze, lerp(1, 1.4, squeeze));
+      const R = x => 515 * 0.86 * (1 + 4.6 * out(ramp(x, 10, 10.22), 1.5)), a = R(t), b = R(t + 1 / 60), th = 13 * a / 443, wide = (b - a) * 0.9 + th, A = Math.min(1, 2.2 * th / wide) * (1 - F.in(ramp(t, 10, 10.22), 3)); X.lineJoin = 'round'; X.globalCompositeOperation = 'lighter'; X.translate(cx, cy);
+      X.beginPath(); HEX.forEach((p, i) => X[i ? 'lineTo' : 'moveTo'](p[0] * (a + b) / 2, p[1] * (a + b) / 2)); X.closePath(); for (let i = 0; i < 20; i++) { const k = i / 19; X.globalAlpha = A * 0.075; X.lineWidth = wide * (0.35 + 1.3 * k * k); X.strokeStyle = i < 8 ? '#ffe27a' : '#ffc21a'; X.stroke(); } } },
     /* three plucks: each line is a plucked string, the light runs a third of the way round each time */
-    game: { from: 7.98, to: 10.24, fast: [[7.98, 8.2], [8.5, 8.7], [9, 9.2], [9.98, 10.24]], draw(X, t, W, H) {
+    game: { from: 7.98, to: 10.24, fast: [[7.98, 8.2], [8.5, 8.7], [9, 9.2], [9.98, 10.24]], draw(X, t) {
       const cx = 540, cy = 850, squeeze = F.in(ramp(t, 9.05, 10), 1.8), q = ramp(t, 10, 10.22), shake = squeeze * squeeze * 3.2 * (1 - ramp(t, 10, 10.02)), sx = Math.sin(t * 131) * shake, sy = Math.sin(t * 173 + 1) * shake, boom = 1 + 4.6 * out(q, 1.5), z = lerp(1, 0.86, squeeze);
-      const run = a => out(ramp(t, a, a + 0.34), 3) / 3, p = run(8) + run(8.5) + run(9);
-      F.drawHex(X, W, H, p, cx + sx, cy + sy, 515 * z * boom, (0.86 + 0.14 * squeeze) * (1 - q * q * q), lerp(1, 1.35, squeeze) * Math.pow(boom, 0.9));
       const pluck = (at, amp) => (m, g) => { const e = t < at ? 0 : Math.exp(-7.5 * (t - at)) * Math.sin(6.2832 * 6.5 * (t - at) + 1.25); m.y = -amp * e * Math.sin(Math.PI * (0.12 + 0.76 * g.u)); m.r = -amp * e * 0.0016 * Math.cos(Math.PI * g.u); if (q > 0) { m.r += (rnd(g.i, amp) - 0.5) * 1.1 * q; m.a = 1 - smooth(q * 1.25); } };
       X.save(); X.translate(cx + sx, cy + sy); X.scale(z * boom, z * boom); X.translate(-cx, -cy); const S = 154, a = b => ramp(t, b - 0.02, b + 0.02);
-      say(X, 'What if it', cx, 706, S, { al: 0.5, a: a(8), tr: lerp(-0.035, -0.05, squeeze), move: pluck(8, 30) }); say(X, 'was a', cx, 852, S, { al: 0.5, a: a(8.5), move: pluck(8.5, 30) }); say(X, 'game?', cx, 1078, 268, { al: 0.5, a: a(9), c: YEL, move: pluck(9, 44) }); X.restore(); } },
+      say(X, 'What if it', cx, 706, S, { al: 0.5, a: a(8), tr: lerp(-0.035, -0.05, squeeze), move: pluck(8, 30) }); say(X, 'was a', cx, 852, S, { al: 0.5, a: a(8.5), move: pluck(8.5, 30) }); say(X, 'game?', cx, 1062, 240, { al: 0.5, a: a(9), c: YEL, move: pluck(9, 44) }); X.restore(); } },
     /* the word is there, unlit, until the press */
     hit: { from: 13.98, to: 15.92, fast: [[13.98, 14.14]], draw(X, t) {
       const on = F.lightCue || 14.5, S = fit('Hit the', 900), B = fit('light.', 900), a = 1 - smooth(ramp(t, 15.72, 15.9)), k = settle(t, 14, 6, 16), lit = ramp(t, on - 0.017, on), kick = settle(t, on, 6, 15), flash = lit * Math.exp(-Math.max(0, t - on) * 7), dark = ramp(t, 15.66, 15.72);
@@ -141,7 +148,7 @@
       const C = CARDS[n]; if (t < C.from || t >= C.to) continue; X.save(); base = 1;
       if (!(C.fast && C.fast.some(f => t + 1 / 60 > f[0] && t < f[1]))) show(X, n, C, t);
       else { /* many faint copies across the time the shutter is open, added up on their own sheet */
-        if (!layer) layer = document.createElement('canvas'); if (layer.width !== W || layer.height !== H) { layer.width = W; layer.height = H; } const c = layer.getContext('2d'); c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 1; c.clearRect(0, 0, W, H); c.save(); c.globalCompositeOperation = 'lighter'; const N = 16; base = 1 / N; for (let i = 0; i < N; i++) { const tt = t + i / N / 60; if (tt >= C.from && tt < C.to) show(c, n, C, tt); } base = 1; c.restore(); X.setTransform(1, 0, 0, 1, 0, 0); X.globalAlpha = 1; X.drawImage(layer, 0, 0);
+        if (!layer) layer = document.createElement('canvas'); if (layer.width !== W || layer.height !== H) { layer.width = W; layer.height = H; } const c = layer.getContext('2d', { colorType: 'float16' }); c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 1; c.clearRect(0, 0, W, H); c.save(); c.globalCompositeOperation = 'lighter'; const N = 16; base = 1 / N; for (let i = 0; i < N; i++) { const tt = t + i / N / 60; if (tt >= C.from && tt < C.to) show(c, n, C, tt); } base = 1; c.restore(); X.setTransform(1, 0, 0, 1, 0, 0); X.globalAlpha = 1; X.drawImage(layer, 0, 0);
       }
       X.restore();
     }
