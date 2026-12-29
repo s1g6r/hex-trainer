@@ -3,7 +3,7 @@
    Shapes are placed in the room's own units and seen through the film's camera, so they lie on the rug, climb the wall and go behind the leg. */
 {
   const F = window.Film, T = THREE, { clamp, lerp, ramp, smooth, out, inout } = F, IN = F.in;
-  const FACE = '"Atkinson Hyperlegible Next"', BONE = '#f3ede0', YEL = '#ffd21f', PULL = '#ff5a35', PI = Math.PI;
+  const FACE = '"Atkinson Hyperlegible Next"', BONE = '#f3ede0', INK = '#070a14', YEL = '#ffd21f', PULL = '#ff5a35', PI = Math.PI;
   const KEYS = [[0, 0], [1, -1], [-1, 1], [1, 0], [-1, 0], [0, 1], [0, -1]], HOME = KEYS.map(([q, r]) => [3.12 * (q + r / 2), 3.12 * 0.866 * r]);
   const RUG = 0.135, TOP = 0.48, BLUR = 1 / 60;                                     // heights: the rug, the glass of a tile
   const rnd = (i, s = 1) => { const v = Math.sin(i * 127.1 + s * 311.7) * 43758.5453; return v - Math.floor(v); };
@@ -44,6 +44,10 @@
   const HEX = (() => { const c = [], pts = [], rd = 0.17, mix = (a, b, k) => [lerp(a[0], b[0], k), lerp(a[1], b[1], k)]; for (let i = 0; i < 6; i++) c.push([Math.sin(i * PI / 3), -Math.cos(i * PI / 3)]); for (let i = 0; i < 6; i++) { const q = c[i], a = mix(q, c[(i + 5) % 6], rd), b = mix(q, c[(i + 1) % 6], rd); for (let j = 0; j <= 6; j++) { const k = j / 6; pts.push(mix(mix(a, q, k), mix(q, b, k), k)); } const e = mix(c[(i + 1) % 6], q, rd); for (let j = 1; j < 6; j++) pts.push(mix(b, e, j / 6)); } return pts; })();
   const hexOn = (f, R) => HEX.map(([x, z]) => f(x * R, z * R)), hexAt = (x, z, R, y = RUG) => hexOn((a, b) => P(x + a, y, z + b), R);
   const say = (X, s, x, y, size, { w = 600, al = 0, c = BONE, a = 1, tr = -0.02 } = {}) => { X.font = `${w} ${size}px ${FACE}`; X.letterSpacing = tr * size + 'px'; X.textAlign = 'left'; X.textBaseline = 'alphabetic'; X.fillStyle = c; X.globalAlpha = clamp(a); const L = X.measureText(s).width; if (a > 0.003) X.fillText(s, x - al * L, y); X.letterSpacing = '0px'; return L; };
+
+  /* lines and words that have to read over anything get a dark edge of their own */
+  const cased = (X, s, x, y, size, o = {}) => { X.font = `${o.w || 600} ${size}px ${FACE}`; X.letterSpacing = (o.tr == null ? -0.02 : o.tr) * size + 'px'; X.textAlign = 'left'; X.textBaseline = 'alphabetic'; X.lineJoin = 'round'; X.strokeStyle = INK; for (const [w, k] of [[26, 0.16], [18, 0.22], [11, 0.4]]) { X.lineWidth = w; X.globalAlpha = clamp((o.a == null ? 1 : o.a) * k); X.strokeText(s, x, y); } return say(X, s, x, y, size, o); };
+  const caseLine = (X, l, w, a) => { for (const [e, k] of [[40, 0.12], [28, 0.18], [18, 0.34], [10, 0.5]]) line(X, l, w + e, INK, a * k); };
 
   /* ---------- letters as outlines, so they can lie on a floor ---------- */
   const glyphs = new Map(), glyph = ch => {
@@ -90,7 +94,7 @@
 
   /* ==================== 3. the game ==================== */
   /* tile, hit, lights up, what it scores, its size, where it hangs, when it goes, which way it turns */
-  const STEPS = [[5, 14, 13.9, '+10', 330, 690, 730, 14.74, -0.3], [0, 15, 14.5, '\u00d72', 420, 770, 790, 15.66, -0.32], [3, 16, 15.4, '\u00d73', 520, 690, 560, 16.42, 0.3], [1, 16.5, 16.1, '\u00d74', 640, 420, 540, 16.93, -0.28], [6, 17, 16.6, '\u00d75', 820, 540, 560, 17.56, 0.2]], QUICK = [[2, 17.25], [4, 17.5]];
+  const STEPS = [[5, 14, 13.9, '+10', 330, 690, 730, 14.74, -0.3], [0, 15, 14.2, '\u00d72', 420, 770, 790, 15.66, -0.32], [3, 16, 15.4, '\u00d73', 520, 690, 560, 16.42, 0.3], [1, 16.5, 16.1, '\u00d74', 640, 420, 540, 16.93, -0.28], [6, 17, 16.6, '\u00d75', 820, 540, 560, 17.56, 0.2]], QUICK = [[2, 17.25], [4, 17.5]];
   const ribbon = (a, b, k0, k1, bow) => { const l = [], dx = b[0] - a[0], dz = b[1] - a[1], q = Math.hypot(dx, dz), n = 26; for (let i = 0; i <= n; i++) { const k = lerp(k0, k1, i / n), s = Math.sin(PI * k) * bow; l.push([a[0] + dx * k - dz / q * s, a[1] + dz * k + dx / q * s]); } return l; };
   /* a plane that faces the lens, one hand's reach away: solid figures live on it */
   const NEAR = 9, facing = (x, y, yaw) => { const M = lens.matrixWorld.elements, r = [M[0], M[1], M[2]], u = [M[4], M[5], M[6]], b = [M[8], M[9], M[10]], ppu = H1 / 2 / Math.tan(lens.fov * PI / 360) / NEAR, e = lens.position, o = [0, 1, 2].map(i => [e.x, e.y, e.z][i] - b[i] * NEAR + r[i] * (x - 540) / ppu - u[i] * (y - H1 / 2) / ppu), c = Math.cos(yaw), s = Math.sin(yaw); return { o, ppu, r: [0, 1, 2].map(i => r[i] * c + b[i] * s), u, b: [0, 1, 2].map(i => b[i] * c - r[i] * s) }; };
@@ -99,8 +103,8 @@
   /* the last one breaks into the shape everything here is made of */
   const pieces = new Map(), piecesOf = s => { let l = pieces.get(s); if (l) return l; l = []; const R = 0.043, W = wide(s), g = [...s].map(glyph), inside = (p, q) => { let c = false; for (const l of q.loops) for (let i = 0, j = l.length - 1; i < l.length; j = i++) if ((l[i][1] > p[1]) !== (l[j][1] > p[1]) && p[0] < (l[j][0] - l[i][0]) * (p[1] - l[i][1]) / (l[j][1] - l[i][1]) + l[i][0]) c = !c; return c; }; let x0 = -W / 2; g.forEach(q => { for (let j = -1; j < 18; j++) for (let i = -1; i < 18; i++) { const p = [(i + (j % 2 ? 0.5 : 0)) * R * 1.732, j * R * 1.5]; if (inside(p, q)) l.push([x0 + p[0], p[1]]); } x0 += q.w - 0.02; }); pieces.set(s, l); return l; };
   const shards = (X, s, em, x, y, yaw, e) => {
-    if (e > 0.5) return; const f = facing(x, y + em * 0.33, yaw), S = em / f.ppu, k = out(e / 0.34, 2), a = 1 - smooth(ramp(e, 0.2, 0.42)); piecesOf(s).forEach(([m, n], i) => {
-      const v = 0.7 + 1.5 * rnd(i, 4), dx = m + (rnd(i, 5) - 0.5) * 0.15, dy = n - 0.33 + (rnd(i, 6) - 0.5) * 0.15, px = m + dx * v * k * 1.5, py = n + dy * v * k * 1.9 - 0.9 * e * e, pz = (0.2 + 2.2 * rnd(i, 7)) * k, an = rnd(i, 8) * 6.28, tilt = e * (6 + 16 * rnd(i, 9)), R = 0.047 * (1 + 0.9 * k), ca = Math.cos(an), sa = Math.sin(an), ct = Math.cos(tilt), st = Math.sin(tilt);
+    if (e > 0.46) return; const f = facing(x, y + em * 0.33, yaw), S = em / f.ppu, k = out(e / 0.4, 2), a = 1, rush = Math.pow(e / 0.44, 1.9); piecesOf(s).forEach(([m, n], i) => {
+      const v = 0.7 + 1.5 * rnd(i, 4), dx = m + (rnd(i, 5) - 0.5) * 0.15, dy = n - 0.33 + (rnd(i, 6) - 0.5) * 0.15, px = m + dx * v * k * 1.5, py = n + dy * v * k * 1.9 - 0.9 * e * e, pz = (0.2 + 0.6 * rnd(i, 7)) * k + (0.6 + 4.2 * rnd(i, 10)) * rush, an = rnd(i, 8) * 6.28, tilt = e * (6 + 16 * rnd(i, 9)), R = 0.047 * (1 + 0.8 * k + 0.7 * rush), ca = Math.cos(an), sa = Math.sin(an), ct = Math.cos(tilt), st = Math.sin(tilt);
       const pt = (hx, hy) => { const q = hx * ca + hy * sa, w = -hx * sa + hy * ca, X1 = (q * ct * ca - w * sa), Y1 = (q * ct * sa + w * ca), Z1 = q * st, A = (px + X1) * S, B = (py + Y1) * S, C = (pz + Z1) * S; return P(f.o[0] + f.r[0] * A + f.u[0] * B + f.b[0] * C, f.o[1] + f.r[1] * A + f.u[1] * B + f.b[1] * C, f.o[2] + f.r[2] * A + f.u[2] * B + f.b[2] * C); }, l = Array.from({ length: 6 }, (_, c) => pt(Math.sin(c * PI / 3) * R, Math.cos(c * PI / 3) * R)); if (l.some(q => !q)) return; trace(X, l, true); X.globalAlpha = a; X.fillStyle = Math.abs(ct) > 0.55 ? (i % 4 ? YEL : '#ffe88a') : '#b06c06'; X.fill();
     });
   };
@@ -109,8 +113,8 @@
     for (let q = 0; q < 26; q++) { const life = 0.34 + 0.34 * rnd(q, n + 2), g = d / life; if (g >= 1) continue; const a = q / 26 * 2 * PI + rnd(q, n + 5) * 0.3, v = 5 + 7 * rnd(q, n + 9), vy = 3 + 7 * rnd(q, n + 12), at = e => { const r = 1.5 + v * e * (1 - 0.6 * e); return P(cx + Math.cos(a) * r, Math.max(TOP, TOP + vy * e - 17 * e * e), cz + Math.sin(a) * r); }; line(x, [at(d), at(Math.max(0, d - 0.045))], lerp(6, 2, g), q % 3 ? YEL : '#fff6d6', A * (1 - g * g)); }
   };
   const play = (X, t, tt) => {
-    const A = 1 - smooth(ramp(tt, 17.62, 17.8)); if (A <= 0) return;
-    behind(X, ['step'], tt, x => {
+    const A = 1 - smooth(ramp(tt, 17.7, 17.95));
+    behind(X, ['step', 'step2'], tt, x => {
       /* the way from light to light */
       STEPS.forEach((s, n) => { if (!n) return; const p = STEPS[n - 1], go = inout(ramp(tt, Math.max(p[1] + 0.03, s[1] - 0.42), s[1]), 2.2); if (go <= 0) return; const old = smooth(ramp(tt, s[1] + 0.25, s[1] + 1.1)), a = A * (1 - 0.8 * old), l = ribbon(HOME[p[0]], HOME[s[0]], 0, go, (n % 2 ? 1 : -1) * 0.35).map(q => P(q[0], TOP, q[1])), z = l.find(q => q), w = z ? Math.max(5, z[2] * 0.075) : 8; line(x, l, w, '#fff3c4', a, { glow: w * 5, glowC: YEL }); if (go < 1) dot(x, l[l.length - 1], w * 1.5, '#fffbe8', a); });
       /* the time left, closing in */
@@ -123,11 +127,16 @@
   };
 
   /* ==================== 4. press, light, pull ==================== */
-  const PRESS = [20, 20.15, 20.3];
-  const beatShape = u => Math.exp(-Math.pow(u / 0.012, 2)) - 0.32 * Math.exp(-Math.pow((u - 0.03) / 0.012, 2)) - 0.12 * Math.exp(-Math.pow((u + 0.028) / 0.01, 2));
-  const pulse = (X, t, tt) => {
-    const a = 1 - smooth(ramp(tt, 20.42, 20.62)), at = q => lerp(-40, 1120, ramp(q, 19.86, 20.56)), head = at(tt), back = head - 1080 * lerp(1, 0.35, ramp(tt, 20.4, 20.9)), Y = 1640, xs = PRESS.map(at), l = []; for (let x = back; x <= head; x += 4) { let y = 0; xs.forEach((c, i) => { y += beatShape((x - c) / 1080) * [230, 270, 330][i]; }); l.push([x, Y - y]); }
-    if (l.length > 1) line(X, l, 15, YEL, a, { glow: 60 }); if (head < 1080) dot(X, l[l.length - 1], 20, '#fffbe8', a);
+  /* three blows: each one drives a bar up, higher than the last; then the bars are sucked into the light that leaves the tile */
+  const BLOWS = [[20, 105, 20.35], [20.15, 175, 20.375], [20.3, 262, 20.4]], bars = (X, t, tt) => {
+    const Y = 1556, W = 124, aimP = Pv([1.05, 0.75, 0.8]) || [600, 1100];
+    BLOWS.forEach(([h, tall, go], i) => {
+      const d = tt - h + 0.028; if (d <= 0 || tt > go + 0.15) return; const x0 = 90 + i * 152, up = pop(d, 5.2, 17), H = Math.max(W * 0.5, tall * up), fat = 1 + 0.16 * Math.exp(-d * 16), hot = Math.exp(-d * 11), R = 34, w = W * fat, x = x0 + W / 2 - w / 2;
+      const rect = (ox, oy) => { const l = [], c = [[x + w - R, Y - H + R, -PI / 2], [x + w - R, Y - R, 0], [x + R, Y - R, PI / 2], [x + R, Y - H + R, PI]]; c.forEach(([cx, cy, a0]) => { for (let j = 0; j <= 8; j++) l.push([cx + Math.cos(a0 + j / 8 * PI / 2) * R + ox, cy + Math.sin(a0 + j / 8 * PI / 2) * R + oy]); });
+        return tt < go ? l : l.map(q => { const k = IN(ramp(tt, go + 0.045 * (q[1] - (Y - H)) / H, go + 0.1 + 0.045 * (q[1] - (Y - H)) / H), 1.9); return [lerp(q[0], aimP[0], k), lerp(q[1], aimP[1], k)]; }); };
+      const face = (l, c) => { trace(X, l, true); X.globalAlpha = 1; X.fillStyle = c; X.fill(); }; for (let j = 14; j > 0; j--) face(rect(j * 1.5, j * 1.0), '#b06c06'); face(rect(0, 0), new T.Color(YEL).lerp(new T.Color('#fff8d8'), clamp(hot + ramp(tt, go, go + 0.1))).getStyle());
+    });
+    cased(X, 'press force', 90 + 3 * 152 + 22, Y - 6, 54, { a: smooth(ramp(tt, 20.02, 20.1)) * (1 - ramp(tt, 20.36, 20.44)) });
   };
   const PULLS = [[21, 3, 5, 0.32], [22, 5, 8, 0.32]], pullAt = tt => { let v = 3; PULLS.forEach(([h, a, b, d]) => { if (tt >= h) v = lerp(a, b, out(ramp(tt, h, h + d), 3)) + 0.3 * Math.sin(Math.max(0, tt - h - 0.1) * 26) * Math.exp(-(tt - h) * 9); }); return tt >= 23.12 ? lerp(8, 4, smooth(ramp(tt, 23.12, 23.8))) : v; };
   /* both as a share of the height of the drawing: speed leads, pull comes after it and catches up */
@@ -138,14 +147,12 @@
     const c = f(0, 0), e = f(1, 0); if (!c || !e) return; const px = Math.hypot(e[0] - c[0], e[1] - c[1]), R = 0.705; line(X, arc(R, 0, 10 * grow), 2.5, BONE, A * 0.5, { cap: 'butt' }); for (let i = 0; i <= 50 * grow; i++) { const big = i % 5 === 0; line(X, [f(R + 0.05, ang(i / 5)), f(R + (big ? 0.125 : 0.085), ang(i / 5))], big ? 3.5 : 2, BONE, A * (i / 5 <= v ? 1 : 0.45)); }
     const w = Math.max(12, px * 0.05), hit = Math.max(F.bump(tt, 21, 0.01, 0.35), F.bump(tt, 22, 0.01, 0.35)); line(X, arc(R, 0, v), w, PULL, A, { cap: 'round', glow: 60 * hit }); line(X, [f(R, ang(v)), f(R + 0.16, ang(v))], 6, BONE, A);
   };
-  /* a soft dark floor under the drawing, so it reads over cloth and band */
-  const shade = (X, t, tt) => { const a = smooth(ramp(tt, 20.9, 21.05)) * (1 - ramp(tt, 22.98, 23)); if (a <= 0) return; const g = X.createLinearGradient(0, 1130, 0, H1); g.addColorStop(0, 'rgba(6,9,18,0)'); g.addColorStop(0.32, 'rgba(6,9,18,.72)'); g.addColorStop(1, 'rgba(6,9,18,.9)'); X.globalAlpha = a; X.fillStyle = g; X.fillRect(0, 1130, 1080, H1 - 1130); };
   const plot = (X, A, x0, x1, yb, h, tt, span, from, fast, pull, size) => {
     const px = q => x1 - (tt - q) / span * (x1 - x0), run = (fn, dy) => { const l = []; for (let q = Math.max(from, tt - span); q < tt; q += span / 90) l.push([px(q), yb - h * fn(q) + dy]); l.push([x1, yb - h * fn(tt) + dy]); return l; }, a = run(fast, -7), b = run(pull, 7), ea = a[a.length - 1], eb = b[b.length - 1];
-    line(X, [[x0, yb + 24], [x1, yb + 24]], 3, BONE, A * 0.4); line(X, b, 15, PULL, A, { glow: 34 }); line(X, a, 15, YEL, A, { glow: 34 });
-    let ya = ea[1], y2 = eb[1]; const gap = size * 1.05 - Math.abs(ya - y2); if (gap > 0) { const s = ya <= y2 ? 1 : -1; ya -= s * gap / 2; y2 += s * gap / 2; } [[ea, ya, YEL, 'speed'], [eb, y2, PULL, 'pull']].forEach(([e, y, c, s]) => { dot(X, e, 19, c, A); say(X, s, x1 + 34, y + size * 0.3, size, { c, a: A, w: 800 }); });
+    caseLine(X, b, 15, A); caseLine(X, a, 15, A); line(X, b, 15, PULL, A, { glow: 34 }); line(X, a, 15, YEL, A, { glow: 34 });
+    let ya = ea[1], y2 = eb[1]; const gap = size * 1.05 - Math.abs(ya - y2); if (gap > 0) { const s = ya <= y2 ? 1 : -1; ya -= s * gap / 2; y2 += s * gap / 2; } [[ea, ya, YEL, 'speed'], [eb, y2, PULL, 'pull']].forEach(([e, y, c, s]) => { dot(X, e, 19, c, A); cased(X, s, x1 + 34, y + size * 0.3, size, { c, a: A, w: 800 }); });
   };
-  const curves = (X, t, tt) => { const A = smooth(ramp(tt, 20.95, 21.12)); if (tt < 23) plot(X, A, 400, 838, 1690, 350, tt, 1.25, 19.6, speedAt, pullH, 58); else plot(X, smooth(ramp(tt, 23.0, 23.1)) * (1 - smooth(ramp(tt, 23.76, 23.95))), 664, 868, 1290, 230, tt, 0.95, 22.4, x => speedAt(Math.max(x, 22)), x => x < 23.1 ? 0.98 : slackH(x), 50); };
+  const curves = (X, t, tt) => { const A = smooth(ramp(tt, 20.95, 21.12)) * (1 - smooth(ramp(tt, 23.72, 23.95))), m = inout(ramp(tt, 22.62, 23.02), 2.2), g = (a, b) => lerp(a, b, m); plot(X, A, g(400, 664), g(838, 868), g(1540, 1290), g(310, 230), tt, g(1.25, 0.95), 19.6, speedAt, x => x < 23.1 ? pullH(x) : slackH(x), g(58, 50)); };
 
   /* ==================== 5. five places ==================== */
   const five = (X, t, tt) => {
@@ -163,27 +170,33 @@
 
   /* ==================== 6. the whole thing ==================== */
   /* the same way through the room that the bead of light takes */
-  const way = () => { const Q = F.P, V = (...a) => new T.Vector3(...a); Q.leg.group.updateWorldMatrix(true, true); const q = Q.leg.anchor.getWorldPosition(V()), a = V(0.9, 0.7, 0.9), p = Q.phone.group.position.clone().add(V(-0.2, -0.6, 0.3)); return [[a, V(0.6, 2.4, 2.2), V(-1.6, 3.4, 2.4), q], [q, V(-1.4, 7.0, 2.6), V(2.2, 7.4, 3.2), p], [p, V(3.8, 2.2, 3.4), V(2.6, 1.0, 2.2), a]].map(l => new T.CatmullRomCurve3(l)); };
+  const way = () => { const Q = F.P, V = (...a) => new T.Vector3(...a); Q.leg.group.updateWorldMatrix(true, true); Q.phone.group.updateWorldMatrix(true, false); const q = Q.leg.anchor.getWorldPosition(V()), a = V(0.9, 0.7, 0.9), on = (x, y) => Q.phone.group.localToWorld(V(x, y, 0.2)), e1 = on(-2.2, -3.1), e2 = on(0.2, -4.6); return [[a, V(0.6, 2.4, 2.2), V(-1.6, 3.4, 2.4), q], [q, V(-1.0, 6.5, 2.6), V(1.5, 6.0, 2.8), e1], [e2, e2.clone().add(V(0, -1.5, 0.3)), V(2.7, 1.0, 2.2), a]]; };
+  F.systemWays = way;                                              // the bead of light in the room can follow the same three legs
   const system = (X, t, tt) => {
-    const Q = F.P; if (!Q || !Q.leg || !Q.phone) return; const ways = way(), A = 1 - smooth(ramp(tt, 30.3, 30.4)), all = F.bump(tt, 30, 0.02, 0.5), LEGS = [[28.62, 29.1], [29.12, 29.6], [29.62, 30]], see = v => P(v.x, v.y, v.z);
+    const Q = F.P; if (!Q || !Q.leg || !Q.phone) return; const ways = way().map(l => new T.CatmullRomCurve3(l)), A = 1 - smooth(ramp(tt, 30.3, 30.4)), all = F.bump(tt, 30, 0.02, 0.5), LEGS = [[28.62, 29.1], [29.12, 29.6], [29.68, 30]], see = v => P(v.x, v.y, v.z);
     LEGS.forEach(([a, b], i) => {
       const u = inout(ramp(tt, a, b), 1.7); if (u <= 0) return; const at = k => see(ways[i].getPoint(clamp(k))), l = Array.from({ length: 61 }, (_, j) => at(u * j / 60)); line(X, l, 7 + 7 * all, YEL, A * lerp(0.85, 1, all), { glow: 30 + 60 * all });
       /* the head is fat and hot and thins out behind itself */
       if (tt < b + 0.06) { const o = 1 - ramp(tt, b, b + 0.06); for (let j = 0; j < 22; j++) { const k = j / 22, q = at(u - 0.42 * (1 - k)), w = at(u - 0.42 * (1 - k - 1 / 22)); if (u - 0.42 * (1 - k - 1 / 22) > 0) line(X, [q, w], 6 + 26 * k * k, j > 15 ? '#fff3c4' : YEL, A * o * (0.25 + 0.75 * k), { glow: 34 * k, glowC: YEL }); } dot(X, at(u), 20, '#fffdf2', A * o); }
     });
-    const pts = [Pv(where(Q.tiles[0].group, 0, 0.36, 0)), Pv(where(Q.leg.anchor)), Pv(where(Q.phone.group, 0, 0, 0.3))];
-    [['Tiles', 28.6, 90, 1740, 0, 0, -96], ['Band', 29.1, 90, 392, 0, 0, 34], ['App', 29.6, 1000, 330, 1, 0, 0]].forEach(([s, at, x, y, al], i) => {
-      const d = tt - at, o = pts[i]; if (d < 0 || !o) return; const k = pop(d, 3, 12), S = 104 * (1 + 0.1 * all), c = new T.Color(BONE).lerp(new T.Color(YEL), clamp(Math.max(Math.exp(-d * 5), all * 1.6))).getStyle(); X.save(); X.translate(x, y); X.scale(lerp(0.6, 1, k), lerp(0.6, 1, k)); say(X, s, 0, 0, S, { w: 800, al, tr: -0.03, a: A * ramp(d, 0, 0.05), c }); X.restore();
-      [d, tt - 30].forEach(e => { if (e > 0 && e < 0.5) line(X, hexOn((a, b) => [o[0] + a, o[1] + b * (i ? 1 : 0.35)], 40 + (i ? 150 : 330) * out(e / 0.5, 3)), 7 * (1 - e * 2) + 1, YEL, A * (1 - e * 2), { close: true, glow: 30 * (1 - e * 2) }); });
+    /* on the phone the light runs round the rim and never crosses the glass */
+    { const g = Q.phone.group, w = 2.22, h = 4.59, r = 0.72, l = [], c = [[-w + r, h - r, PI], [w - r, h - r, PI / 2], [w - r, -h + r, 0], [-w + r, -h + r, -PI / 2]], pt = (x, y) => Pv(where(g, x, y, 0.2)), k = ramp(tt, 29.6, 29.76); if (k > 0) { l.push([-w, -3.1]); c.forEach(([x, y, a]) => { for (let j = 0; j <= 8; j++) l.push([x + Math.cos(a - j / 8 * PI / 2) * r, y + Math.sin(a - j / 8 * PI / 2) * r]); }); l.push([-w, -3.1]); const d = [0]; l.forEach((q, i) => i && d.push(d[i - 1] + Math.hypot(q[0] - l[i - 1][0], q[1] - l[i - 1][1]))); const end = d[d.length - 1] * k, o = []; l.forEach((q, i) => { if (d[i] <= end) o.push(pt(q[0], q[1])); else if (d[i - 1] < end) { const m = (end - d[i - 1]) / (d[i] - d[i - 1]); o.push(pt(lerp(l[i - 1][0], q[0], m), lerp(l[i - 1][1], q[1], m))); } }); line(X, o, 7 + 7 * all, YEL, A * lerp(0.85, 1, Math.max(all, 1 - ramp(tt, 29.76, 30))), { glow: 34 + 60 * all, close: k >= 1 }); if (k < 1) dot(X, o[o.length - 1], 18, '#fffdf2', A); } }
+    const pts = [Pv(where(Q.tiles[0].group, 0, 0.36, 0)), Pv(where(Q.leg.anchor)), null];
+    [['Tiles', 28.6, 90, 1556, 0, 0, -96], ['Band', 29.1, 90, 392, 0, 0, 34], ['App', 29.6, 1000, 330, 1, 0, 0]].forEach(([s, at, x, y, al], i) => {
+      const d = tt - at, o = pts[i]; if (d < 0) return; const k = pop(d, 3, 12), S = 104 * (1 + 0.1 * all), c = new T.Color(BONE).lerp(new T.Color(YEL), clamp(Math.max(Math.exp(-d * 5), all * 1.6))).getStyle(); X.save(); X.translate(x, y); X.scale(lerp(0.6, 1, k), lerp(0.6, 1, k)); say(X, s, 0, 0, S, { w: 800, al, tr: -0.03, a: A * ramp(d, 0, 0.05), c }); X.restore();
+      if (o) [d, tt - 30].forEach(e => { if (e > 0 && e < 0.5) line(X, hexOn((a, b) => [o[0] + a, o[1] + b * (i ? 1 : 0.35)], 40 + (i ? 150 : 330) * out(e / 0.5, 3)), 7 * (1 - e * 2) + 1, YEL, A * (1 - e * 2), { close: true, glow: 30 * (1 - e * 2) }); });
     });
   };
 
   /* ==================== 7. the name ==================== */
   const last = (X, t, tt) => behind(X, ['board'], tt, x => [[0, 13, 3], [0.09, 10.5, 3], [0.2, 8, 2]].forEach(([w, r, lw]) => { const d = tt - 30.5 - w; if (d <= 0 || d > 1.5) return; const k = out(d / 1.4, 3); line(x, hexAt(0, 0, 1.8 + r * k), lw, w ? BONE : YEL, 0.85 * (1 - smooth(ramp(d, 0.25, 1.4))), { close: true, glow: 18 * (1 - k), glowC: YEL }); }));
 
+  /* the last tap is answered by one ring that runs out over the rug */
+  const reply = (X, t, tt) => behind(X, ['board', 'step', 'leg'], tt, x => { const d = (tt - 32.5) / 0.7; if (d <= 0 || d >= 1) return; const k = out(d, 1.7), a = 1 - smooth(ramp(d, 0.55, 1)); line(x, hexAt(0, 0, 1.8 + 11 * k), lerp(12, 5, k), YEL, a, { close: true, glow: 60 * (1 - 0.6 * k) }); });
+
   /* ---------- running order ---------- */
-  const UNDER = [[4.12, 7.55, boring, ['old']], [20.9, 23.95, gauge], [20.9, 23, shade], [26, 28.5, five]], OVER = [[10, 12.1, landing], [13.9, 17.84, play], [19.86, 20.9, pulse], [20.95, 23.95, curves], [28.5, 30.5, system], [30.5, 32.2, last]];
-  const FAST = [[10, 11.75], [14, 14.2], [15, 15.2], [16, 17.8], [19.86, 20.6], [21, 21.3], [22, 22.3], [26, 26.14], [26.5, 26.64], [27, 27.14], [27.5, 27.64], [28, 28.14]], HITS = [14, 15, 16, 16.5, 17, 17.56, 26, 26.5, 27, 27.5, 28], WATCH = [[0, 0.5, 0], [-3, 0.5, 3], [3, 0.5, -3]];
+  const UNDER = [[4.12, 7.55, boring, ['old']], [20.9, 23.95, gauge], [26, 28.5, five], [32.5, 33.21, reply]], OVER = [[10, 12.1, landing], [13.9, 18, play], [19.95, 20.56, bars], [20.95, 23.95, curves], [28.5, 30.5, system], [30.5, 32.2, last]];
+  const FAST = [[10, 11.75], [14, 14.2], [15, 15.2], [16, 18], [19.95, 20.6], [21, 21.3], [22, 22.3], [26, 26.14], [26.5, 26.64], [27, 27.14], [27.5, 27.64], [28, 28.14]], HITS = [14, 15, 16, 16.5, 17, 17.56, 20, 20.15, 20.3, 26, 26.5, 27, 27.5, 28], WATCH = [[0, 0.5, 0], [-3, 0.5, 3], [3, 0.5, -3]];
   const go = (ctx, W, H, t, list) => {
     const on = list.filter(s => t >= s[0] - 1e-6 && t < s[1] - 1e-6); if (!on.length || !F.shots.length) return; H1 = H / W * 1080; const s = F.shotAt(t), end = Math.max(t, Math.min(t + BLUR, s.to - 1e-4));
     /* how far the picture travels while the shutter is open decides how many copies are needed */
