@@ -50,17 +50,17 @@
     const deep = (s, lo, hi = 1) => greyTex(s.H, s.w, s.h, h => lo + (hi - lo) * Math.pow(clamp(h), 0.8)), soft = greyTex(mel.H, 1024, 1024, (h, i) => clamp(0.74 + (h - 0.45) * 0.62 + (wo.H[i] - 0.4) * 0.22)), feltC = greyTex(fe.H, 1024, 1024, h => clamp(0.74 + (h - 0.42) * 1.1)), rough = greyTex(rg.H, 256, 256, h => clamp(0.8 + (h - 0.5) * 0.5), false);
     const nk = N(kn, 9), nr = N(kr, 8), nj = N(kj, 13), ns = N(ks, 8), nw = N(wo, 2.4), nf = N(fe, 2.6), nb = N(wb, 5), nsp = N(sp, 0.8);
     M = {
-      wool: F.mat('#a89c86', 0.95, { map: soft, normalMap: nw, normalScale: v2(0.75), sheen: 1, sheenRoughness: 0.55, sheenColor: F.col('#e8dcc4'), envMapIntensity: 0.55 }),
+      wool: F.mat('#4b5064', 0.95, { map: soft, normalMap: nw, normalScale: v2(0.75), sheen: 1, sheenRoughness: 0.55, sheenColor: F.col('#6a769a'), envMapIntensity: 0.55 }), hairDark: F.mat('#4a5068', 0.9, { sheen: 0.7, sheenRoughness: 0.5, sheenColor: F.col('#6a769a'), side: T.DoubleSide, envMapIntensity: 0.5 }),
       hair: F.mat('#978b76', 0.9, { sheen: 0.8, sheenRoughness: 0.5, sheenColor: F.col('#e8dcc4'), side: T.DoubleSide, envMapIntensity: 0.55 }), nap: F.mat('#505872', 0.95, { sheen: 0.8, sheenRoughness: 0.5, sheenColor: F.col('#aab2cc'), side: T.DoubleSide, envMapIntensity: 0.5 }),
       nail: F.mat('#cfa08a', 0.32, { clearcoat: 0.3, clearcoatRoughness: 0.3, side: T.DoubleSide }),
       knit: F.mat('#2a3454', 0.82, { map: deep(kn, 0.3), normalMap: nk, normalScale: v2(1), sheen: 0.8, sheenRoughness: 0.5, sheenColor: F.col('#6d80bd'), envMapIntensity: 0.8 }),
       rib: F.mat('#212a47', 0.85, { map: deep(kr, 0.3), normalMap: nr, normalScale: v2(1), sheen: 0.8, sheenRoughness: 0.5, sheenColor: F.col('#6d80bd'), envMapIntensity: 0.8 }),
-      sock: F.mat('#36405f', 0.9, { map: deep(ks, 0.4), normalMap: ns, sheen: 1, sheenRoughness: 0.5, sheenColor: F.col('#8794c4'), envMapIntensity: 0.6 }),
+      sock: F.mat('#cdbf9f', 0.9, { map: deep(ks, 0.4), normalMap: ns, sheen: 1, sheenRoughness: 0.5, sheenColor: F.col('#fff0d8'), envMapIntensity: 0.6 }),
       jumper: F.mat('#c3b69c', 0.95, { map: deep(kj, 0.42), normalMap: nj, normalScale: v2(1), sheen: 1, sheenRoughness: 0.5, sheenColor: F.col('#f0e4cc'), envMapIntensity: 0.55 }),
       jumperRib: F.mat('#b8ab91', 0.95, { map: deep(ks, 0.42), normalMap: ns, normalScale: v2(1.1), sheen: 1, sheenRoughness: 0.5, sheenColor: F.col('#f0e4cc'), envMapIntensity: 0.55 }),
-      felt: F.mat('#59607a', 0.97, { map: feltC, normalMap: nf, normalScale: v2(1.7), sheen: 1, sheenRoughness: 0.6, sheenColor: F.col('#aab2cc'), envMapIntensity: 0.5 }),
+      felt: F.mat('#8d7a62', 0.97, { map: feltC, normalMap: nf, normalScale: v2(1.5), sheen: 0.55, sheenRoughness: 0.6, sheenColor: F.col('#cfc6b6'), envMapIntensity: 0.5 }), shoeNap: F.mat('#86745d', 0.95, { side: T.DoubleSide, envMapIntensity: 0.4 }),
       lining: F.mat('#c9bda6', 0.98, { map: feltC, normalMap: nf, sheen: 1, sheenRoughness: 0.6, sheenColor: F.col('#fff2da'), envMapIntensity: 0.5 }),
-      sole: F.mat('#d9cfba', 0.62, { normalMap: at(nsp, 3, 3), normalScale: v2(0.7), roughnessMap: rough, envMapIntensity: 0.7 }),
+      sole: F.mat('#b5a587', 0.62, { normalMap: at(nsp, 3, 3), normalScale: v2(0.7), roughnessMap: rough, envMapIntensity: 0.7 }),
       thread: F.mat('#d8ccb2', 0.7, { sheen: 0.6, sheenColor: F.col('#ffffff') }), threadDark: F.mat('#39456d', 0.65, { sheen: 0.6, sheenColor: F.col('#8fa0d8') }),
       tape: F.mat('#18203a', 0.5, { normalMap: nsp, normalScale: v2(0.4), roughnessMap: rough, sheen: 0.2, sheenColor: F.col('#8fa0d8') }), web: F.mat('#3a4566', 0.75, { map: deep(wb, 0.35), normalMap: nb, normalScale: v2(0.9), sheen: 0.5, sheenColor: F.col('#8fa0d8') }),
       web2: F.mat('#c9bda6', 0.85, { map: deep(wb, 0.45), normalMap: nb, sheen: 0.6, sheenColor: F.col('#fff2da'), side: T.DoubleSide }),
@@ -258,7 +258,7 @@
     /* a soft pressed crease down the front, and the outer seam */
     return q + 0.02 * gauss(sa, 0.07) * step(4.9, 6, s) - 0.009 * gauss(ca + 0.02, 0.012) + 0.006 * step(0, 0.03, ca + 0.02) * (1 - step(0.09, 0.12, ca + 0.02)); };
   function dress(R, r, hem, seed, worn) {
-    const m = mats(); R.wear(tube(R, r, 0, hem, 300, 520, 1), m.wool); R.wear(fuzz(R, r, 0.6, hem, worn ? 30000 : 42000, 0.05, seed, worn), m.hair);
+    const m = mats(); R.wear(tube(R, r, 0, hem, 300, 520, 1), m.wool); R.wear(fuzz(R, r, 0.6, hem, worn ? 16000 : 20000, 0.04, seed, worn), m.hairDark);
     /* turned hem: over the edge and up inside */
     const inn = st => (u, v, o) => { const a = u * PI * 2, k = v * 0.7, t = Math.min(1, k / 0.05), q = r(hem - Math.max(0, k - 0.05), a, st) - 0.035 * (1 - Math.cos(t * PI)) / 2; o[0] = hem + (t < 1 ? Math.sin(t * PI) * 0.018 : 0.05 - k); o[1] = Math.cos(a) * q; o[2] = Math.sin(a) * q; };
     R.wear(grid(300, 60, inn(0), { f2: inn(1), uv: (u, v) => [u * 5, v], skin: R.weigh }), m.wool);
@@ -276,7 +276,7 @@
     const collar = (u, o) => { out(u, 0, c2); const a = Math.atan2(c2[1], c2[0] - 0.1), c = Math.cos(a); o[0] = 0.02 + c * (0.46 + 0.1 * Math.max(0, c)); o[2] = Math.sin(a) * 0.35; o[1] = 0.86 + 0.13 * Math.max(0, -c) ** 2 - 0.02 * c + 0.07 * Math.max(0, c) ** 4; return o; };
     const upper = (u, v, o) => { out(u, -0.035, t2); collar(u, C); const x = t2[0], z = t2[1], y = 0.2 + spring(x), toe = step(0.35, 1.5, x), ax = x + (x > 1.1 ? 0.04 : 0) + (x < -0.3 ? -0.045 : 0), bx = lerp(C[0] + (x < -0.2 ? -0.02 : 0), C[0] + 0.42, toe), by = C[1] - lerp(0.3, 0.1, toe), w = 1 - v, k0 = w * w * w, k1 = 3 * w * w * v, k2 = 3 * w * v * v, k3 = v * v * v; o[0] = k0 * x + k1 * ax + k2 * bx + k3 * C[0]; o[1] = k0 * y + k1 * (y + 0.42) + k2 * by + k3 * C[1]; o[2] = k0 * z + k1 * z * 1.05 + k2 * C[2] * lerp(1.12, 1.05, toe) + k3 * C[2];
       const s = Math.sin(v * PI); o[1] += 0.022 * s * n3(o[0] * 1.8 + 7, o[1] * 2, o[2] * 2) + 0.03 * s * ridge(n3(o[0] * 2.8, o[1] * 0.8 + 3, o[2] * 0.9)) * step(0.4, 0.9, o[0]) * (1 - step(1.2, 1.5, o[0])); };
-    const ug = grid(n, 90, upper, { uv: (u, v) => [u * 6, v * 1.3] }); g.add(F.mesh(ug, m.felt), F.mesh(nap(ug, 16000, 0.035, 77), m.nap));
+    const ug = grid(n, 90, upper, { uv: (u, v) => [u * 6, v * 1.3] }); g.add(F.mesh(ug, m.felt), F.mesh(nap(ug, 5000, 0.016, 77), m.shoeNap));
     /* a pull loop at the heel */
     { const loop = grid(12, 40, (u, v, o) => { const a = v * PI * 2, w = (u - 0.5) * 0.17; o[0] = -0.79 + 0.028 * Math.sin(a) - 0.07 * Math.max(0, Math.cos(a)) * 0 + (Math.cos(a) > 0 ? 0 : 0.03 * Math.cos(a) ** 2); o[1] = 0.86 + 0.17 * Math.cos(a); o[2] = w + 0.0; }, { closed: false, uv: (u, v) => [u * 0.55, v * 2] }); g.add(F.mesh(loop, m.web2)); }
     /* collar roll and lining */

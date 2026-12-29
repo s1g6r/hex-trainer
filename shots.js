@@ -36,8 +36,9 @@
     F.hideAll();
   };
   const show = (...k) => k.forEach(n => { const p = F.P[n]; if (p && p.group) p.group.visible = true; else if (p) p.visible = true; });
+  const AMBER = new T.Color(), AMB0 = new T.Color('#ff8a12'), AMB1 = new T.Color('#ffc61a');       // dim glass goes amber, never olive
   const wp = V(), glowAt = (i, obj, on, power = 9, c = YEL, h = 1.0) => { const l = F.P.glow[i]; obj.updateWorldMatrix(true, false); l.position.copy(obj.localToWorld(wp.set(F.sample[0] * 0.9, h, F.sample[1] * 0.9))); l.color.set(c); l.intensity = on * power; };
-  const tile = (i, s, power = 9, c = YEL) => { const t = F.P.tiles[i]; t.set(Object.assign({ press: 0 }, s, { color: s.color || '#ffc61a', on: (s.on || 0) * 1.35 })); glowAt(i, t.group, s.on || 0, power, c); };
+  const tile = (i, s, power = 9, c = YEL) => { const t = F.P.tiles[i]; const o = s.on || 0; t.set(Object.assign({ press: 0 }, s, { color: s.color || AMBER.lerpColors(AMB0, AMB1, clamp(o * 1.15)).getStyle(), on: o * 1.4 })); glowAt(i, t.group, s.on || 0, power, c); };
   const allTiles = fn => F.P.tiles.forEach((t, i) => tile(i, fn(i), 11, '#ffbf3f'));
   const spot = (x, y, z, tx, tz, power, angle = 0.3, c = '#ffe2b8') => { const s = F.P.spot; s.position.set(x + F.sample[0] * 0.5, y, z + F.sample[1] * 0.5); s.target.position.set(tx, 0, tz); s.target.updateMatrixWorld(); s.intensity = power; s.angle = angle; s.color.set(c); };
   /* shake: a hit moves the camera, then it settles */
@@ -50,11 +51,11 @@
   const L = o => Object.assign({}, NIGHT, o), S = F.shots = [], shot = (from, to, o) => S.push(Object.assign({ from, to }, o));
 
   /* 1 ---------- stakes: a cane, a pool of light, a fall ---------- */
-  const caneAngle = t => { if (t < 2.45) return 0.02 * Math.sin(t * 0.9); const u = ramp(t, 2.45, 3.0), q = Math.PI / 2; if (u < 1) return q * Math.pow(u, 2.6); const b = t - 3.0; const hop = (s, d, h) => b > s && b < s + d ? h * Math.sin((b - s) / d * Math.PI) : 0; return q - hop(0, 0.22, 0.075) - hop(0.22, 0.14, 0.026); };
+  const caneAngle = t => { if (t < 2.45) return 0.012 * Math.sin(t * 5.2) * (1 + t) + 0.02 * ramp(t, 1.6, 2.45); const u = ramp(t, 2.45, 3.0), q = Math.PI / 2; if (u < 1) return 0.02 + (q - 0.02) * Math.pow(u, 2.5); const b = t - 3.0; const hop = (s, d, h) => b > s && b < s + d ? h * Math.sin((b - s) / d * Math.PI) : 0; return q - hop(0, 0.22, 0.075) - hop(0.22, 0.14, 0.026); };
   shot(0, 4, {
     enter() { show('room', 'cane', 'dust'); const r = F.P.room; ['rug', 'wall', 'lamp', 'chair', 'window'].forEach(k => r[k] && (r[k].visible = false)); F.P.cane.group.rotation.y = -1.02; F.P.cane.group.position.set(-1.1, 0, -1.6); },
-    set(t) { F.P.cane.set({ angle: caneAngle(t) }); { const u = ramp(t, 3.0, 4.0), q = out(u, 2.6); ember([lerp(3.4, 0.9, q), 0.35 + 3.1 * q + 0.5 * Math.sin(Math.PI * Math.min(1, u * 1.6)), lerp(5.8, 4.5, q)], t < 3 ? 0 : 0.5 + 0.5 * Math.exp(-u * 5) + 0.3 * u); } F.P.dust.set({ t, amount: 0.7 }); spot(-2, 26, 3, 0, 0, 1500 * (t < 0.055 ? 1 : t < 0.11 ? 0.25 : 1) * (1 - smooth(ramp(t, 3.35, 3.75))), 0.24); },
-    cam(t) { const k = t / 4, f = IN(ramp(t, 2.45, 3.0), 2.2); return cam([lerp(1.6, 1.0, k), lerp(lerp(2.9, 2.5, k), 1.0, f), lerp(25, 21.5, k) - 3 * f], [0, lerp(5.8, 2.6, f), 0], { fov: 31, roll: -6 * f, aperture: 0.12, focus: mix([-1, 4, -1], [1.4, 0.3, 3], f) }, shake(t, [[3.0, 1.4], [3.22, 0.5]], 0.09)); },
+    set(t) { F.P.cane.set({ angle: caneAngle(t) }); { const u = ramp(t, 3.0, 4.0), q = out(u, 2.6); ember([lerp(3.4, 0.9, q), 0.35 + 3.1 * q + 0.5 * Math.sin(Math.PI * Math.min(1, u * 1.6)), lerp(5.8, 4.5, q)], t < 3 ? 0 : 0.5 + 0.5 * Math.exp(-u * 5) + 0.3 * u); } F.P.dust.set({ t, amount: 0.7 }); spot(-1 + 6.5 * Math.sin(t * 2.6 - 0.4) * Math.exp(-t * 0.16), 24, 5 + 1.5 * Math.cos(t * 2.6), 1.1 * Math.sin(t * 2.6 - 0.4), 0.4, 1500 * (t < 0.055 ? 1 : t < 0.11 ? 0.25 : 1) * (1 - smooth(ramp(t, 3.35, 3.75))), 0.24); },
+    cam(t) { const k = t / 4, f = IN(ramp(t, 2.45, 3.0), 2.2); return cam([lerp(1.6, 1.0, k), lerp(lerp(2.9, 2.5, k), 1.0, f), lerp(27, 19.5, k) - 2.5 * f], [0, lerp(5.8, 2.6, f), 0], { fov: 31, roll: -6 * f, aperture: 0.12, focus: mix([-1, 4, -1], [1.4, 0.3, 3], f) }, shake(t, [[3.0, 1.4], [3.22, 0.5]], 0.09)); },
     look: t => L({ key: null, rim: { at: [-5, 3, -9], color: '#8fb0ff', power: 0.5 * (1 - ramp(t, 3.4, 3.9)), size: 0.1 }, dome: null, envPower: 0.06 * (1 - ramp(t, 3.4, 3.9)), box: [0, 3, 0, 10],  })
   });
   /* 2 ---------- the boring band ---------- */
@@ -83,10 +84,10 @@
   const falling = (t, i) => {
     const h = landAt(i), d = t - h; if (!i && t < 10) { const u = ramp(t, 9.76, 10); return { y: HIGH * (1 - Math.pow(u, 1.7)), r: 0, on: 0.16 + 0.5 * ramp(t, 9.5, 9.76) + 0.5 * u, see: 1 }; }
     if (d < 0) { const u = clamp(1 + d / 0.2); return { y: 12 * (1 - Math.pow(u, 1.8)), r: (1 - u) * (i % 2 ? 0.6 : -0.6), on: 0.3 + u * 0.5, see: d > -0.2 }; }
-    return { y: 0.2 * Math.exp(-d * 17) * Math.abs(Math.sin(d * 25)), r: 0.06 * Math.exp(-d * 13) * Math.cos(d * 40) * (i % 2 ? 1 : -1), on: 0.2 + 1.0 * Math.exp(-d * 6), see: 1 };
+    return { y: 0.2 * Math.exp(-d * 17) * Math.abs(Math.sin(d * 25)), r: 0.06 * Math.exp(-d * 13) * Math.cos(d * 40) * (i % 2 ? 1 : -1), on: 0.34 + 1.0 * Math.exp(-d * 6), see: 1 };
   };
   const dropSet = t => {
-    const P = F.P, full = out(ramp(t, 12, 12.1), 2), gone = t > 13.86; P.room.set({ lamp: 0.6 + 0.4 * full, window: 1 }); P.room.chair && (P.room.chair.visible = gone);
+    const P = F.P, full = out(ramp(t, 12, 12.1), 2), gone = t > 13.86; P.room.set({ lamp: 0.85 + 0.15 * full, window: 1 }); P.room.chair && (P.room.chair.visible = gone);
     P.letters.group.visible = t > 11.98 && !gone; P.letters.group.position.set(0.2, 0, -7.5); P.letters.group.scale.setScalar(0.72); P.letters.set({ rise: ramp(t, 12.0, 12.95) * (1 - IN(ramp(t, 13.55, 13.86), 2)), glow: 0.35 * bump(t, 12.0, 0.02, 0.5) });
     const lit = !gone ? full : 0;
     P.tiles.forEach((o, i) => { const f = falling(t, i), [x, z] = at(KEYS[i]); o.group.position.set(x, f.y, z); o.group.rotation.set(f.r, 0, f.r * 0.6); o.group.visible = !!f.see; const br = t > 12.4 ? 0.92 + 0.12 * Math.cos((t - 12.5) * Math.PI * 4) : 1.1; let on = f.see ? lerp(f.on, br, lit) : 0; if (t > 13.5) on = i === 5 ? 1.1 : on * (1 - smooth(ramp(t, 13.5 + i * 0.03, 13.7 + i * 0.03))); tile(i, { on }, 11, LY); P.puffs[i].set({ x, z, t: t - landAt(i), amount: 1 }); P.puffs[i].group.visible = t > landAt(i) && t < landAt(i) + 0.9; });
@@ -94,9 +95,9 @@
   const dropCam = t => {
     const h = HX(), fov = 33, k = Math.tan(fov * Math.PI / 360), dist = 1.52 / (h.r / 960 * k), off = (960 - h.y) / 960 * k * dist, top = y => ({ at: [0, y + 0.3 + dist, off + 0.001], look: [0, y + 0.3, off], up: [0, 0, -1], fov, aperture: 0.02 });
     if (t < 9.76) return ride(t, [[9.4, top(HIGH)], [9.76, top(HIGH), 'line']]);
-    return ride(t, [[9.76, top(HIGH)], [10.0, { at: [1.3, 1.05, 8.2], look: [0, 0.75, 0], up: [0, 1, -0.02], aperture: 0.12, focus: [0, 0.4, 1.3] }, 'dive'], [10.2, { at: [1.0, 1.0, 7.8], look: [0, 0.75, 0], focus: [0, 0.4, 1.3] }, 'line'],
-      [10.5, { at: [-6.8, 1.25, 7.6], look: [0.2, 0.55, 1.2], roll: -5, focus: [0, 0.4, 2.6] }, 'whip'], [10.7, { at: [-6.4, 1.2, 7.5], look: [0.2, 0.55, 1.2], roll: -5, focus: [0, 0.4, 2.6] }, 'line'],
-      [11.0, { at: [6.6, 2.3, 7.2], look: [-0.6, 0.4, 0.4], roll: 6, focus: [-1.2, 0.4, 1.6] }, 'whip'], [11.2, { at: [6.2, 2.4, 7.2], look: [-0.6, 0.4, 0.4], roll: 6, focus: [-1.2, 0.4, 1.6] }, 'line'],
+    return ride(t, [[9.76, top(HIGH)], [10.0, { at: [-1.6, 1.0, 9.2], look: [0.5, 2.0, -3], up: [0, 1, -0.02], aperture: 0.12, focus: [0, 0.4, 1.3] }, 'dive'], [10.2, { at: [-1.4, 0.95, 8.8], look: [0.5, 2.0, -3], focus: [0, 0.4, 1.3] }, 'line'],
+      [10.5, { at: [6.4, 1.3, 9.4], look: [-1.4, 2.1, -3], roll: 5, focus: [0, 0.4, 2.6] }, 'whip'], [10.7, { at: [6.0, 1.25, 9.2], look: [-1.4, 2.1, -3], roll: 5, focus: [0, 0.4, 2.6] }, 'line'],
+      [11.0, { at: [-6.0, 2.6, 10.2], look: [1.0, 1.5, -2], roll: -6, focus: [-0.6, 0.4, 1.6] }, 'whip'], [11.2, { at: [-5.6, 2.7, 10], look: [1.0, 1.5, -2], roll: -6, focus: [-0.6, 0.4, 1.6] }, 'line'],
       [11.5, { at: [0.4, 23.5, 3.4], look: [0, 0, 0.1], roll: -24, aperture: 0.08 }, 'whip'], [11.75, { at: [0.2, 24, 3.2], look: [0, 0, 0], roll: -10, aperture: 0.08 }, 'line'],
       [12.0, { at: [-1.4, 1.25, 13], look: [0, 1.7, -2], focus: [0, 0.4, 2.5] }, 'whip'], [13.5, { at: [1.0, 4.2, 28.5], look: [0.1, 3.0, -2], focus: [0, 0.4, 1] }, 'land'], [14.02, { at: [6.5, 1.35, 9.4], look: [1.5, 1.35, 2.7], fov: 35, focus: [1.6, 0.5, 3.4], aperture: 0.13 }, 'whip'], [14.8, { at: [5.9, 1.4, 8.8], look: [1.4, 1.35, 2.5], fov: 35, focus: [1.6, 0.5, 3.2], aperture: 0.13 }, 'line']], shake(t, hits.concat([[12, 1.6]]), 0.11));
   };
@@ -168,7 +169,7 @@
   const locked = t => { const b = F.P.board; b.updateWorldMatrix(true, false); const o = LOCK(t), w = p => b.localToWorld(V(...p)).toArray(), up = V(0, 0, -1).transformDirection(b.matrixWorld).toArray(); return cam(w(o), w([0, 0.2, 0]), { fov: 33, up, aperture: 0.13 * b.scale.x, focus: w([0, 0.3, 0.5]) }, [0, 0]); };
   const beat = (h, more) => t => { F.P.room.set({ lamp: 1, window: 1 }); const d = t - h; F.P.tiles.forEach((o, i) => { o.group.visible = i < 3; }); F.P.tiles.forEach((o, i) => tile(i, i ? { on: 0 } : { on: 0.55 + 0.9 * Math.exp(-Math.max(0, d - 0.03) * 7), press: d < 0.22 ? 1 : 1 - ramp(d, 0.22, 0.34) }, 11 * F.P.board.scale.x ** 2, LY)); more && more(t); };
   shot(22, 22.5, { enter() { show('room', 'board'); }, set: beat(22), cam: locked, look: t => hitLook(t, [[22, 1]], { box: [0, 1, 0, 12] }) });
-  shot(22.5, 23, { enter() { show('room', 'board'); const P = F.P; ['rug', 'chair', 'lamp', 'plant'].forEach(k => P.room[k] && (P.room[k].visible = false)); P.board.rotation.x = Math.PI / 2; P.board.position.set(1.5, 12.5, -16.9); }, set: beat(22.5), cam: locked, look: t => hitLook(t, [[22.5, 1]], { exposure: 1.35, box: [1.5, 12, -16, 10], key: { at: [-8, 5, 4], color: '#ffd9b0', power: 3.4, size: 0.25 }, dome: { color: '#8a97c0', power: 1.0 }, fog: null }) });
+  shot(22.5, 23, { enter() { show('room', 'board'); const P = F.P; ['rug', 'chair', 'lamp', 'plant'].forEach(k => P.room[k] && (P.room[k].visible = false)); P.board.rotation.x = Math.PI / 2; P.board.position.set(1.5, 12.5, -16.9); }, set: t => { beat(22.5)(t); F.P.room.set({ lamp: 1, window: 1, pool: [1, -14, 60, 90, 1] }); }, cam: locked, look: t => hitLook(t, [[22.5, 1]], { exposure: 1.35, box: [1.5, 12, -16, 10], key: { at: [-8, 5, 4], color: '#ffd9b0', power: 3.4, size: 0.25 }, dome: { color: '#8a97c0', power: 1.0 }, fog: null }) });
   shot(23, 23.5, { enter() { show('room', 'board'); const P = F.P; P.room.table && (P.room.table.visible = true); P.board.position.set(0, 7.2, 0); P.board.scale.setScalar(0.62); }, set: beat(23), cam: locked, look: t => hitLook(t, [[23, 1]], { box: [0, 7.5, 0, 8] }) });
   const hubCam = (who, y) => t => { const P = F.P[who]; P.group.updateWorldMatrix(true, true); const b = P.anchor.getWorldPosition(V()).toArray(), k = ramp(t, 23.5, 24.5); return cam([b[0] + lerp(3.0, 0.8, k), b[1] + 1.3, b[2] + lerp(9.0, 8.0, k)], [b[0], b[1] - 0.1, b[2]], { fov: 33, aperture: 0.12, focus: b }); };
   shot(23.5, 24, { enter() { show('room', 'leg'); F.P.leg.group.position.set(-0.55, 0.12, 0); }, set(t) { const P = F.P; P.room.set({ lamp: 1, window: 1 }); P.leg.set({ angle: 0.1 + 0.6 * out(ramp(t, 23.5, 24), 1.6), level: 6, pull: 0.5 * bump(t, 23.5, 0.01, 0.4), flash: bump(t, 23.5, 0.01, 0.4), flashColor: YEL, spin: t * 3 }); }, cam: hubCam('leg'), look: t => hitLook(t, [[23.5, 1]], { exposure: 1.2, box: [1, 3.5, 0, 8], key: { at: [5, 7, 8], color: '#ffd4a2', power: 1.9, size: 0.3 } }) });
@@ -193,5 +194,5 @@
     iris(24, 0.2); fill(15.84, 16); iris(16, 0.24); if (t >= 26.3 && t < 26.5) { const k = IN(ramp(t, 26.3, 26.47), 2.4); x.fillStyle = YEL; F.hexPath(x, W / 2, H * 0.49, H * 0.95 * k); x.fill(); } iris(26.5, 0.22, 0.56);
   };
   /* where the reaction-time readouts sit: beside the tile that was hit */
-  const rp = F.frame; F.frame = (t, n) => { F.readPoint = t >= 13.9 && t < 14.7 ? { x: 0.74, y: 0.66 } : { x: 0.72, y: 0.6 }; return rp(t, n); };
+  const rp = F.frame; F.frame = (t, n) => { F.readPoint = t >= 13.9 && t < 14.7 ? { x: 0.5, y: 0.79 } : { x: 0.62, y: 0.83 }; return rp(t, n); };
 }
