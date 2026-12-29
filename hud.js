@@ -84,8 +84,8 @@
   const ORDER = [0, 5, 3, 2, 4, 6, 1];
   const landing = (X, t, tt) => behind(X, ['board'], tt, x => ORDER.forEach((i, n) => {
     const d = tt - 10 - n * 0.25; if (d < 0 || d > 0.55) return; const [cx, cz] = HOME[i], k = out(d / 0.5, 3.4), big = n === 0 ? 1.35 : n === 6 ? 1.7 : 1, fade = 1 - smooth(ramp(d, 0.12, 0.52));
-    line(x, hexAt(cx, cz, 1.72 + 1.75 * k * big), 5 - 2 * k, '#fffaf0', fade, { close: true, glow: 40 * (1 - k), glowC: YEL }); const k2 = out(ramp(d, 0.05, 0.52), 3); if (d > 0.05) line(x, hexAt(cx, cz, 1.72 + 1.1 * k2 * big), 2.5, YEL, fade, { close: true });
-    for (let c = 0; c < 6; c++) { const a = c * PI / 3 + PI / 6, r0 = 1.95 + 1.95 * k * big, r1 = r0 + 0.34 * (1 - 0.7 * ramp(d, 0.1, 0.5)); line(x, [P(cx + Math.cos(a) * r0, RUG, cz + Math.sin(a) * r0), P(cx + Math.cos(a) * r1, RUG, cz + Math.sin(a) * r1)], 4, '#fffaf0', fade); }
+    line(x, hexAt(cx, cz, 1.72 + 1.6 * k * big), 13 - 10 * k, YEL, fade, { close: true, glow: 60 * (1 - k), glowC: YEL }); const k2 = out(ramp(d, 0.05, 0.52), 3); if (d > 0.05) line(x, hexAt(cx, cz, 1.72 + 1.15 * k2 * big), 3, '#fffdf4', fade, { close: true });
+    for (let c = 0; c < 6; c++) { const a = c * PI / 3 + PI / 6, r0 = 1.95 + 1.95 * k * big, r1 = r0 + 0.34 * (1 - 0.7 * ramp(d, 0.1, 0.5)); line(x, [P(cx + Math.cos(a) * r0, RUG, cz + Math.sin(a) * r0), P(cx + Math.cos(a) * r1, RUG, cz + Math.sin(a) * r1)], 6, YEL, fade); }
   }));
 
   /* ==================== 3. the game ==================== */
@@ -100,7 +100,7 @@
   const pieces = new Map(), piecesOf = s => { let l = pieces.get(s); if (l) return l; l = []; const R = 0.043, W = wide(s), g = [...s].map(glyph), inside = (p, q) => { let c = false; for (const l of q.loops) for (let i = 0, j = l.length - 1; i < l.length; j = i++) if ((l[i][1] > p[1]) !== (l[j][1] > p[1]) && p[0] < (l[j][0] - l[i][0]) * (p[1] - l[i][1]) / (l[j][1] - l[i][1]) + l[i][0]) c = !c; return c; }; let x0 = -W / 2; g.forEach(q => { for (let j = -1; j < 18; j++) for (let i = -1; i < 18; i++) { const p = [(i + (j % 2 ? 0.5 : 0)) * R * 1.732, j * R * 1.5]; if (inside(p, q)) l.push([x0 + p[0], p[1]]); } x0 += q.w - 0.02; }); pieces.set(s, l); return l; };
   const shards = (X, s, em, x, y, yaw, e) => {
     if (e > 0.5) return; const f = facing(x, y + em * 0.33, yaw), S = em / f.ppu, k = out(e / 0.34, 2), a = 1 - smooth(ramp(e, 0.2, 0.42)); piecesOf(s).forEach(([m, n], i) => {
-      const v = 0.7 + 1.5 * rnd(i, 4), dx = m + (rnd(i, 5) - 0.5) * 0.15, dy = n - 0.33 + (rnd(i, 6) - 0.5) * 0.15, px = m + dx * v * k * 1.5, py = n + dy * v * k * 1.9 - 0.9 * e * e, pz = (0.2 + 2.2 * rnd(i, 7)) * k, an = rnd(i, 8) * 6.28, tilt = e * (6 + 16 * rnd(i, 9)), R = 0.046 * (1 + 0.5 * k), ca = Math.cos(an), sa = Math.sin(an), ct = Math.cos(tilt), st = Math.sin(tilt);
+      const v = 0.7 + 1.5 * rnd(i, 4), dx = m + (rnd(i, 5) - 0.5) * 0.15, dy = n - 0.33 + (rnd(i, 6) - 0.5) * 0.15, px = m + dx * v * k * 1.5, py = n + dy * v * k * 1.9 - 0.9 * e * e, pz = (0.2 + 2.2 * rnd(i, 7)) * k, an = rnd(i, 8) * 6.28, tilt = e * (6 + 16 * rnd(i, 9)), R = 0.047 * (1 + 0.9 * k), ca = Math.cos(an), sa = Math.sin(an), ct = Math.cos(tilt), st = Math.sin(tilt);
       const pt = (hx, hy) => { const q = hx * ca + hy * sa, w = -hx * sa + hy * ca, X1 = (q * ct * ca - w * sa), Y1 = (q * ct * sa + w * ca), Z1 = q * st, A = (px + X1) * S, B = (py + Y1) * S, C = (pz + Z1) * S; return P(f.o[0] + f.r[0] * A + f.u[0] * B + f.b[0] * C, f.o[1] + f.r[1] * A + f.u[1] * B + f.b[1] * C, f.o[2] + f.r[2] * A + f.u[2] * B + f.b[2] * C); }, l = Array.from({ length: 6 }, (_, c) => pt(Math.sin(c * PI / 3) * R, Math.cos(c * PI / 3) * R)); if (l.some(q => !q)) return; trace(X, l, true); X.globalAlpha = a; X.fillStyle = Math.abs(ct) > 0.55 ? (i % 4 ? YEL : '#ffe88a') : '#b06c06'; X.fill();
     });
   };
@@ -145,7 +145,7 @@
     line(X, [[x0, yb + 24], [x1, yb + 24]], 3, BONE, A * 0.4); line(X, b, 15, PULL, A, { glow: 34 }); line(X, a, 15, YEL, A, { glow: 34 });
     let ya = ea[1], y2 = eb[1]; const gap = size * 1.05 - Math.abs(ya - y2); if (gap > 0) { const s = ya <= y2 ? 1 : -1; ya -= s * gap / 2; y2 += s * gap / 2; } [[ea, ya, YEL, 'speed'], [eb, y2, PULL, 'pull']].forEach(([e, y, c, s]) => { dot(X, e, 19, c, A); say(X, s, x1 + 34, y + size * 0.3, size, { c, a: A, w: 800 }); });
   };
-  const curves = (X, t, tt) => { const A = smooth(ramp(tt, 20.95, 21.12)); if (tt < 23) plot(X, A, 400, 838, 1690, 350, tt, 1.25, 19.6, speedAt, pullH, 58); else plot(X, smooth(ramp(tt, 23.0, 23.1)) * (1 - smooth(ramp(tt, 23.76, 23.95))), 640, 860, 1290, 230, tt, 0.95, 22.4, x => speedAt(Math.max(x, 22)), x => x < 23.1 ? 0.98 : slackH(x), 50); };
+  const curves = (X, t, tt) => { const A = smooth(ramp(tt, 20.95, 21.12)); if (tt < 23) plot(X, A, 400, 838, 1690, 350, tt, 1.25, 19.6, speedAt, pullH, 58); else plot(X, smooth(ramp(tt, 23.0, 23.1)) * (1 - smooth(ramp(tt, 23.76, 23.95))), 664, 868, 1290, 230, tt, 0.95, 22.4, x => speedAt(Math.max(x, 22)), x => x < 23.1 ? 0.98 : slackH(x), 50); };
 
   /* ==================== 5. five places ==================== */
   const five = (X, t, tt) => {
@@ -158,7 +158,7 @@
     if (n === 0) [0.02, 0.09, 0.16].forEach((w, i) => { const k = ramp(d, w, w + 0.3); if (k > 0 && k < 1) hex(0, 0, R * lerp(1.05, 2.6, out(k, 2.6)), 6 - 1.5 * i, i ? BONE : YEL, 1 - k * k, 24 * (1 - k)); });                                  // floor: ripples run out over the rug
     if (n === 1) C && [3, 2, 4, 1, 5, 0].forEach((q, i) => { const w = 0.03 + i * 0.035, k = ramp(d, w, w + 0.1), v = [Math.cos(q * PI / 3 + PI / 2) * 3.62, Math.sin(q * PI / 3 + PI / 2) * 3.62]; const u = [Math.cos(q * PI / 3) * 3.62, Math.sin(q * PI / 3) * 3.62]; if (k > 0) hex(u[0], u[1], 1.72 * lerp(0.6, 1, out(k, 3)), 4, i % 2 ? BONE : YEL, k * (1 - smooth(ramp(d, 0.3, 0.48)))); });   // wall: a honeycomb climbs around it
     if (n === 2) { const l = hexOn((u, v) => [u, v], R * 1.17), k = out(ramp(d, 0.02, 0.3), 2.2), m = Math.max(2, Math.ceil(k * l.length)), b = Math.floor(l.length * IN(ramp(d, 0.16, 0.46), 2)); if (m > b + 1) line(X, l.concat([l[0]]).slice(b, m + 1).map(v => f(v[0], v[1])), 7, YEL, 1, { glow: 26 }); }                                         // table: one line runs once round the edge
-    if (n > 2) { const o = f(0, 0), e = f(1, 0); if (o && e) { const u = Math.hypot(e[0] - o[0], e[1] - o[1]), th = n === 3 ? 0.66 : 0.56; for (let i = 0; i < 6; i++) { const w = 0.02 + i * 0.035, k = ramp(d, w, w + 0.4); if (k <= 0 || k >= 1) continue; const m = u * (0.8 + 1.7 * out(k, 2.4)), q = u * 0.13; line(X, hexOn((a, b) => [o[0] + Math.cos(th) * m + a, o[1] + Math.sin(th) * m + b], q), 6, i % 2 ? BONE : YEL, Math.sin(PI * Math.min(1, k * 1.3)), { close: true, glow: 18, glowC: YEL }); } } }   // knee, elbow: links pay out along the band
+    if (n > 2) { const o = f(0, 0), e = f(1, 0); if (o && e) { const u = Math.hypot(e[0] - o[0], e[1] - o[1]), th = n === 3 ? 0.55 : 0.54; for (let i = 0; i < 6; i++) { const w = 0.02 + i * 0.035, k = ramp(d, w, w + 0.4); if (k <= 0 || k >= 1) continue; const m = u * (0.8 + 1.7 * out(k, 2.4)), q = u * 0.13; line(X, hexOn((a, b) => [o[0] + Math.cos(th) * m + a, o[1] + Math.sin(th) * m + b], q), 6, i % 2 ? BONE : YEL, Math.sin(PI * Math.min(1, k * 1.3)), { close: true, glow: 18, glowC: YEL }); } } }   // knee, elbow: links pay out along the band
   };
 
   /* ==================== 6. the whole thing ==================== */
@@ -172,7 +172,7 @@
       if (tt < b + 0.06) { const o = 1 - ramp(tt, b, b + 0.06); for (let j = 0; j < 22; j++) { const k = j / 22, q = at(u - 0.42 * (1 - k)), w = at(u - 0.42 * (1 - k - 1 / 22)); if (u - 0.42 * (1 - k - 1 / 22) > 0) line(X, [q, w], 6 + 26 * k * k, j > 15 ? '#fff3c4' : YEL, A * o * (0.25 + 0.75 * k), { glow: 34 * k, glowC: YEL }); } dot(X, at(u), 20, '#fffdf2', A * o); }
     });
     const pts = [Pv(where(Q.tiles[0].group, 0, 0.36, 0)), Pv(where(Q.leg.anchor)), Pv(where(Q.phone.group, 0, 0, 0.3))];
-    [['Tiles', 28.6, 90, 1740, 0, 0, -96], ['Band', 29.1, 90, 520, 0, 0, 34], ['App', 29.6, 1000, 330, 1, 0, 0]].forEach(([s, at, x, y, al], i) => {
+    [['Tiles', 28.6, 90, 1740, 0, 0, -96], ['Band', 29.1, 90, 392, 0, 0, 34], ['App', 29.6, 1000, 330, 1, 0, 0]].forEach(([s, at, x, y, al], i) => {
       const d = tt - at, o = pts[i]; if (d < 0 || !o) return; const k = pop(d, 3, 12), S = 104 * (1 + 0.1 * all), c = new T.Color(BONE).lerp(new T.Color(YEL), clamp(Math.max(Math.exp(-d * 5), all * 1.6))).getStyle(); X.save(); X.translate(x, y); X.scale(lerp(0.6, 1, k), lerp(0.6, 1, k)); say(X, s, 0, 0, S, { w: 800, al, tr: -0.03, a: A * ramp(d, 0, 0.05), c }); X.restore();
       [d, tt - 30].forEach(e => { if (e > 0 && e < 0.5) line(X, hexOn((a, b) => [o[0] + a, o[1] + b * (i ? 1 : 0.35)], 40 + (i ? 150 : 330) * out(e / 0.5, 3)), 7 * (1 - e * 2) + 1, YEL, A * (1 - e * 2), { close: true, glow: 30 * (1 - e * 2) }); });
     });
