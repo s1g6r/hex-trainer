@@ -119,7 +119,7 @@
   /* Draw one frame. n = how many passes are averaged (1 quick, 16 preview, 64 final). */
   F.frame = (t, n = 16) => {
     const s = F.shotAt(t), frame = Math.round(t * F.FPS); if (shown !== s) { F.hideAll && F.hideAll(); s.enter && s.enter(); shown = s; envScale = -1; }
-    if (n >= 48 && F.auto) { const a = s.cam(t), b = s.cam(Math.min(s.to - 1e-4, t + F.shutter / F.FPS)), d = q => { const v = q.look.map((x, i) => x - q.at[i]), l = Math.hypot(...v); return [v.map(x => x / l), l]; }, [p, m] = d(a), [q] = d(b), ang = Math.hypot(...p.map((x, i) => x - q[i])), mv = Math.hypot(...a.at.map((x, i) => x - b.at[i])) / Math.min(m, 9), px = (ang + mv) / (a.fov * Math.PI / 180) * F.H; n = Math.round(Math.min(320, Math.max(n, px / 2.2))); } F.passes = n;
+    if (n >= 48 && F.auto) { const a = s.cam(t), b = s.cam(Math.min(s.to - 1e-4, t + F.shutter / F.FPS)), d = q => { const v = q.look.map((x, i) => x - q.at[i]), l = Math.hypot(...v); return [v.map(x => x / l), l]; }, [p, m] = d(a), [q] = d(b), ang = Math.hypot(...p.map((x, i) => x - q[i])), mv = Math.hypot(...a.at.map((x, i) => x - b.at[i])) / Math.min(m, 9), px = (ang + mv) / (a.fov * Math.PI / 180) * F.H; n = Math.round(Math.min(F.maxPasses || 200, Math.max(n, px / 3))); } F.passes = n;
     const L = oneScene(world, x => s.cam(x), x => s.set && s.set(x), x => s.look ? s.look(x) : null, t, n, Math.min(F.shutter / F.FPS, Math.max(0, s.to - t - 1e-4)), frame); if (F.drawType) F.drawType(typeX, F.W, F.H, t); if (F.overlay) { typeX.setTransform(1, 0, 0, 1, 0, 0); typeX.globalAlpha = 1; F.overlay(typeX, F.W, F.H, t); } develop(L, frame);
   };
   /* Look at one part on its own: Film.demos.name = { build() returns object, set(t), cam(t), look(t), draw(ctx,W,H,t) } */
