@@ -67,7 +67,7 @@
     const S = 56, lh = 58, tr = -0.022, w = Math.max(...words.map(s => set(s, 600, tr).width * S)), x = (q.x * W - k0.x) / k0.s, y = (q.y * H - k0.y) / k0.s, end = side ? R0 : L0, near = side ? end - w : end + w, Y = clamp(y + dy, up ? 250 + words.length * lh : 250, up ? 1490 : 1470 - words.length * lh), go = out(ramp(t, t0, Math.max(at, t0 + 0.05)), 2), a = 1 - ramp(t, off, off + 0.1);
     X.save(); X.globalAlpha = a * base; X.strokeStyle = X.fillStyle = rgb(BONE); X.lineWidth = 2.5; X.lineCap = X.lineJoin = 'round';
     /* the hairline starts on the part and runs out to its name */
-    X.beginPath(); X.arc(x, y, 7 * out(ramp(t, t0, t0 + 0.05), 2), 0, 7); X.fill(); const d1 = Math.hypot(near - x, Y - y) || 1, d = (d1 + w) * go, k1 = Math.min(1, d / d1); X.beginPath(); X.moveTo(x, y); X.lineTo(lerp(x, near, k1), lerp(y, Y, k1)); if (d > d1) X.lineTo(lerp(near, end, (d - d1) / w), Y); X.stroke(); X.restore();
+    X.beginPath(); X.arc(x, y, 7 * out(ramp(t, t0, t0 + 0.05), 2), 0, 7); X.fill(); const sg = side ? 1 : -1, jn = side ? clamp(x + Math.abs(Y - y) * 0.7, near, end) : clamp(x - Math.abs(Y - y) * 0.7, end, near), d1 = Math.hypot(jn - x, Y - y) || 1, d2 = Math.max(Math.abs(end - jn), Math.abs(near - jn)), d = (d1 + d2) * go, k1 = Math.min(1, d / d1), e = Math.max(0, d - d1); X.beginPath(); X.moveTo(x, y); X.lineTo(lerp(x, jn, k1), lerp(y, Y, k1)); X.stroke(); if (e) { X.beginPath(); X.moveTo(jn - sg * Math.min(e, Math.abs(near - jn)), Y); X.lineTo(jn + sg * Math.min(e, Math.abs(end - jn)), Y); X.stroke(); } X.restore();
     words.forEach((s, j) => say(X, s, end, up ? Y - 18 - (words.length - 1 - j) * lh : Y + 54 + j * lh, S, { w: 600, tr, al: side, a: a * ramp(t, at - 0.034, at), move: move && ((m, g, L) => move(m, g, L, j)) }));
   };
   const CARDS = {
@@ -108,7 +108,7 @@
       label(X, t, 0, 0, ['Glass top'], 0, 30, (m, g) => { m.a = ramp(t, C[0] - 0.03 + g.u * 0.08, C[0] + g.u * 0.08); }, W, H, k);                          // wiped on, left to right
       label(X, t, 1, 1, ['Feels', 'how hard,', 'how fast'], 1, -62, (m) => { m.y = 9 * settle(t, C[1], 5, 14); }, W, H, k);                                  // gives a little when touched
       label(X, t, 2, 0, ['Battery'], 1, -10, (m, g) => { m.a = lerp(0.25, 1, ramp(t, C[2] + g.u * 0.13 - 0.03, C[2] + g.u * 0.13)); }, W, H, k);              // charges up
-      label(X, t, 3, 1, ['Magnets', 'snap them', 'together'], 1, -62, (m, g, L, j) => { const v = t < C[3] ? 1 - ramp(t, C[3] - 0.1, C[3]) : 0; m.x = (g.u - 0.5) * (v * 90 - 5 * settle(t, C[3], 9, 20)); m.y = (j - 1) * 30 * v; }, W, H, k); } },  // the letters jump together
+      label(X, t, 3, 1, ['Magnets', 'snap them', 'together'], 1, -84, (m, g, L, j) => { const v = t < C[3] ? 1 - ramp(t, C[3] - 0.1, C[3]) : 0; m.x = (g.u - 0.5) * (v * 90 - 5 * settle(t, C[3], 9, 20)); m.y = (j - 1) * 30 * v; }, W, H, k); } },  // the letters jump together
     /* thrown in, then the band takes up the slack */
     fast: { from: 18.06, to: 20.82, fast: [[18.06, 18.34], [18.86, 19.2]], draw(X, t) {
       const S = fit('and it pulls', 900), B = fit('harder.', 900), S1 = fit('Press fast,', 900), a = 1 - smooth(ramp(t, 20.6, 20.8)), y0 = 470;
@@ -155,7 +155,7 @@
   };
 
   /* ---------- plaster letters that stand in the room ---------- */
-  const EM = 1000, STEP = 0.003, SOFT = 0.013, EDGE = 0.0125;
+  const EM = 1000, STEP = 0.003, SOFT = 0.0085, EDGE = 0.008;
   /* follow the edge of a letter drawn big, then round its corners the way cast plaster is round */
   const trace = ch => {
     const pad = 60, w = Math.ceil(M(ch, 800).w * EM) + pad * 2, h = 1300, by = 960, c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d', { willReadFrequently: true }); x.font = `800 ${EM}px ${FACE}`; x.fillText(ch, pad, by); const d = x.getImageData(0, 0, w, h).data, A = (i, j) => d[(j * w + i) * 4 + 3], next = new Map(), P = new Map(), e = (i, j, v) => 2 * (j * w + i) + v;
@@ -189,7 +189,7 @@
   };
   F.makeLetters = (text, height = 6) => {
     const { relief, tone } = plaster(), group = new T.Group(), S = height / 0.668, D = 0.2, L = set(text, 800, -0.012), U = { glowK: { value: 0 }, glowH: { value: height } };
-    const mat = F.mat('#ffffff', 0.86, { map: tone, bumpMap: relief, bumpScale: 0.16, roughnessMap: null, sheen: 0.25, sheenRoughness: 0.9, sheenColor: new T.Color('#fff4e2') });
+    const mat = F.mat('#ffffff', 0.86, { map: tone, bumpMap: relief, bumpScale: 0.55, roughnessMap: null, sheen: 0.25, sheenRoughness: 0.9, sheenColor: new T.Color('#fff4e2') });
     /* glow: yellow light from the tiles at their feet. It falls on faces that look down at it and dies away with height */
     mat.onBeforeCompile = s => { Object.assign(s.uniforms, U); s.vertexShader = 'varying vec3 vP0,vN0;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvP0=position;vN0=normal;'); s.fragmentShader = 'varying vec3 vP0,vN0;uniform float glowK,glowH;\n' + s.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n{vec3 n0=normalize(vN0);vec2 l=vec2(.03,.4)-vP0.yz/glowH;float d2=dot(l,l)+.012;float k=max(dot(n0.yz,l),0.)/(d2+.05)*.2*exp(-vP0.y/glowH*1.6)+.018/(d2+.1);totalEmissiveRadiance+=diffuseColor.rgb*vec3(1.,.64,.05)*k*glowK;}'); };
     const parts = L.g.map(g => { const o = F.mesh(solid(g.c, S, D), mat, (g.x - L.width / 2) * S, 0, 0); o.userData.lean = (rnd(g.i + 3) - 0.5) * 0.05; o.userData.turn = (rnd(g.i + 5) - 0.5) * 0.07; group.add(o); return o; });
