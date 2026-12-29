@@ -60,21 +60,24 @@
   };
 
   /* ---------- the cards ---------- */
-  const LAB = { at: [16.55, 17.05, 17.3], out: [17.6, 17.6, 17.6], layer: [2, 5, 6] };
+  const LAB = { at: [16.55, 17.05, 17.3], out: [17.66, 17.66, 17.66], layer: [2, 5, 6] };
   /* part names: big, hung from the right edge, riding in the gap above the part they name. The hairline does the reaching */
   const label = (X, t, i, words, move, W, H, k0) => {
     const C = Object.assign({}, LAB, F.labelCues || {}), at = C.at[i], off = C.out[i], t0 = at - 0.08; if (t < t0 || t > off + 0.1) return;
     const spot = l => { const P = F.labelPoints, q = P && P[l] && isFinite(P[l].x) && isFinite(P[l].y) ? P[l] : { x: 0.72, y: 0.2 + l * 0.107 }; return [(q.x * W - k0.x) / k0.s, (q.y * H - k0.y) / k0.s]; };
-    const S = 84, lh = 80, tr = -0.028, w = Math.max(...words.map(s => set(s, 600, tr).width * S)), [x, y] = spot(C.layer[i]), near = R0 - w; let Y = y - 46; if (i === 1) Y = Math.min(Y, lerp(Y, spot(C.layer[2])[1] - 46 - 206, smooth(ramp(t, 17.2, 17.32)))); Y = clamp(Y, 250 + words.length * lh, 1640);
-    const go = out(ramp(t, t0, at + 0.04), 2), a = 1 - ramp(t, off, off + 0.1), jn = clamp(x + Math.abs(Y - y) * 0.8, near, R0 - 40), d1 = Math.hypot(jn - x, Y - y) || 1, d2 = Math.max(R0 - jn, jn - near), d = (d1 + d2) * go, k1 = Math.min(1, d / d1), e = Math.max(0, d - d1);
+    const S = 84, lh = 80, tr = -0.028, w = Math.max(...words.map(s => set(s, 600, tr).width * S)), [x, y] = spot(C.layer[i]), near = R0 - w; let Y = y - 46; if (i === 1) Y = Math.min(Y, lerp(Y, spot(C.layer[2])[1] - 46 - 112, smooth(ramp(t, C.at[2] - 0.24, C.at[2] - 0.1)))); Y = clamp(Y, 250 + words.length * lh, 1640);
+    const go = out(ramp(t, t0, at + 0.04), 2), a = 1 - ramp(t, off, off + 0.08), jn = clamp(x + Math.abs(Y - y) * 0.8, near, R0 - 40), d1 = Math.hypot(jn - x, Y - y) || 1, d2 = Math.max(R0 - jn, jn - near), d = (d1 + d2) * go, k1 = Math.min(1, d / d1), e = Math.max(0, d - d1);
     X.save(); X.globalAlpha = a * base; X.strokeStyle = X.fillStyle = rgb(BONE); X.lineWidth = 3.5; X.lineCap = X.lineJoin = 'round'; X.beginPath(); X.arc(x, y, 10 * out(ramp(t, t0, t0 + 0.05), 2), 0, 7); X.fill(); X.beginPath(); X.moveTo(x, y); X.lineTo(lerp(x, jn, k1), lerp(y, Y, k1)); X.stroke(); if (e) { X.beginPath(); X.moveTo(jn - Math.min(e, jn - near), Y); X.lineTo(jn + Math.min(e, R0 - jn), Y); X.stroke(); } X.restore();
     words.forEach((s, j) => say(X, s, R0, Y - 24 - (words.length - 1 - j) * lh, S, { w: 600, tr, al: 1, a: a * ramp(t, at - 0.034, at), move: move && ((m, g, L) => move(m, g, L, j)) }));
   };
   const CARDS = {
     /* the number is there with the light. The last line comes down like the cane does, on the same beat, and jolts the rest */
-    fall: { from: 0, to: 3.58, fast: [[1.36, 1.62]], draw(X, t) {
-      const B = fit('1 in 4', 672), S = fit('people 65 or older', 672), y0 = 232 + B * 0.79, y1 = y0 + S * 0.97, y2 = y1 + S * 0.93, off = 1 - smooth(ramp(t, 3.28, 3.55)), hot = a => mix(BONE, [255, 255, 250], Math.exp(-Math.max(0, t - a) * 9)), d = t - 1.5, jolt = d < 0 ? 0 : 15 * Math.exp(-13 * d) * Math.cos(34 * d), tip = d < 0 ? 0 : 0.006 * Math.exp(-11 * d) * Math.cos(30 * d), v = F.in(ramp(t, 1.38, 1.5), 2.2), z = 0.99 + 0.01 * ramp(t, 0, 3.5);
-      about(X, L0, y2, z, tip, () => { X.translate(0, jolt); say(X, '1 in 4', L0, y0, B, { a: off, c: hot(0) }); say(X, 'people 65 or older', L0, y1, S, { a: ramp(t, 0.56, 0.62) * off, c: hot(0.6) });
+    fall: { from: 0, to: 3.58, fast: [[1.12, 1.86]], draw(X, t) {
+      const B = (672 - 24) / (0.669 + set('in 4').width), S = fit('people 65 or older', 672), y0 = 232 + B * 0.79, y1 = y0 + S * 0.97, y2 = y1 + S * 0.93, off = 1 - smooth(ramp(t, 3.28, 3.55)), hot = a => mix(BONE, [255, 255, 250], Math.exp(-Math.max(0, t - a) * 9)), d = t - 1.5, jolt = d < 0 ? 0 : 15 * Math.exp(-13 * d) * Math.cos(34 * d), tip = d < 0 ? 0 : 0.006 * Math.exp(-11 * d) * Math.cos(30 * d), v = F.in(ramp(t, 1.38, 1.5), 2.2), z = 0.99 + 0.01 * ramp(t, 0, 3.5);
+      about(X, L0, y2, z, tip, () => { X.translate(0, jolt); say(X, 'in 4', L0 + 672, y0, B, { al: 1, a: off, c: hot(0) });
+        /* the 1 goes over with the cane: its foot kicks out, it lands flat on the baseline, and there is just room for it to lie there */
+        { const u = Math.pow(ramp(t, 0.92, 1.5), 2.5), hop = (s, l, h) => d > s && d < s + l ? h * Math.sin((d - s) / l * Math.PI) : 0, w1 = set('1').width * B; X.save(); X.translate(L0 + w1 * (1 - smooth(u)), y0); X.rotate(u * Math.PI / 2 - hop(0, 0.2, 0.15) - hop(0.2, 0.13, 0.045)); say(X, '1', 0, 0, B, { al: 1, a: off, c: hot(0) }); X.restore(); }
+        say(X, 'people 65 or older', L0, y1, S, { a: ramp(t, 0.56, 0.62) * off, c: hot(0.6) });
         if (t > 1.38) { const w = set('fall every year.').width * S; about(X, L0 + w / 2, y2, lerp(1.12, 1, v), 0, () => say(X, 'fall every year.', L0, y2 + 150 * (1 - v), S, { a: ramp(t, 1.38, 1.46) * off, c: hot(1.5) })); if (d >= -0.001) say(X, 'CDC', L0 + w + 22, y2, 38, { w: 600, tr: 0.01, a: off * 0.8 }); } }); } },
     /* the first word is leaning; the second comes up under it and sets it straight */
     helps: { from: 4.12, to: 5.76, fast: [[4.4, 4.75]], draw(X, t) {
@@ -106,10 +109,10 @@
       about(X, L0, 400, 1 + 0.07 * k, 0, () => say(X, 'Hit the', L0, y0 + 10 * k, S, { a: a * ramp(t, 13.98, 14) }));
       about(X, L0 + 250, 440, 1 - 0.028 * kick, 0, () => say(X, 'light.', L0, y1, B, { a: a * ramp(t, 13.98, 14) * lerp(0.2, 1, lit * (1 - dark * 0.7)), c: mix(mix(BONE, YEL, lit), [255, 250, 226], flash) })); } },
     /* small and exact */
-    parts: { from: 16.4, to: 17.72, fast: [[16.95, 17.09]], draw(X, t, W, H, k) {
+    parts: { from: 16.4, to: 17.75, fast: [[16.95, 17.09]], draw(X, t, W, H, k) {
       const C = (F.labelCues && F.labelCues.at) || LAB.at;
       label(X, t, 0, ['Feels', 'how hard,', 'how fast'], m => { m.y = 13 * settle(t, C[0], 5, 14); }, W, H, k);                                             // gives a little when touched
-      label(X, t, 1, ['Magnetic'], (m, g, L, j) => { const v = 1 - ramp(t, C[1] - 0.1, C[1]); m.x = (g.u - 0.5) * (v * 130 - 8 * settle(t, C[1], 9, 20)); m.y = (j - 1.5) * 34 * v; }, W, H, k);   // the letters jump together
+      label(X, t, 1, ['Magnetic'], (m, g, L, j) => { const v = 1 - ramp(t, C[1] - 0.1, C[1]); m.x = (g.u - 0.5) * (v * 130 - 8 * settle(t, C[1], 9, 20)); m.y = -26 * v; }, W, H, k);   // the letters jump together
       label(X, t, 2, ['Non-slip'], m => { const v = ramp(t, C[2] - 0.06, C[2]); m.x = 60 * (1 - v); }, W, H, k); } },                                     // slides, then grips dead
     /* thrown in, then the band takes up the slack. two lines, high in the frame, clear of the bead */
     fast: { from: 18.1, to: 20.45, fast: [[18.1, 18.4], [18.86, 19.2]], draw(X, t) {
@@ -117,15 +120,15 @@
       say(X, 'Press fast,', L0, y0, S1, { a, move: (m, g) => { const at = 18.22 + (1 - g.u) * 0.03, v = 1 - ramp(t, at - 0.11, at); m.x = v > 0 ? -1080 * v : 24 * wob(at, 38, 15); m.k = v > 0 ? -0.22 : 0.12 * wob(at, 38, 15); m.a = v >= 1 ? 0 : 1; } });
       say(X, 'and it pulls harder.', L0, y1, S, { a: a * ramp(t, 18.88, 18.96), move: (m, g, L) => { const h = clamp((g.i - (L.g.length - 8)) / 7); m.x = slack * 85 * g.u - 16 * hold * h; if (h > 0) { m.x += Math.sin(t * 190 + g.i) * 0.8 * hold; m.sx = 1 - 0.03 * hold; } } }); } },
     /* the same place, let go: spacing loosens, nothing hits */
-    slow: { from: 20.92, to: 21.92, draw(X, t) {
-      const S = fit('and it pulls harder.', 900), S1 = S, k = out(ramp(t, 20.94, 21.9), 2.4), a = smooth(ramp(t, 20.93, 21.05)) * (1 - smooth(ramp(t, 21.76, 21.9))), y0 = 240 + S1 * 0.72, y1 = y0 + S * 0.98, mv = (m, g) => { m.x = 38 * k * g.u; };
-      say(X, 'Slow down,', L0, y0 + 8 * k, S1, { a, move: mv }); say(X, 'and it eases off.', L0, y1 + 15 * k, S, { a, move: mv }); } },
+    slow: { from: 20.7, to: 21.89, draw(X, t) {
+      const S = fit('and it pulls harder.', 900), S1 = S, k = out(ramp(t, 20.72, 21.88), 2.4), a = 1 - smooth(ramp(t, 21.74, 21.87)), i1 = smooth(ramp(t, 20.7, 20.8)), i2 = smooth(ramp(t, 20.82, 20.94)), y0 = 240 + S1 * 0.72, y1 = y0 + S * 0.98, mv = (m, g) => { m.x = 38 * k * g.u; };
+      say(X, 'Slow down,', L0, y0 + 8 * k, S1, { a: a * i1, move: mv }); say(X, 'and it eases off.', L0, y1 + 15 * k, S, { a: a * i2, move: mv }); } },
     /* climbs into place a letter at a time, like steps */
     up: { from: 21.98, to: 23.7, fast: [[21.98, 22.3], [22.46, 22.8]], draw(X, t) {
       const S = fit('and it pulls harder.', 900), y0 = 240 + S * 0.72, a = 1 - smooth(ramp(t, 23.5, 23.68)), climb = at => (m, g) => { const b = at - 0.02 + g.u * 0.14, k = ramp(t, b - 0.1, b); m.y = k < 1 ? 74 * (1 - out(k, 1.5)) : -9 * Math.sin(30 * (t - b)) * Math.exp(-13 * (t - b)); m.a = clamp(k * 2.2); };
       say(X, 'Levels go up', L0, y0, S, { a, move: climb(22.1) }); say(X, 'as you do.', L0, y0 + S * 1.06, S, { a, move: climb(22.6) }); } },
     /* instruments: how quick each press was, and how hard the band is pulling */
-    react1: react(14, 0.6), react2: react(15, 0.4),
+    react1: react(14, 1.0), react2: react(15, 0.8),
     level1: level(18.9, 20.45, [[19, 3, 5], [20, 5, 8]], 0.2),
     floor: beat('Floor', 24), wall: beat('Wall', 24.5), table: beat('Table', 25), knee: beat('Knee', 25.5), elbow: beat('Elbow', 26),
     /* rides the camera back from the lens and locks together the way the tiles do */
@@ -145,15 +148,15 @@
   }
   /* a press: a ring snaps out from the point of contact and the time counts up beside it */
   function react(at, val) { return { from: at, to: at + 0.76, draw(X, t, W, H, k0) {
-    const P = F.readPoint, q = P && isFinite(P.x) && isFinite(P.y) ? P : { x: 0.5, y: 0.6 }, x = clamp((q.x * W - k0.x) / k0.s, 60, 1020), y = clamp((q.y * H - k0.y) / k0.s, 300, 1500), d = t - at, a = 1 - ramp(d, 0.66, 0.75), n = val * out(ramp(d, 0, 0.15), 1.4), Y = 1614, hit = 1 + 0.07 * settle(t, at + 0.15, 6, 18);
+    const P = F.readPoint, q = P && isFinite(P.x) && isFinite(P.y) ? P : { x: 0.5, y: 0.6 }, x = clamp((q.x * W - k0.x) / k0.s, 60, 1020), y = clamp((q.y * H - k0.y) / k0.s, 300, 1500), d = t - at, a = 1 - ramp(d, 0.66, 0.75), n = val * out(ramp(d, 0, 0.15), 1.4), Y = 1482, hit = 1 + 0.07 * settle(t, at + 0.15, 6, 18);
     X.strokeStyle = rgb(BONE); if (q.x >= 0) for (const [w, r0, r1, t0, t1, p] of [[6, 30, 170, 0, 0.42, 2.6], [3, 20, 280, 0.03, 0.5, 2.2]]) { const k = ramp(d, t0, t1); if (k > 0 && k < 1) { X.lineWidth = w * (1 - 0.6 * k); X.globalAlpha = a * base * (1 - k * k); X.beginPath(); X.arc(x, y, lerp(r0, r1, out(k, p)), 0, 7); X.stroke(); } }
-    about(X, L0, Y, hit, 0, () => { digits(X, n.toFixed(1) + ' s', L0 - 6, Y, 190, a * ramp(d, 0, 0.03), 0, 800); }); say(X, 'to react', L0, Y + 70, 54, { w: 600, tr: -0.015, a: a * ramp(d, 0.04, 0.1) }); } }; }
+    about(X, L0, Y, hit, 0, () => { digits(X, n.toFixed(1) + ' s', L0 - 6, Y, 190, a * ramp(d, 0, 0.03), 0, 800); }); say(X, 'to react', L0, Y + 66, 54, { w: 600, tr: -0.015, a: a * ramp(d, 0.04, 0.1) }); } }; }
   /* a counter wheel: the figures roll past, one above the other */
   function level(from, to, turns, dur) { return { from, to: to + 0.001, fast: turns.map(q => [q[0] - 0.02, q[0] + dur + 0.05]), draw(X, t) {
     let v = turns[0][1]; for (const [at, a, b] of turns) if (t >= at) { const k = ramp(t, at, at + dur); v = lerp(a, b, dur > 0.3 ? inout(k, 1.8) : out(k, 2.2)) + (dur > 0.3 ? 0 : 0.09 * Math.sin(26 * Math.max(0, t - at - dur)) * Math.exp(-12 * Math.max(0, t - at - dur))); }
-    const S = 230, y = 1628, a = smooth(ramp(t, from, from + 0.08)) * (1 - smooth(ramp(t, to - 0.14, to - 0.01))), w = Math.max(...'0123456789'.split('').map(c => M(c, 800).w)) * S;
+    const S = 230, y = 1480, a = smooth(ramp(t, from, from + 0.08)) * (1 - smooth(ramp(t, to - 0.14, to - 0.01))), w = Math.max(...'0123456789'.split('').map(c => M(c, 800).w)) * S;
     X.save(); X.beginPath(); X.rect(L0 - 20, y - S * 0.8, w + 40, S * 0.86); X.clip(); for (let n = 0; n <= 10; n++) { const d = n - v, o = 1 - smooth(Math.abs(d) * 1.15); if (o <= 0.003) continue; const c = String(n), sq = Math.cos(clamp(Math.abs(d)) * 1.1); X.save(); X.translate(L0 + w / 2 - 8, y - S * 0.33 + d * S * 0.62); X.scale(1, sq); X.font = `800 ${S}px ${FACE}`; X.textAlign = 'center'; X.textBaseline = 'alphabetic'; X.fillStyle = rgb(BONE); X.globalAlpha = a * o * base; X.fillText(c, 0, S * 0.33); X.restore(); } X.restore();
-    say(X, 'band level', L0, y + 60, 48, { w: 600, tr: -0.015, a }); } }; }
+    say(X, 'pull, out of 10', L0, y + 62, 48, { w: 600, tr: -0.015, a }); } }; }
   /* where the drawn hexagon is, for the cut to the real tile: centre and centre-to-corner, in 1080 x 1920 pixels. Still from 9.45 on */
   F.hexNow = t => { const k = F.in(ramp(t, 9.05, 9.45), 1.7), q = k < 1 ? k * k * 3 : 0; return { x: 540 + Math.sin(t * 131) * q, y: 900 + Math.sin(t * 173 + 1) * q, r: lerp(515, 400, k) }; };
   F.typeCards = CARDS;
