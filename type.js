@@ -153,7 +153,7 @@
   /* a counter wheel: the figures roll past, one above the other */
   function level(from, to, turns, dur) { return { from, to: to + 0.001, fast: turns.map(q => [q[0] - 0.02, q[0] + dur + 0.05]), draw(X, t) {
     let v = turns[0][1]; for (const [at, a, b] of turns) if (t >= at) { const k = ramp(t, at, at + dur); v = lerp(a, b, dur > 0.3 ? inout(k, 1.8) : out(k, 2.2)) + (dur > 0.3 ? 0 : 0.09 * Math.sin(26 * Math.max(0, t - at - dur)) * Math.exp(-12 * Math.max(0, t - at - dur))); }
-    const S = 230, y = 1300, a = smooth(ramp(t, from, from + 0.08)) * (1 - smooth(ramp(t, to - 0.14, to - 0.01))), w = Math.max(...'0123456789'.split('').map(c => M(c, 800).w)) * S;
+    const S = 230, y = 1430, a = smooth(ramp(t, from, from + 0.08)) * (1 - smooth(ramp(t, to - 0.14, to - 0.01))), w = Math.max(...'0123456789'.split('').map(c => M(c, 800).w)) * S;
     X.save(); X.beginPath(); X.rect(L0 - 20, y - S * 0.8, w + 40, S * 0.86); X.clip(); for (let n = 0; n <= 10; n++) { const d = n - v, o = 1 - smooth(Math.abs(d) * 1.15); if (o <= 0.003) continue; const c = String(n), sq = Math.cos(clamp(Math.abs(d)) * 1.1); X.save(); X.translate(L0 + w / 2 - 8, y - S * 0.33 + d * S * 0.62); X.scale(1, sq); X.font = `800 ${S}px ${FACE}`; X.textAlign = 'center'; X.textBaseline = 'alphabetic'; X.fillStyle = rgb(BONE); X.globalAlpha = a * o * base; X.fillText(c, 0, S * 0.33); X.restore(); } X.restore();
     say(X, 'band level', L0, y + 54, 38, { w: 600, tr: -0.01, a }); } }; }
   /* where the drawn hexagon is, for the cut to the real tile: centre and centre-to-corner, in 1080 x 1920 pixels. Still from 9.45 on */
