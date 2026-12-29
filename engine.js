@@ -90,7 +90,7 @@
     gl.setRenderTarget(rtSum); gl.setClearColor(0x000000, 1); gl.clear(); const L = Object.assign({}, BASE, lookAt(t) || {});
     world.background = L.bg ? new T.Color(L.bg) : null; world.fog = L.fog ? new T.Fog(L.fog[0], L.fog[1], L.fog[2]) : null; world.environment = envs[L.env] || L.env; if (Math.abs(envScale - L.envPower) > 1e-4) setEnv(L.envPower);
     for (let i = 0; i < n; i++) {
-      const q = frame * 97 + i, s = i + 1, tt = t + (n > 1 ? (i + halton(q + 1, 2) * 0.9) / n * dt : 0); setAt(tt); const c = camAt(tt), R = halton;
+      const q = frame * 97 + i, s = i + 1; F.sample = n > 1 ? disc(halton(s, 2), halton(s, 3)) : [0, 0]; const tt = t + (n > 1 ? (i + halton(q + 1, 2) * 0.9) / n * dt : 0); setAt(tt); const c = camAt(tt), R = halton;
       /* camera: { at, look, fov, roll (deg), aperture (0 = all sharp, 0.1 soft, 0.3 dreamy), focus (point or distance) } */
       cam.fov = c.fov || 35; cam.aspect = F.W / F.H; cam.near = c.near || 0.3; cam.far = c.far || 400; cam.position.set(...c.at); cam.up.set(0, 1, 0); if (c.up) cam.up.set(...c.up); cam.lookAt(...c.look); if (c.roll) cam.rotateZ(c.roll * Math.PI / 180); cam.clearViewOffset(); cam.updateProjectionMatrix(); cam.updateMatrixWorld();
       let f = c.focus == null ? c.look : c.focus; if (Array.isArray(f)) f = Math.max(0.5, -v1.set(...f).applyMatrix4(cam.matrixWorldInverse).z);
