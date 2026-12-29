@@ -34,7 +34,6 @@
     const was = gl.getRenderTarget(), ac = gl.autoClear; gl.autoClear = true; gl.setRenderTarget(rt); gl.render(s, new T.Camera()); gl.setRenderTarget(was); gl.autoClear = ac; m.dispose(); q.geometry.dispose(); return rt.texture;
   };
   const once = {}, keep = (k, fn) => once[k] || (once[k] = fn());
-  const tex = (t, u, v, ox = 0, oy = 0) => { const c = t.clone(); c.repeat.set(u, v); c.offset.set(ox, oy); return c; };  // unused by hero parts: their geometry carries true-scale uvs
 
   const TX = {
     get floor() { return keep('floor', () => { const b = 'void main(){float k=floor(v.x*6.);vec2 p=vec2((fract(v.x*6.)-.5)*1.5,v.y*9.);vec3 c;float h,r;wood(p,k*3.7+1.3,h1(k+40.)*.35,c,h,r);'; return { map: bake(4096, 4096, b + 'gl_FragColor=vec4(c,1.);}', { srgb: true, wrap: T.MirroredRepeatWrapping }), data: bake(4096, 4096, b + 'gl_FragColor=vec4(h,r,0.,1.);}', { wrap: T.MirroredRepeatWrapping }) }; }); },
@@ -213,10 +212,12 @@
   /* where the key and sky light reach on the set: centre x,z, full inside r0, down to k by r1 */
   F.pool = (x = 0, z = 0, r0 = 10.5, r1 = 18, k = 0.2) => { POOL.value.set(x, z, r0, r1); POOLK.value = k; };
 
+  F.makeFloor = makeFloor;
+
   F.makeRoom = () => {
     const group = new T.Group(), rug = makeRug(), lamp = makeLamp(), wall = makeWall(), table = makeTable(), chair = makeChair(), plant = makePlant(), floor = makeFloor([rug]);
     lamp.position.set(3.7, 0, -12.6); chair.position.set(-7, 0, -8); chair.rotation.y = 0.72; plant.position.set(8.6, 0, -13.6); group.add(floor, rug, wall, lamp, table, chair, plant);
-    const set = ({ lamp: a = 1, window: b = 1 } = {}) => { lamp.userData.set(a); wall.userData.pane.value = b; wall.userData.cool.intensity = 9 * b; }; set(); return { group, floor, rug, wall, lamp, table, chair, plant, set };
+    const set = ({ lamp: a = 1, window: b = 1, pool } = {}) => { F.pool(...(pool || [])); lamp.userData.set(a); wall.userData.pane.value = b; wall.userData.cool.intensity = 9 * b; }; set(); return { group, floor, rug, wall, lamp, table, chair, plant, set };
   };
 
   /* ---------- the cane ---------- */
