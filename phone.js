@@ -30,7 +30,7 @@
     }
     x.globalAlpha = ramp(t, UP, UP + 0.08); txt('Level 4 unlocked', 90, 1650, 88, 800, YEL, 'left', -0.03); x.globalAlpha = 1 - x.globalAlpha; txt('Catch the light', 90, 1650, 88, 800, BONE, 'left', -0.03); x.globalAlpha = 1;
     txt('Your sleeve and 7 tiles are connected', 90, 1730, 46, 400, DIM, 'left', -0.005);
-    x.fillStyle = BONE; x.beginPath(); x.roundRect(350, 2070, 300, 12, 6); x.fill(); x.fillStyle = '#05070d'; x.beginPath(); x.roundRect(385, 48, 230, 62, 31); x.fill();
+    x.fillStyle = BONE; x.beginPath(); x.roundRect(350, 2070, 300, 12, 6); x.fill(); x.fillStyle = '#05070d'; x.beginPath(); x.arc(500, 78, 22, 0, 7); x.fill();
   }
   F.makePhone = () => {
     const g = new T.Group(), w = 4.24, h = 8.98, R = 0.62, c = document.createElement('canvas'); c.width = W; c.height = H; const X = c.getContext('2d'), tex = new T.CanvasTexture(c); tex.colorSpace = T.SRGBColorSpace; tex.anisotropy = 16; tex.generateMipmaps = true;

@@ -35,7 +35,7 @@
   };
   const show = (...k) => k.forEach(n => { const p = F.P[n]; if (p && p.group) p.group.visible = true; else if (p) p.visible = true; });
   const wp = V(), glowAt = (i, obj, on, power = 9, c = YEL, h = 1.0) => { const l = F.P.glow[i]; obj.updateWorldMatrix(true, false); l.position.copy(obj.localToWorld(wp.set(F.sample[0] * 0.9, h, F.sample[1] * 0.9))); l.color.set(c); l.intensity = on * power; };
-  const tile = (i, s, power = 9, c = YEL) => { const t = F.P.tiles[i]; t.set(Object.assign({ on: 0, press: 0 }, s)); glowAt(i, t.group, s.on || 0, power, c); };
+  const tile = (i, s, power = 9, c = YEL) => { const t = F.P.tiles[i]; t.set(Object.assign({ press: 0 }, s, { color: s.color || '#ffc61a', on: (s.on || 0) * 1.35 })); glowAt(i, t.group, s.on || 0, power, c); };
   const allTiles = fn => F.P.tiles.forEach((t, i) => tile(i, fn(i), 11, '#ffbf3f'));
   const spot = (x, y, z, tx, tz, power, angle = 0.3, c = '#ffe2b8') => { const s = F.P.spot; s.position.set(x + F.sample[0] * 0.5, y, z + F.sample[1] * 0.5); s.target.position.set(tx, 0, tz); s.target.updateMatrixWorld(); s.intensity = power; s.angle = angle; s.color.set(c); };
   /* shake: a hit moves the camera, then it settles */
@@ -85,7 +85,7 @@
   };
   const dropSet = t => {
     const P = F.P, full = out(ramp(t, 12, 12.1), 2), gone = t > 13.86; P.room.set({ lamp: 0.6 + 0.4 * full, window: 1 }); P.room.chair && (P.room.chair.visible = gone);
-    P.letters.group.visible = t > 11.98 && !gone; P.letters.group.position.set(0.2, 0, -7.5); P.letters.group.scale.setScalar(0.8); P.letters.set({ rise: ramp(t, 12.0, 12.95) * (1 - IN(ramp(t, 13.55, 13.86), 2)), glow: 0.35 * bump(t, 12.0, 0.02, 0.5) });
+    P.letters.group.visible = t > 11.98 && !gone; P.letters.group.position.set(0.2, 0, -7.5); P.letters.group.scale.setScalar(0.72); P.letters.set({ rise: ramp(t, 12.0, 12.95) * (1 - IN(ramp(t, 13.55, 13.86), 2)), glow: 0.35 * bump(t, 12.0, 0.02, 0.5) });
     const lit = !gone ? full : 0;
     P.tiles.forEach((o, i) => { const f = falling(t, i), [x, z] = at(KEYS[i]); o.group.position.set(x, f.y, z); o.group.rotation.set(f.r, 0, f.r * 0.6); o.group.visible = !!f.see; const br = t > 12.4 ? 0.92 + 0.12 * Math.cos((t - 12.5) * Math.PI * 4) : 1.1; let on = f.see ? lerp(f.on, br, lit) : 0; if (t > 13.5) on = i === 5 ? 1.1 : on * (1 - smooth(ramp(t, 13.5 + i * 0.03, 13.7 + i * 0.03))); tile(i, { on }, 11, LY); P.puffs[i].set({ x, z, t: t - landAt(i), amount: 1 }); P.puffs[i].group.visible = t > landAt(i) && t < landAt(i) + 0.9; });
   };
@@ -152,12 +152,12 @@
   };
   shot(18, 22, { enter: linkEnter, set: linkSet, cam: linkCam, look: t => { const m = smooth(ramp(t, 18.6, 19)) * (1 - smooth(ramp(t, 20.6, 20.9))); return hitLook(t, [[18, 1.3], [19, 0.9], [20, 1.2], [21, 0.3]], { exposure: 1.15 + 0.1 * m, box: [0.6, 3.2, 0, lerp(10, 6.5, m)], key: { at: [5, 7, 8], color: '#ffd4a2', power: 1.6 + 0.7 * m, size: 0.3 } }); } });
 
-  const phoneEnter = () => { show('room', 'phone', 'board'); F.P.phone.group.position.set(0, 3.35, 6.2); };
+  const phoneEnter = () => { show('room', 'phone', 'board'); F.P.phone.group.position.set(0, 1.95, 6.2); };
   shot(22, 24, {
     enter: phoneEnter,
     set(t) { const P = F.P; P.room.set({ lamp: 1, window: 1 }); P.phone.set({ t }); const k = ramp(t, 22, 24); P.phone.group.rotation.set(-0.06 + 0.03 * k, lerp(-0.34, 0.1, out(ramp(t, 22, 22.7), 3)) + 0.05 * k, 0.015); allTiles(i => ({ on: i === 0 ? 0.35 : 0 })); },
     look: t => hitLook(t, [[23.4, 0.7]], { exposure: 1.12, box: [0, 4, 6, 9], key: { at: [5, 6, 7], color: '#ffd4a2', power: 1.5, size: 0.3 } }),
-    cam: t => ride(t, [[22, { at: [-3.4, 5.0, 20.4], look: [-13, 4.6, 4], aperture: 0.12, focus: [-3, 5, 6.4] }], [22.3, { at: [-1.2, 5.0, 20.2], look: [0, 5.15, 6], focus: [0, 5, 6.4], aperture: 0.1 }, 'land'], [23.4, { at: [0.4, 4.9, 19.0], look: [0.05, 5.0, 6], focus: [0, 5, 6.4], aperture: 0.1 }, 'line'], [24, { at: [0.9, 4.2, 15.6], look: [0.55, 3.6, 6], focus: [0, 4, 6.4], aperture: 0.1 }, 'dive']], shake(t, [[23.4, 0.6]], 0.05))
+    cam: t => ride(t, [[22, { at: [-3.4, 5.0, 20.4], look: [-13, 4.6, 4], aperture: 0.12, focus: [-3, 5, 6.4] }], [22.3, { at: [-1.2, 5.0, 20.2], look: [0, 5.15, 6], focus: [0, 5, 6.4], aperture: 0.1 }, 'land'], [23.4, { at: [0.4, 4.9, 19.0], look: [0.05, 5.0, 6], focus: [0, 5, 6.4], aperture: 0.1 }, 'line'], [24, { at: [0.9, 3.4, 15.6], look: [0.55, 2.5, 6], focus: [0, 3, 6.4], aperture: 0.1 }, 'dive']], shake(t, [[23.4, 0.6]], 0.05))
   });
   const PHONE_END = S.length;
 
