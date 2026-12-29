@@ -85,21 +85,23 @@
       const S = fit('boring.', 900), die = smooth(ramp(t, 7.12, 7.58)), a = ramp(t, 5.98, 6.04), grey = mix(BONE, [120, 122, 132], smooth(ramp(t, 6.8, 7.35)));
       say(X, 'But it\u2019s', L0, 610 + 26 * F.in(ramp(t, 6.95, 7.6), 2), S, { a: a * (1 - smooth(ramp(t, 6.9, 7.45))), c: mix(BONE, grey, 0.8) });
       say(X, 'boring.', L0, 610 + S * 0.93, S, { a: a * (1 - die), c: grey, move: (m, g) => { const r = rnd(g.i + 1), d = 6.8 + 0.2 * rnd(g.i + 1, 2), k = F.in(ramp(t, d, d + 0.78), 1.9), hang = Math.sin(Math.PI * g.u); m.y = S * k * (0.16 + 0.5 * hang + 0.16 * r); m.r = k * ((g.u - 0.5) * -0.75 + (r - 0.5) * 0.34); m.sy = 1 - 0.1 * k; m.px = g.u < 0.5 ? 0.15 : 0.85; } }); } },
-    /* the light runs a third of the way round on each pluck, tightens, and is blown past the camera */
-    ring: { from: 8, to: 10.24, draw(X, t, W, H) {
-      const cx = 540, cy = 850, squeeze = F.in(ramp(t, 9.05, 10), 1.8), shake = squeeze * squeeze * 3.2, sx = Math.sin(t * 131) * shake, sy = Math.sin(t * 173 + 1) * shake, z = lerp(1, 0.86, squeeze), run = a => out(ramp(t, a, a + 0.34), 3) / 3;
-      if (t < 10) return F.drawHex(X, W, H, run(8) + run(8.5) + run(9), cx + sx, cy + sy, 515 * z, 0.88 + 0.12 * squeeze, lerp(1, 1.4, squeeze));
-      const R = x => 515 * 0.86 * (1 + 4.6 * out(ramp(x, 10, 10.22), 1.5)), a = R(t), b = R(t + 1 / 60), th = 13 * a / 443, wide = (b - a) * 0.9 + th, A = Math.min(1, 7 * th / wide) * (1 - F.in(ramp(t, 10, 10.22), 3)); X.lineJoin = 'round'; X.globalCompositeOperation = 'lighter'; X.translate(cx, cy);
-      X.beginPath(); HEX.forEach((p, i) => X[i ? 'lineTo' : 'moveTo'](p[0] * (a + b) / 2, p[1] * (a + b) / 2)); X.closePath(); for (let i = 0; i < 20; i++) { const k = i / 19; X.globalAlpha = A * 0.1; X.lineWidth = wide * (0.3 + 1.5 * k * k); X.strokeStyle = i < 8 ? '#ffe27a' : '#ffc21a'; X.stroke(); } } },
-    /* three plucks: each line is a plucked string, the light runs a third of the way round each time */
-    game: { from: 7.98, to: 10.24, fast: [[7.98, 8.2], [8.5, 8.7], [9, 9.2], [9.98, 10.24]], draw(X, t) {
-      const cx = 540, cy = 850, squeeze = F.in(ramp(t, 9.05, 10), 1.8), q = ramp(t, 10, 10.22), shake = squeeze * squeeze * 3.2 * (1 - ramp(t, 10, 10.02)), sx = Math.sin(t * 131) * shake, sy = Math.sin(t * 173 + 1) * shake, boom = 1 + 4.6 * out(q, 1.5), z = lerp(1, 0.86, squeeze);
-      const pluck = (at, amp) => (m, g) => { const e = t < at ? 0 : Math.exp(-7.5 * (t - at)) * Math.sin(6.2832 * 6.5 * (t - at) + 1.25); m.y = -amp * e * Math.sin(Math.PI * (0.12 + 0.76 * g.u)); m.r = -amp * e * 0.0016 * Math.cos(Math.PI * g.u); if (q > 0) { m.r += (rnd(g.i, amp) - 0.5) * 1.1 * q; m.a = 1 - smooth(q * 1.25); } };
-      X.save(); X.translate(cx + sx, cy + sy); X.scale(z * boom, z * boom); X.translate(-cx, -cy); const S = 154, a = b => ramp(t, b - 0.02, b + 0.02);
-      say(X, 'What if it', cx, 706, S, { al: 0.5, a: a(8), tr: lerp(-0.035, -0.05, squeeze), move: pluck(8, 30) }); say(X, 'was a', cx, 852, S, { al: 0.5, a: a(8.5), move: pluck(8.5, 30) }); say(X, 'game?', cx, 1062, 240, { al: 0.5, a: a(9), c: YEL, move: pluck(9, 44) }); X.restore(); } },
+    /* the light runs a third of the way round on each pluck, tightens, locks, and holds dead still until the real tile takes its place */
+    ring: { from: 8, to: 9.8, draw(X, t, W, H) {
+      const h = F.hexNow(t), k = ramp(t, 9.05, 9.45), run = a => out(ramp(t, a, a + 0.34), 3) / 3, go = 1 - smooth(ramp(t, 9.76, 9.8)), f = t < 9.38 ? 0 : t < 9.52 ? F.in(ramp(t, 9.38, 9.52), 2) : 1 - smooth(ramp(t, 9.52, 9.76));
+      F.drawHex(X, W, H, run(8) + run(8.5) + run(9), h.x, h.y, h.r, go * (0.88 + 0.12 * k), lerp(1, 1.25, k));
+      /* the words go up in light here */
+      if (f > 0.003) { const R = 330, g = X.createRadialGradient(h.x, h.y, 0, h.x, h.y, R); g.addColorStop(0, 'rgba(255,248,220,.95)'); g.addColorStop(0.07, 'rgba(255,238,170,.62)'); g.addColorStop(0.2, 'rgba(255,214,80,.26)'); g.addColorStop(0.45, 'rgba(255,200,40,.08)'); g.addColorStop(0.75, 'rgba(255,195,30,.018)'); g.addColorStop(1, 'rgba(255,190,30,0)'); X.globalCompositeOperation = 'lighter'; X.globalAlpha = f; X.fillStyle = g; X.fillRect(h.x - R, h.y - R, R * 2, R * 2); } } },
+    /* three plucks: each line is a plucked string; then the lines are drawn into the middle one after another */
+    game: { from: 7.98, to: 9.56, fast: [[7.98, 8.2], [8.5, 8.7], [9, 9.56]], draw(X, t) {
+      const h = F.hexNow(t), z = h.r / 515, S = 154, a = b => ramp(t, b - 0.02, b + 0.02), W0 = [255, 246, 205];
+      const line = (s, y, size, at, amp, g0, g1, col) => {
+        const L = set(s), e = t < at ? 0 : Math.exp(-7.5 * (t - at)) * Math.sin(6.2832 * 6.5 * (t - at) + 1.25), w = L.width * size;
+        say(X, s, 540, y, size, { al: 0.5, a: a(at), move: (m, g) => { const k = F.in(ramp(t, g0 + 0.05 * Math.abs(g.u - 0.5), g1), 2.3), gx = (g.u - 0.5) * w, gy = y - size * 0.3 - 900; m.y = -amp * e * Math.sin(Math.PI * (0.12 + 0.76 * g.u)) - gy * k; m.x = -gx * k; m.r = -amp * e * 0.0016 * Math.cos(Math.PI * g.u) + (g.u - 0.5) * 1.6 * k; m.py = -0.3; m.sx = m.sy = 1 - 0.86 * k; m.c = mix(col, W0, smooth(k * 1.6)); m.a = 1 - F.in(ramp(k, 0.45, 1), 1.5); } });
+      };
+      X.save(); X.translate(h.x, h.y); X.scale(z, z); X.translate(-540, -900); line('What if it', 756, S, 8, 30, 9.16, 9.42, BONE); line('was a', 902, S, 8.5, 30, 9.21, 9.46, BONE); line('game?', 1112, 240, 9, 40, 9.29, 9.54, YEL); X.restore(); } },
     /* the word is there, unlit, until the press */
-    hit: { from: 13.98, to: 15.92, fast: [[13.98, 14.14]], draw(X, t) {
-      const on = F.lightCue || 14.5, S = fit('Hit the', 900), B = fit('light.', 900), a = 1 - smooth(ramp(t, 15.72, 15.9)), k = settle(t, 14, 6, 16), lit = ramp(t, on - 0.017, on), kick = settle(t, on, 6, 15), flash = lit * Math.exp(-Math.max(0, t - on) * 7), dark = ramp(t, 15.66, 15.72);
+    hit: { from: 13.98, to: 15.6, fast: [[13.98, 14.14]], draw(X, t) {
+      const on = F.lightCue || 14.5, S = fit('Hit the', 900), B = fit('light.', 900), a = 1 - smooth(ramp(t, 15.4, 15.58)), k = settle(t, 14, 6, 16), lit = ramp(t, on - 0.017, on), kick = settle(t, on, 6, 15), flash = lit * Math.exp(-Math.max(0, t - on) * 7), dark = ramp(t, 15.36, 15.42);
       about(X, 540, 640, 1 + 0.07 * k, 0, () => say(X, 'Hit the', L0, 520 + 14 * k, S, { a: a * ramp(t, 13.98, 14) }));
       about(X, 540, 720, 1 - 0.028 * kick, 0, () => say(X, 'light.', L0, 520 + B * 0.815, B, { a: a * ramp(t, 13.98, 14) * lerp(0.2, 1, lit * (1 - dark * 0.7)), c: mix(mix(BONE, YEL, lit), [255, 250, 226], flash) })); } },
     /* small and exact */
@@ -109,34 +111,28 @@
       label(X, t, 1, 1, ['Feels', 'how hard,', 'how fast'], 1, -62, (m) => { m.y = 9 * settle(t, C[1], 5, 14); }, W, H, k);                                  // gives a little when touched
       label(X, t, 2, 0, ['Battery'], 1, -10, (m, g) => { m.a = lerp(0.25, 1, ramp(t, C[2] + g.u * 0.13 - 0.03, C[2] + g.u * 0.13)); }, W, H, k);              // charges up
       label(X, t, 3, 1, ['Magnets', 'snap them', 'together'], 1, -84, (m, g, L, j) => { const v = t < C[3] ? 1 - ramp(t, C[3] - 0.1, C[3]) : 0; m.x = (g.u - 0.5) * (v * 90 - 5 * settle(t, C[3], 9, 20)); m.y = (j - 1) * 30 * v; }, W, H, k); } },  // the letters jump together
-    /* thrown in, then the band takes up the slack */
-    fast: { from: 18.06, to: 20.82, fast: [[18.06, 18.34], [18.86, 19.2]], draw(X, t) {
-      const S = fit('and it pulls', 900), B = fit('harder.', 900), S1 = fit('Press fast,', 900), a = 1 - smooth(ramp(t, 20.6, 20.8)), y0 = 470;
-      say(X, 'Press fast,', L0, y0, S1, { a, move: (m, g) => { const at = 18.17 + (1 - g.u) * 0.03, v = 1 - ramp(t, at - 0.11, at); m.x = v > 0 ? -1080 * v : 26 * Math.sin(38 * (t - at)) * Math.exp(-15 * (t - at)); m.k = v > 0 ? -0.22 : 0.12 * Math.sin(38 * (t - at)) * Math.exp(-15 * (t - at)); m.a = v >= 1 ? 0 : 1; } });
-      const slack = at => t < at ? 1 - F.in(ramp(t, at - 0.13, at), 1.7) : -0.12 * Math.sin(44 * (t - at)) * Math.exp(-12 * (t - at));
-      say(X, 'and it pulls', L0, y0 + S * 1.02, S, { a: a * ramp(t, 18.87, 18.96), move: (m, g) => { m.x = slack(19) * 85 * (g.u - 0); } });
-      const hold = smooth(ramp(t, 19.1, 20.5)); say(X, 'harder.', L0, y0 + S * 1.02 + B * 0.86, B, { a: a * ramp(t, 18.9, 18.98), move: (m, g) => { m.x = (slack(19.06) * 95 - 30 * hold) * g.u + Math.sin(t * 190 + g.i) * 0.9 * hold * (1 - ramp(t, 20.4, 20.6)); m.sx = 1 - 0.034 * hold; } }); } },
-    /* the same words let go: spacing loosens, nothing hits */
-    slow: { from: 20.9, to: 21.94, draw(X, t) {
-      const S = fit('Slow down,', 860), B = fit('and it eases off.', 860), k = out(ramp(t, 20.92, 21.9), 2.4), a = smooth(ramp(t, 20.92, 21.06)) * (1 - smooth(ramp(t, 21.78, 21.92)));
-      say(X, 'Slow down,', L0, 500 + 10 * k, S, { a, move: (m, g) => { m.x = 38 * k * g.u; } }); say(X, 'and it eases off.', L0, 500 + S * 0.34 + B * 0.78 + 18 * k, B, { a, move: (m, g) => { m.x = 38 * k * g.u; } }); } },
-    floor: beat('Floor', 22, 0, L0, 1440, t => ({ y: 26, sy: -0.07 })),
-    wall: beat('Wall', 22.5, 1, R0, 1380, t => ({ x: 34, sx: -0.05 })),
-    table: beat('Table', 23, 0.5, 540, 1488, t => ({ y: 18, sy: -0.05 })),
-    knee: beat('Knee', 23.5, 0, L0, 520, t => ({ bend: 0.2 })),
-    elbow: beat('Elbow', 24, 1, R0, 1440, t => ({ bend: -0.16 })),
-    /* the letters lock together the way the tiles do */
-    end: { from: 24.499, to: 27.92, fast: [[24.49, 24.66]], draw(X, t) {
-      const S = fit('Trainer', 900), B = fit('Hex', 900), a = 1 - smooth(ramp(t, 27.4, 27.88)), ring = settle(t, 24.5, 6, 17), snap = (n, dy) => (m, g) => { m.x = (g.u - 0.5) * 80 * ring; m.y = dy * ring; };
-      const z = 0.986 + 0.014 * ramp(t, 24.5, 27.9), y = 244 + B * 0.668; about(X, 540, 700, z, 0, () => {
-        say(X, 'Hex', L0, y, B, { a, move: snap(3, -22) }); say(X, 'Trainer', L0, y + S * 0.86, S, { a, move: snap(7, 22) });
+    /* thrown in, then the band takes up the slack. two lines, high in the frame, clear of the bead */
+    fast: { from: 18.1, to: 20.45, fast: [[18.1, 18.4], [18.86, 19.2]], draw(X, t) {
+      const S1 = fit('Press fast,', 900), S = fit('and it pulls harder.', 900), a = 1 - smooth(ramp(t, 20.26, 20.43)), y0 = 244 + S1 * 0.72, y1 = y0 + S * 1.14, hold = smooth(ramp(t, 19.1, 20.2)), wob = (at, f, d) => Math.sin(f * (t - at)) * Math.exp(-d * (t - at)), slack = t < 19 ? 1 - F.in(ramp(t, 18.87, 19), 1.7) : -0.12 * wob(19, 44, 12);
+      say(X, 'Press fast,', L0, y0, S1, { a, move: (m, g) => { const at = 18.22 + (1 - g.u) * 0.03, v = 1 - ramp(t, at - 0.11, at); m.x = v > 0 ? -1080 * v : 24 * wob(at, 38, 15); m.k = v > 0 ? -0.22 : 0.12 * wob(at, 38, 15); m.a = v >= 1 ? 0 : 1; } });
+      say(X, 'and it pulls harder.', L0, y1, S, { a: a * ramp(t, 18.88, 18.96), move: (m, g, L) => { const h = clamp((g.i - (L.g.length - 8)) / 7); m.x = slack * 85 * g.u - 16 * hold * h; if (h > 0) { m.x += Math.sin(t * 190 + g.i) * 0.8 * hold; m.sx = 1 - 0.03 * hold; } } }); } },
+    /* the same place, let go: spacing loosens, nothing hits */
+    slow: { from: 20.92, to: 21.92, draw(X, t) {
+      const S1 = fit('Slow down,', 862), S = fit('and it eases off.', 862), k = out(ramp(t, 20.94, 21.9), 2.4), a = smooth(ramp(t, 20.93, 21.05)) * (1 - smooth(ramp(t, 21.76, 21.9))), y0 = 244 + S1 * 0.72, y1 = y0 + S * 1.14, mv = (m, g) => { m.x = 38 * k * g.u; };
+      say(X, 'Slow down,', L0, y0 + 8 * k, S1, { a, move: mv }); say(X, 'and it eases off.', L0, y1 + 15 * k, S, { a, move: mv }); } },
+    floor: beat('Floor', 22), wall: beat('Wall', 22.5), table: beat('Table', 23), knee: beat('Knee', 23.5), elbow: beat('Elbow', 24),
+    /* rides the camera back from the lens and locks together the way the tiles do */
+    end: { from: 24.56, to: 27.92, fast: [[24.56, 24.92]], draw(X, t) {
+      const S = fit('Trainer', 900), B = fit('Hex', 900), a = 1 - smooth(ramp(t, 27.4, 27.88)), fly = Math.pow(1 - ramp(t, 24.56, 24.75), 1.6), ring = t < 24.75 ? 0 : Math.sin(6.2832 * 6 * (t - 24.75)) * Math.exp(-17 * (t - 24.75)), near = smooth(ramp(t, 24.56, 24.67)), snap = (n, dy) => (m, g) => { m.x = (g.u - 0.5) * (260 * fly - 42 * ring); m.y = dy * (3 * fly - ring); };
+      const z = 0.986 + 0.014 * ramp(t, 24.5, 27.9), y = 244 + B * 0.668; about(X, 540, 860, z * (1 + 1.5 * fly), 0, () => {
+        say(X, 'Hex', L0, y, B, { a: a * near, move: snap(3, -22) }); say(X, 'Trainer', L0, y + S * 0.86, S, { a: a * near, move: snap(7, 22) });
         const k = out(ramp(t, 25.3, 25.62), 3), T1 = fit('Strength and balance,', 900, 600, -0.028), yy = y + S * 0.86 + 150; say(X, 'Strength and balance,', L0, yy + 14 * (1 - k), T1, { w: 600, tr: -0.028, a: a * smooth(ramp(t, 25.3, 25.48)) }); say(X, 'as a game.', L0, yy + T1 * 1.02 + 14 * (1 - k), T1, { w: 600, tr: -0.028, a: a * smooth(ramp(t, 25.4, 25.58)) });
         say(X, 'Concept design by our UIC SHARP team', L0 + 1, yy + T1 * 1.02 + 104, 44, { w: 400, tr: -0.012, a: a * smooth(ramp(t, 26.42, 26.7)) * 0.86 }); }); } },
   };
-  /* one word, cut on the beat, knocked by it and at rest within a few frames */
-  function beat(word, at, al, x, y, hit) {
-    return { from: at - 0.001, to: at + 0.499, fast: [[at, at + 0.1]], draw(X, t) { const S = Math.min(410, fit(word, 900)), k = settle(t, at, 5, 17), h = hit(t); X.save(); X.translate(x + (h.x || 0) * k, y + (h.y || 0) * k * 0.4); X.scale(1 + (h.sx || 0) * k, 1 + (h.sy || 0) * k); X.translate(-x, -y); say(X, word, x, y, S, { al, move: h.bend ? (m, g, L) => { const u = g.u - 0.5; m.r = h.bend * k * (u > 0 ? 1 : -1); m.y = Math.abs(u) * S * L.width * Math.abs(h.bend) * k * (h.bend > 0 ? 1 : -1); } : null }); X.restore(); } };
-  }
+  /* five words, one place, one size: only the word changes. A single frame of punch on the cut */
+  function beat(word, at) { return { from: at - 0.001, to: at + 0.499, draw(X, t) { const S = Math.min(...['Floor', 'Wall', 'Table', 'Knee', 'Elbow'].map(w => fit(w, 850))), k = t < at + 0.032 ? 1.06 : 1; about(X, 540, 1488 - S * 0.33, k, 0, () => say(X, word, 540, 1488, S, { al: 0.5 })); } }; }
+  /* where the drawn hexagon is, for the cut to the real tile: centre and centre-to-corner, in 1080 x 1920 pixels. Still from 9.45 on */
+  F.hexNow = t => { const k = F.in(ramp(t, 9.05, 9.45), 1.7), q = k < 1 ? k * k * 3 : 0; return { x: 540 + Math.sin(t * 131) * q, y: 900 + Math.sin(t * 173 + 1) * q, r: lerp(515, 400, k) }; };
   F.typeCards = CARDS;
   let layer = null; const k0 = { s: 1, x: 0, y: 0 };
   F.drawType = (X, W, H, t) => {
