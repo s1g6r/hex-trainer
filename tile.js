@@ -215,7 +215,7 @@
       normal_fragment_maps: `if(vP.y>.216){ vec4 c=hc(vP.xz/.118); float ed=.5-hx(c.xy); normal=normalize(normal+normalMatrix*vec3(c.x,0.,c.y)*.3*smoothstep(.16,.02,ed)); }`,
       opaque_fragment: `{ vec4 c=hc(vP.xz/.118); float ed=.5-hx(c.xy),wall=smoothstep(.015,.085,ed),l=length(c.xy); vec2 q=mix(vP.xz,c.zw*.118,.55); float g=glowP(q,uPress),core=smoothstep(.62,1.12,g); float cell=mix(.84,1.,wall)*(.9+.14*exp(-l*l*11.)); 
         float e=sdH(vP.xz,1.2472,.275),rim=exp(e*9.)*.55; float br=(g*cell+rim*(.35+uOpen*.4))*(1.+uPress*.35);
-        vec3 hot=mix(uC*mix(vec3(1.,.86,.5),vec3(1.05,.97,1.),wall),vec3(1.,.8,.3),core*.6)-vec3(0.,0.,.07*(1.-core))*max(uC.r-uC.b,0.); outgoingLight=outgoingLight*mix(1.,mix(.03,.1,uOpen),uOn)+hot*br*uOn*mix(2.7,1.75,uOpen)*(1.+core*.35)*(vP.y>.208?1.:.8); }\n@` });
+        vec3 hot=mix(uC*mix(vec3(1.,.86,.5),vec3(1.05,.97,1.),wall),vec3(1.,.8,.3),core*.6)-vec3(0.,0.,.07*(1.-core))*max(uC.r-uC.b,0.); outgoingLight=outgoingLight*mix(.15,1.,uOpen)*mix(1.,.07,smoothstep(0.,.2,uOn))+hot*br*uOn*mix(2.7,1.75,uOpen)*(1.+core*.35)*(vP.y>.208?1.:.8); }\n@` });
     const dm = put(1, 'diff', diff), from = L[1].children.length; put(1, 'carrier', lit(1, '#0f1730', 0.38, { clearcoat: 0.4, clearcoatRoughness: 0.3 })); put(1, 'ledPk', lit(1, '#e6e2d6', 0.4)); const win = F.mat('#e9c65a', 0.3); put(1, 'ledWin', win, false); put(1, 'ledPad', lit(1, '#f0b54a', 0.3, { metalness: 1 }), false); put(1, 'ledRes', lit(1, '#15171c', 0.4), false);
     /* --- force plate --- */
     const tin = (i, k) => lit(i, '#c4c8d0', 0.26, { metalness: 1 }, k), gold = (i, k) => lit(i, '#f0b54a', 0.27, { metalness: 1 }, k), black = (i, k) => lit(i, '#101216', 0.46, { bumpMap: tex.grain, bumpScale: 0.3 }, k), bone = (i, k) => lit(i, '#e9e2d2', 0.42, {}, k), navy = (i, k) => lit(i, '#131f42', 0.36, {}, k);
@@ -223,10 +223,10 @@
     /* --- circuit board --- */
     put(3, 'board', lit(3, '#ffffff', 1, { map: tex.board, metalness: 1, metalnessMap: tex.boardM, roughnessMap: tex.boardM, bumpMap: tex.boardM, bumpScale: 0.6, clearcoat: 0.35, clearcoatRoughness: 0.22 }, 1.2)); put(3, 'pTin', tin(3, 0.7)); put(3, 'pBlk', black(3, 0.7)); put(3, 'pCer', lit(3, '#8f8470', 0.5, {}, 0.7)); put(3, 'pBone', bone(3, 0.7)); put(3, 'pGold', gold(3, 0.7), false);
     /* --- battery --- */
-    put(4, 'foil', lit(4, '#c2c6cf', 1, { metalness: 1, roughnessMap: tex.foil, bumpMap: tex.foil, bumpScale: 1.6 }, 0.5)); put(4, 'tape', lit(4, '#10182c', 0.3, {}, 0.5), false); put(4, 'batBoard', navy(4, 0.5)); put(4, 'batTin', tin(4, 0.5)); put(4, 'leadA', bone(4, 0.5)); put(4, 'leadB', lit(4, '#16181e', 0.4, {}, 0.5)); put(4, 'plug', bone(4, 0.5));
+    put(4, 'foil', lit(4, '#959aa6', 1, { metalness: 1, roughnessMap: tex.foil, bumpMap: tex.foil, bumpScale: 1.6 }, 0.5)); put(4, 'tape', lit(4, '#10182c', 0.3, {}, 0.5), false); put(4, 'batBoard', navy(4, 0.5)); put(4, 'batTin', tin(4, 0.5)); put(4, 'leadA', bone(4, 0.5)); put(4, 'leadB', lit(4, '#16181e', 0.4, {}, 0.5)); put(4, 'plug', bone(4, 0.5));
     /* --- frame and foot --- */
     put(5, 'frame', hook(F.mat('#6c717c', 1, { metalness: 0.92, roughnessMap: tex.grain, bumpMap: tex.grain, bumpScale: 0.25 }), 'tile-frame', Object.assign({ uDy: dy[5], uK: { value: 0.4 } }, U), { head: 'uniform float uOn,uOpen,uE;uniform vec3 uC;', roughnessmap_fragment: 'roughnessFactor*=.52;', opaque_fragment: under + `{ float e=sdH(vP.xz,1.4722,.5); float top=smoothstep(.2,.274,vP.y); outgoingLight+=uC*uOn*(1.-uOpen)*top*(exp(-(-.075-e)*-38.)*.3*max(vN3.y,0.)+step(e,-.066)*.5*smoothstep(.5,.0,vN3.y)); }\n@` })); put(5, 'mags', tin(5, 0.4)); put(5, 'port', lit(5, '#0b0c10', 0.35), false); put(5, 'pin', gold(5), false);
-    put(6, 'foot', lit(6, '#17181c', 0.82, { sheen: 0.35, sheenRoughness: 0.5, sheenColor: new T.Color('#8a94ad') }, 0.35));
+    put(6, 'foot', lit(6, '#101115', 0.8, { sheen: 0.15, sheenRoughness: 0.5, sheenColor: new T.Color('#8a94ad') }, 0.35));
     const inside = [L[2], L[3], L[4], ...L[1].children.slice(from)], ledC = new T.Color(), st = { on: 0, press: 0, explode: 0, spin: 0 };
     const set = ({ on = 0, color = '#ffd21f', press = 0, explode = 0, layers = null, spin: sp = 0 } = {}) => {
       let any = 0; for (let i = 0; i < 7; i++) { const k = layers ? layers[i] || 0 : explode; L[i].position.y = LIFT[i] * k; any = Math.max(any, Math.abs(k)); }
