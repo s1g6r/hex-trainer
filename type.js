@@ -105,10 +105,10 @@
     /* small and exact */
     parts: { from: 16.1, to: 18, fast: [[17.38, 17.54]], draw(X, t, W, H, k) {
       const C = (F.labelCues && F.labelCues.at) || LAB.at;
-      label(X, t, 0, 0, ['Glass top'], 1, -70, (m, g) => { m.a = ramp(t, C[0] - 0.03 + g.u * 0.08, C[0] + g.u * 0.08); }, W, H, k);                          // wiped on, left to right
-      label(X, t, 1, 1, ['Feels', 'how hard,', 'how fast'], 0, 10, (m) => { m.y = 9 * settle(t, C[1], 5, 14); }, W, H, k);                                  // gives a little when touched
+      label(X, t, 0, 0, ['Glass top'], 0, 30, (m, g) => { m.a = ramp(t, C[0] - 0.03 + g.u * 0.08, C[0] + g.u * 0.08); }, W, H, k);                          // wiped on, left to right
+      label(X, t, 1, 1, ['Feels', 'how hard,', 'how fast'], 1, -62, (m) => { m.y = 9 * settle(t, C[1], 5, 14); }, W, H, k);                                  // gives a little when touched
       label(X, t, 2, 0, ['Battery'], 1, -10, (m, g) => { m.a = lerp(0.25, 1, ramp(t, C[2] + g.u * 0.13 - 0.03, C[2] + g.u * 0.13)); }, W, H, k);              // charges up
-      label(X, t, 3, 1, ['Magnets', 'snap them', 'together'], 0, 30, (m, g, L, j) => { const v = t < C[3] ? 1 - ramp(t, C[3] - 0.1, C[3]) : 0; m.x = (g.u - 0.5) * (v * 90 - 5 * settle(t, C[3], 9, 20)); m.y = (j - 1) * 30 * v; }, W, H, k); } },  // the letters jump together
+      label(X, t, 3, 1, ['Magnets', 'snap them', 'together'], 1, -62, (m, g, L, j) => { const v = t < C[3] ? 1 - ramp(t, C[3] - 0.1, C[3]) : 0; m.x = (g.u - 0.5) * (v * 90 - 5 * settle(t, C[3], 9, 20)); m.y = (j - 1) * 30 * v; }, W, H, k); } },  // the letters jump together
     /* thrown in, then the band takes up the slack */
     fast: { from: 18.06, to: 20.82, fast: [[18.06, 18.34], [18.86, 19.2]], draw(X, t) {
       const S = fit('and it pulls', 900), B = fit('harder.', 900), S1 = fit('Press fast,', 900), a = 1 - smooth(ramp(t, 20.6, 20.8)), y0 = 470;
@@ -121,8 +121,8 @@
       const S = fit('Slow down,', 860), B = fit('and it eases off.', 860), k = out(ramp(t, 20.92, 21.9), 2.4), a = smooth(ramp(t, 20.92, 21.06)) * (1 - smooth(ramp(t, 21.78, 21.92)));
       say(X, 'Slow down,', L0, 500 + 10 * k, S, { a, move: (m, g) => { m.x = 38 * k * g.u; } }); say(X, 'and it eases off.', L0, 500 + S * 0.34 + B * 0.78 + 18 * k, B, { a, move: (m, g) => { m.x = 38 * k * g.u; } }); } },
     floor: beat('Floor', 22, 0, L0, 1440, t => ({ y: 26, sy: -0.07 })),
-    wall: beat('Wall', 22.5, 1, R0, 520, t => ({ x: 34, sx: -0.05 })),
-    table: beat('Table', 23, 0.5, 540, 1330, t => ({ y: 18, sy: -0.05 })),
+    wall: beat('Wall', 22.5, 1, R0, 1380, t => ({ x: 34, sx: -0.05 })),
+    table: beat('Table', 23, 0.5, 540, 1488, t => ({ y: 18, sy: -0.05 })),
     knee: beat('Knee', 23.5, 0, L0, 520, t => ({ bend: 0.2 })),
     elbow: beat('Elbow', 24, 1, R0, 1440, t => ({ bend: -0.16 })),
     /* the letters lock together the way the tiles do */
@@ -184,12 +184,12 @@
     if (skin) return skin; const wrap = (x, w, a, b, r, fn) => { for (const i of [-w, 0, w]) for (const j of [-w, 0, w]) if (a + i > -r && a + i < w + r && b + j > -r && b + j < w + r) fn(a + i, b + j); };
     const blobs = (x, w, R, n, r0, r1, lo, hi, al) => { for (let i = 0; i < n; i++) { const a = R() * w, b = R() * w, r = lerp(r0, r1, R() * R()), v = R() < 0.5 ? lo : hi, q = al * (0.4 + 0.6 * R()), sq = 0.45 + 0.55 * R(), an = R() * 3.14; wrap(x, w, a, b, r, (p, z) => { x.save(); x.translate(p, z); x.rotate(an); x.scale(1, sq); const g = x.createRadialGradient(0, 0, 0, 0, 0, r); g.addColorStop(0, `rgba(${v},${q})`); g.addColorStop(1, `rgba(${v},0)`); x.fillStyle = g; x.fillRect(-r, -r, r * 2, r * 2); x.restore(); }); } };
     const relief = F.paint(1024, 1024, (x, w) => { const R = F.rng(71); x.fillStyle = '#808080'; x.fillRect(0, 0, w, w); blobs(x, w, R, 260, 60, 260, '96,96,96', '160,160,160', 0.16); blobs(x, w, R, 1500, 10, 46, '104,104,104', '150,150,150', 0.18); x.lineCap = 'round'; for (let i = 0; i < 90; i++) { const a = R() * w, b = R() * w, r = 160 + R() * 420, s = R() * 6.3, l = 0.2 + R() * 0.5; x.strokeStyle = R() < 0.5 ? 'rgba(170,170,170,.10)' : 'rgba(90,90,90,.10)'; x.lineWidth = 1 + R() * 5; wrap(x, w, a, b, r, (p, q) => { x.beginPath(); x.arc(p, q, r, s, s + l); x.stroke(); }); } blobs(x, w, R, 9000, 1.2, 4, '92,92,92', '160,160,160', 0.3); for (let i = 0; i < 150; i++) { const a = R() * w, b = R() * w, r = 0.8 + 2.6 * R() * R(); wrap(x, w, a, b, 6, (p, q) => { x.fillStyle = 'rgba(30,30,30,.7)'; x.beginPath(); x.ellipse(p, q, r, r * (0.6 + 0.4 * R()), R() * 3, 0, 7); x.fill(); }); } }, { srgb: false, repeat: [1, 1] });
-    const tone = F.paint(1024, 1024, (x, w) => { const R = F.rng(33); x.fillStyle = '#f0eadd'; x.fillRect(0, 0, w, w); blobs(x, w, R, 240, 50, 300, '222,212,194', '250,246,238', 0.22); blobs(x, w, R, 1800, 6, 30, '226,216,200', '250,246,238', 0.16); }, { repeat: [1, 1] });
+    const tone = F.paint(1024, 1024, (x, w) => { const R = F.rng(33); x.fillStyle = '#f4eee2'; x.fillRect(0, 0, w, w); blobs(x, w, R, 240, 50, 300, '222,212,194', '250,246,238', 0.22); blobs(x, w, R, 1800, 6, 30, '226,216,200', '250,246,238', 0.16); }, { repeat: [1, 1] });
     return skin = { relief, tone };
   };
   F.makeLetters = (text, height = 6) => {
     const { relief, tone } = plaster(), group = new T.Group(), S = height / 0.668, D = 0.2, L = set(text, 800, -0.012), U = { glowK: { value: 0 }, glowH: { value: height } };
-    const mat = F.mat('#f3ede0', 0.86, { map: tone, bumpMap: relief, bumpScale: 0.16, roughnessMap: null, sheen: 0.25, sheenRoughness: 0.9, sheenColor: new T.Color('#fff4e2') });
+    const mat = F.mat('#ffffff', 0.86, { map: tone, bumpMap: relief, bumpScale: 0.16, roughnessMap: null, sheen: 0.25, sheenRoughness: 0.9, sheenColor: new T.Color('#fff4e2') });
     /* glow: yellow light from the tiles at their feet. It falls on faces that look down at it and dies away with height */
     mat.onBeforeCompile = s => { Object.assign(s.uniforms, U); s.vertexShader = 'varying vec3 vP0,vN0;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvP0=position;vN0=normal;'); s.fragmentShader = 'varying vec3 vP0,vN0;uniform float glowK,glowH;\n' + s.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n{vec3 n0=normalize(vN0);vec2 l=vec2(.03,.4)-vP0.yz/glowH;float d2=dot(l,l)+.012;float k=max(dot(n0.yz,l),0.)/(d2+.05)*.2*exp(-vP0.y/glowH*1.6)+.018/(d2+.1);totalEmissiveRadiance+=diffuseColor.rgb*vec3(1.,.64,.05)*k*glowK;}'); };
     const parts = L.g.map(g => { const o = F.mesh(solid(g.c, S, D), mat, (g.x - L.width / 2) * S, 0, 0); o.userData.lean = (rnd(g.i + 3) - 0.5) * 0.05; o.userData.turn = (rnd(g.i + 5) - 0.5) * 0.07; group.add(o); return o; });
