@@ -123,7 +123,7 @@
     /* climbs into place a letter at a time, like steps */
     up: { from: 21.98, to: 23.7, fast: [[21.98, 22.3], [22.46, 22.8]], draw(X, t) {
       const S = fit('and it pulls harder.', 900), y0 = 240 + S * 0.72, a = 1 - smooth(ramp(t, 23.5, 23.68)), climb = at => (m, g) => { const b = at - 0.02 + g.u * 0.14, k = ramp(t, b - 0.1, b); m.y = k < 1 ? 74 * (1 - out(k, 1.5)) : -9 * Math.sin(30 * (t - b)) * Math.exp(-13 * (t - b)); m.a = clamp(k * 2.2); };
-      say(X, 'Levels go up', L0, y0, S, { a, move: climb(22.1) }); say(X, 'as you do.', L0, y0 + S * 0.98, S, { a, move: climb(22.6) }); } },
+      say(X, 'Levels go up', L0, y0, S, { a, move: climb(22.1) }); say(X, 'as you do.', L0, y0 + S * 1.06, S, { a, move: climb(22.6) }); } },
     /* instruments: how quick each press was, and how hard the band is pulling */
     react1: react(14, 0.6), react2: react(15, 0.4),
     level1: level(18.9, 20.45, [[19, 3, 5], [20, 5, 8]], 0.2), level2: level(20.94, 21.85, [[21, 8, 4]], 0.5),
@@ -154,7 +154,7 @@
   function level(from, to, turns, dur) { return { from, to: to + 0.001, fast: turns.map(q => [q[0] - 0.02, q[0] + dur + 0.05]), draw(X, t) {
     let v = turns[0][1]; for (const [at, a, b] of turns) if (t >= at) { const k = ramp(t, at, at + dur); v = lerp(a, b, dur > 0.3 ? inout(k, 1.8) : out(k, 2.2)) + (dur > 0.3 ? 0 : 0.09 * Math.sin(26 * Math.max(0, t - at - dur)) * Math.exp(-12 * Math.max(0, t - at - dur))); }
     const S = 230, y = 1300, a = smooth(ramp(t, from, from + 0.08)) * (1 - smooth(ramp(t, to - 0.14, to - 0.01))), w = Math.max(...'0123456789'.split('').map(c => M(c, 800).w)) * S;
-    for (let n = 0; n <= 10; n++) { const d = n - v, o = 1 - smooth(Math.abs(d) * 1.15); if (o <= 0.003) continue; const c = String(n), sq = Math.cos(clamp(Math.abs(d)) * 1.1); X.save(); X.translate(L0 + w / 2 - 8, y - S * 0.33 + d * S * 0.62); X.scale(1, sq); X.font = `800 ${S}px ${FACE}`; X.textAlign = 'center'; X.textBaseline = 'alphabetic'; X.fillStyle = rgb(BONE); X.globalAlpha = a * o * base; X.fillText(c, 0, S * 0.33); X.restore(); }
+    X.save(); X.beginPath(); X.rect(L0 - 20, y - S * 0.8, w + 40, S * 0.86); X.clip(); for (let n = 0; n <= 10; n++) { const d = n - v, o = 1 - smooth(Math.abs(d) * 1.15); if (o <= 0.003) continue; const c = String(n), sq = Math.cos(clamp(Math.abs(d)) * 1.1); X.save(); X.translate(L0 + w / 2 - 8, y - S * 0.33 + d * S * 0.62); X.scale(1, sq); X.font = `800 ${S}px ${FACE}`; X.textAlign = 'center'; X.textBaseline = 'alphabetic'; X.fillStyle = rgb(BONE); X.globalAlpha = a * o * base; X.fillText(c, 0, S * 0.33); X.restore(); } X.restore();
     say(X, 'band level', L0, y + 54, 38, { w: 600, tr: -0.01, a }); } }; }
   /* where the drawn hexagon is, for the cut to the real tile: centre and centre-to-corner, in 1080 x 1920 pixels. Still from 9.45 on */
   F.hexNow = t => { const k = F.in(ramp(t, 9.05, 9.45), 1.7), q = k < 1 ? k * k * 3 : 0; return { x: 540 + Math.sin(t * 131) * q, y: 900 + Math.sin(t * 173 + 1) * q, r: lerp(515, 400, k) }; };
