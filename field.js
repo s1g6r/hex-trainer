@@ -14,8 +14,8 @@
   const O = [13, k => { const y = Math.abs(k - 6), h = (13 - y) / 2, r = (7 - y) / 2; return y < 4 ? [[6.5 - h, 6.5 - r], [6.5 + r, 6.5 + h]] : [[6.5 - h, 6.5 + h]]; }];
   const N = [12, k => [[0, 3], [9, 12], [Math.max(0, k * 0.5 + 1.5), Math.min(12, k * 0.5 + 4.5)]]];
   const letters = new Map(), write = (list, x, r0, gap, id) => list.forEach(([w, f]) => { for (let k = 0; k < 13; k++) { const r = r0 + k, o = (r & 1) * 0.5; f(k, 13).forEach(([a, b]) => { for (let c = Math.ceil(x + a - o - 1e-6); c + o < x + b - 1e-6; c++) letters.set(r + ',' + Math.round((c + o) * 2), id); }); } x += w + gap; id++; });
-  write([G, A, M, E], -7, -21, 1, 1); write([O, N], -6.5, -6, 1.5, 5);               // the heart of the O is where the seven real tiles lie
-  const MID = [6.75 * SP, 1.5, -7.5 * ROW];
+  write([G, A, M, E], -7, -22, 1, 1); write([O, N], -6.5, -6, 1.5, 5);               // the heart of the O is where the seven real tiles lie
+  const MID = [6.75 * SP, 1.5, -8 * ROW];
   letters.set('0,0', 7); [[0, 2], [0, -2], [1, -1], [-1, 1], [-1, -1]].forEach(([r, x]) => letters.set(r + ',' + x, 7)); letters.set('1,1', 8);
 
   /* ---------- one tile ---------- */
@@ -43,7 +43,7 @@
       float off=1.47+.3*(1.-sqrt(clamp(d/95.,0.,1.)))+s*.03, q=smoothstep(off,off+.09,uT);
       if(id>.5&&id<6.5){
         float t0=id<4.5?.22+.0026*(p.x+22.):.42+.0017*(p.x+20.), x=uT-t0-s*.035, r=x>0.?1.-exp(-10.*x)*cos(x*15.):0.;
-        h=mix(h,(id<4.5?5.2:6.4)*r+.65*h,smoothstep(0.,.05,x))*(1.-q); l=(l*.9*smoothstep(.5,.7,uT)+smoothstep(0.,.05,x)*(1.+1.1*exp(-max(x,0.)*9.)))*(1.-q);
+        h=mix(h,(id<4.5?5.2:6.4)*r+.7*h+1.6*w2*step(id,4.5)+2.4*w3,smoothstep(0.,.05,x))*(1.-q); l=(l*.9*smoothstep(.5,.7,uT)+smoothstep(0.,.05,x)*(1.+1.1*exp(-max(x,0.)*9.)))*(1.-q);
       }
       float in1=exp(-pow((uT-off)/.03,2.))*near; l+=in1*.6*far; h+=in1*1.6;
       if(id<.5&&s>.978){ vec2 m=abs(p-vec2(21.,-20.)); l+=step(1.,max(m.x/52.,m.y/44.))*live*far*(.35+.35*sin(uT*7.+s*900.))*.9; }
@@ -117,7 +117,7 @@
   F.fieldCam = t => { const p = pose(t), c = Math.cos(p.e) * p.D; return { at: [p.L[0] + c * Math.sin(p.a), p.L[1] + Math.sin(p.e) * p.D, p.L[2] + c * Math.cos(p.a)], look: p.L, fov: p.fov, up: [0, 1, 0], roll: 0, near: Math.max(0.3, p.D * 0.05), far: p.D * 6 + 60, aperture: 0.08 + p.D * 0.002, focus: p.D }; };
   F.fieldLook = t => {
     const p = pose(t), away = smooth(ramp(t, 1.6, 1.86)), hit = F.bump(t, 0, 0.001, 0.22), hit2 = F.bump(t, 0.5, 0.01, 0.2), R = Math.max(14, p.D * 0.46);
-    return { env: F.fieldEnv || 'night', envPower: lerp(0.5, 0.4, away), bg: '#04060c', fog: ['#070c1a', p.D * 1.0, p.D * 1.85 + 16], box: [p.L[0], 1, p.L[2] - p.D * 0.06, R], key: { at: [6, 4.6, -4], color: '#ffd9ae', power: 1.7 * (1 - 0.6 * away), size: 0.2 }, rim: { at: [-7, 4, -7], color: '#9dbaff', power: 2.4 * (1 - 0.7 * away), size: 0.14 }, dome: { color: '#8a97c0', power: 0.45 },
+    return { env: F.fieldEnv || 'night', envPower: lerp(0.32, 0.12, away), bg: '#04060c', fog: ['#070c1a', p.D * 1.0, p.D * 1.85 + 16], box: [p.L[0], 1, p.L[2] - p.D * 0.06, R], key: { at: [6, 4.6, -4], color: '#ffd9ae', power: 1.7 * (1 - 0.6 * away), size: 0.2 }, rim: { at: [-7, 4, -7], color: '#9dbaff', power: 2.2 * (1 - 0.8 * away), size: 0.14 }, dome: { color: '#8a97c0', power: 0.3 },
       exposure: 1.1 * (1 + 0.35 * hit + 0.1 * hit2), bloom: 0.075, streak: 0.02 + 0.1 * hit + 0.05 * hit2, ca: 0.0012 + 0.005 * hit + 0.002 * hit2, punch: 0.05 * hit + 0.02 * hit2, vignette: 0.5 };
   };
   F.demos.field = { build() { this.o = F.makeField(); return this.o.group; }, set(t) { this.o.set({ t }); }, cam: F.fieldCam, look: F.fieldLook };
