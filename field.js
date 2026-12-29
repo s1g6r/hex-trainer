@@ -35,14 +35,14 @@
     /* place, seed, letter (0 = floor, 1-4 GAME, 5-6 ON, 7 the first tiles, 8 the one the foot will press) -> height, light */
     vec2 tile(vec2 p,float s,float id){
       float d=length(p),far=exp(-d/170.),h=0.,l=0.;
-      float arr=pow(d/300.,.625), a=uT-arr-s*.014, live=smoothstep(.0,.25,a)*(1.-smoothstep(1.45,1.7,uT));
+      float arr=pow(d/340.,.625), a=uT-arr-s*.014, live=smoothstep(.0,.25,a)*(1.-smoothstep(1.45,1.7,uT));
       float w1=pulse(a,.022,.045), w2=pulse(uT-.5-d/210.-s*.02,.03,.05), w3=pulse(uT-1.-d/170.-s*.02,.035,.06);
       float near=smoothstep(2.,16.,d);
       h+=near*(5.2*w1+2.6*w2+2.2*w3); l+=far*(1.35*w1*mix(.5,1.,near)+.55*w2+.4*w3);
       h+=live*near*(1.7*s*s+1.1*(1.+sin(d*.27-uT*8.5+s*.5))*.5+.8*(1.+sin(p.x*.13+p.y*.21+uT*4.))*.5);
       float off=1.47+.3*(1.-sqrt(clamp(d/95.,0.,1.)))+s*.03, q=smoothstep(off,off+.09,uT);
       if(id>.5&&id<6.5){
-        float t0=id<4.5?.22+.0026*(p.x+22.):.42+.0017*(p.x+20.), x=uT-t0-s*.035, r=x>0.?1.-exp(-10.*x)*cos(x*15.):0.;
+        float t0=id<4.5?.23+.0019*(p.x+22.):.37+.0013*(p.x+20.), x=uT-t0-s*.035, r=x>0.?1.-exp(-10.*x)*cos(x*15.):0.;
         h=mix(h,(id<4.5?5.2:6.4)*r+.7*h+1.6*w2*step(id,4.5)+2.4*w3,smoothstep(0.,.05,x))*(1.-q); l=(l*.9*smoothstep(.5,.7,uT)+smoothstep(0.,.05,x)*(1.+1.1*exp(-max(x,0.)*9.)))*(1.-q);
       }
       float in1=exp(-pow((uT-off)/.03,2.))*near; l+=in1*.6*far; h+=in1*1.6;
@@ -117,7 +117,7 @@
   F.fieldCam = t => { const p = pose(t), c = Math.cos(p.e) * p.D; return { at: [p.L[0] + c * Math.sin(p.a), p.L[1] + Math.sin(p.e) * p.D, p.L[2] + c * Math.cos(p.a)], look: p.L, fov: p.fov, up: [0, 1, 0], roll: 0, near: Math.max(0.3, p.D * 0.05), far: p.D * 6 + 60, aperture: 0.08 + p.D * 0.002, focus: p.D }; };
   F.fieldLook = t => {
     const p = pose(t), away = smooth(ramp(t, 1.6, 1.86)), hit = F.bump(t, 0, 0.001, 0.22), hit2 = F.bump(t, 0.5, 0.01, 0.2), R = Math.max(14, p.D * 0.46);
-    return { env: F.fieldEnv || 'night', envPower: lerp(0.32, 0.12, away), bg: '#04060c', fog: ['#070c1a', p.D * 1.0, p.D * 1.85 + 16], box: [p.L[0], 1, p.L[2] - p.D * 0.06, R], key: { at: [6, 4.6, -4], color: '#ffd9ae', power: 1.7 * (1 - 0.6 * away), size: 0.2 }, rim: { at: [-7, 4, -7], color: '#9dbaff', power: 2.2 * (1 - 0.8 * away), size: 0.14 }, dome: { color: '#8a97c0', power: 0.3 },
+    return { env: F.fieldEnv || 'night', envPower: lerp(0.32, 0.12, away), bg: '#04060c', fog: ['#070c1a', p.D * 1.0, p.D * 1.85 + 16], box: [p.L[0], 1, p.L[2] - p.D * 0.06, R], key: { at: [6, 4.6, -4], color: '#ffd9ae', power: 1.7 * (1 - 0.6 * away), size: 0.2 }, rim: { at: [-7, 4, -7], color: '#9dbaff', power: 2.2 * (1 - 0.96 * away), size: 0.14 }, dome: { color: '#8a97c0', power: 0.3 },
       exposure: 1.1 * (1 + 0.35 * hit + 0.1 * hit2), bloom: 0.075, streak: 0.02 + 0.1 * hit + 0.05 * hit2, ca: 0.0012 + 0.005 * hit + 0.002 * hit2, punch: 0.05 * hit + 0.02 * hit2, vignette: 0.5 };
   };
   F.demos.field = { build() { this.o = F.makeField(); return this.o.group; }, set(t) { this.o.set({ t }); }, cam: F.fieldCam, look: F.fieldLook };
