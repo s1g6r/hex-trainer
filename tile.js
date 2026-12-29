@@ -3,7 +3,7 @@
 {
   const F = Film, T = F.T, PI = Math.PI, AP = 1.7 * Math.sqrt(3) / 2, RND = 0.5;   // AP: centre to flat side
   const LIFT = [6.95, 5.75, 4.5, 3.3, 2.1, 1.02, 0];                                // how far each layer rises when fully open
-  const GD = 0.095, GT = 0.34, GB = 0.284, CROWN = 0.012, DD = 0.225;               // glass inset, top, bottom, crown; diffuser inset
+  const GD = 0.095, GT = 0.34, GB = 0.262, CROWN = 0.012, DD = 0.225;               // glass inset, top, bottom, crown; diffuser inset
 
   /* ---------- shapes ---------- */
   /* rounded polygon outline, moved inwards by d. Corners given counter-clockwise in (x,z). */
@@ -130,9 +130,9 @@
     { const p = [[AP - GD, GB], [0.022, GB], [0.006, GB + 0.006], [0, GB + 0.016], [0, crown(0) - 0.02], [0.0015, crown(0) - 0.0165], [0.018, crown(0.018) - 0.0012], [0.0215, crown(0.0215)]]; for (let i = 1; i <= 16; i++) { const d = 0.0215 + (AP - GD - 0.0215) * Math.pow(i / 16, 1.4); p.push([d, crown(d)]); } const o = d => hexOut(Math.min(flat, d + GD)); G.glass = loft(o, p); 
       const c = 0.055, w = 0.0105; G.line = loft(o, [[c - w, crown(c) - 0.003], [c - w, crown(c) + 0.0002], [c - w * 0.55, crown(c) + 0.0016], [c, crown(c) + 0.002], [c + w * 0.55, crown(c) + 0.0016], [c + w, crown(c) + 0.0002], [c + w, crown(c) - 0.003]]); }
     /* 2 diffuser over a ring of lights */
-    G.diff = loft(hexOut, prof([[flat, 0.245], [DD, 0.245, 0.008], [DD, 0.279, 0.01], [flat, 0.279]]));
-    { const ring = new T.Shape(hexOut(0.088).map(v => new T.Vector2(v[0], v[1]))); ring.holes.push(new T.Path(hexOut(0.29).reverse().map(v => new T.Vector2(v[0], v[1])))); G.carrier = cut(ring, 0.012, 0.003).translate(0, 0.222, 0);
-      const L = ringPos(0.16, 42), pk = box(0.052, 0.022, 0.07, 0.003, 0.006), wd = box(0.034, 0.003, 0.05, 0.001, 0.012), pd = box(0.022, 0.0016, 0.05, 0.0005, 0.003), res = box(0.022, 0.012, 0.04, 0.002, 0.003); G.ledPk = fuse(L.map(p => at(pk, p[0], 0.234, p[1], -p[2]))); G.ledWin = fuse(L.map(p => at(wd, p[0], 0.2555, p[1], -p[2]))); G.ledPad = fuse(ringPos(0.22, 84).map(p => at(pd, p[0], 0.2338, p[1], -p[2])).concat(ringPos(0.262, 126).map(p => at(box(0.018, 0.0016, 0.034, 0.0005, 0.003), p[0], 0.2338, p[1], -p[2])))); G.ledRes = fuse(ringPos(0.262, 21).map(p => at(res, p[0], 0.235, p[1], -p[2]))); }
+    G.diff = loft(hexOut, prof([[flat, 0.215], [DD, 0.215, 0.008], [DD, 0.249, 0.01], [flat, 0.249]]));
+    { const ring = new T.Shape(hexOut(0.088).map(v => new T.Vector2(v[0], v[1]))); ring.holes.push(new T.Path(hexOut(0.29).reverse().map(v => new T.Vector2(v[0], v[1])))); G.carrier = cut(ring, 0.012, 0.003).translate(0, 0.192, 0);
+      const L = ringPos(0.16, 42), pk = box(0.052, 0.022, 0.07, 0.003, 0.006), wd = box(0.034, 0.003, 0.05, 0.001, 0.012), pd = box(0.022, 0.0016, 0.05, 0.0005, 0.003), res = box(0.022, 0.012, 0.04, 0.002, 0.003); G.ledPk = fuse(L.map(p => at(pk, p[0], 0.204, p[1], -p[2]))); G.ledWin = fuse(L.map(p => at(wd, p[0], 0.2255, p[1], -p[2]))); G.ledPad = fuse(ringPos(0.22, 84).map(p => at(pd, p[0], 0.2038, p[1], -p[2])).concat(ringPos(0.262, 126).map(p => at(box(0.018, 0.0016, 0.034, 0.0005, 0.003), p[0], 0.2038, p[1], -p[2])))); G.ledRes = fuse(ringPos(0.262, 21).map(p => at(res, p[0], 0.205, p[1], -p[2]))); }
     /* 3 force plate: a spider with four sprung arms */
     { const s = hexShape(0.115); for (let k = 0; k < 4; k++) { const th = k * PI / 2, half = 0.185, P = [], hexR = a => { const c = [0, 1, 2, 3, 4, 5].map(i => Math.cos(a - i * PI / 3)); return (AP - 0.36) / Math.max(...c); }; const a0 = -PI / 4 + Math.asin(half / 0.56), a1 = -a0; for (let i = 0; i <= 6; i++) { const a = th + a0 + (a1 - a0) * i / 6; P.push([Math.cos(a) * 0.56, Math.sin(a) * 0.56]); } const arm = (sgn, f, w) => { const a = th + sgn * PI / 4, u = [Math.cos(a), Math.sin(a)], n = [-u[1] * -sgn, u[0] * -sgn]; return [u[0] * f + n[0] * w, u[1] * f + n[1] * w]; }; const b0 = -PI / 4 + 0.16, b1 = -b0; P.push(arm(1, 0.72, half), arm(1, 0.79, half - 0.065), arm(1, 0.97, half - 0.065), arm(1, 1.04, half)); for (let i = 0; i <= 14; i++) { const a = th + b1 + (b0 - b1) * i / 14, q = hexR(a) - 0.03; P.push([Math.cos(a) * q, Math.sin(a) * q]); } P.push(arm(-1, 1.04, half), arm(-1, 0.97, half - 0.065), arm(-1, 0.79, half - 0.065), arm(-1, 0.72, half)); s.holes.push(roundPath(P, 0.05)); }
       const hole = (x, y, r) => { const p = new T.Path(); p.absarc(x, y, r, 0, PI * 2, true); s.holes.push(p); }; hole(0, 0, 0.13); for (let i = 0; i < 8; i++) { const a = i * PI / 4 + PI / 8; hole(Math.cos(a) * 0.27, Math.sin(a) * 0.27, 0.035); }
@@ -191,7 +191,7 @@
       head: gHead,
       roughnessmap_fragment: `{ roughnessFactor=.035+texture2D(roughnessMap,vRoughnessMapUv).g*.16; vec4 c=hc(vP.xz/.052); float e=sdH(vP.xz,1.3772,.405); float sz=.17*smoothstep(-.17,-.42,e); mdot=vP.y>.32?smoothstep(sz,sz-.05,length(c.xy))*step(.01,sz):0.; roughnessFactor=mix(roughnessFactor,.38,mdot*.8); frit=smoothstep(-.26,-.17,e); }`,
       normal_fragment_maps: `if(vP.y>.32){ vec4 c=hc(vP.xz/.052); float e=sdH(vP.xz,1.3772,.405),sz=.17*smoothstep(-.17,-.42,e),l=length(c.xy),k=smoothstep(sz+.02,sz-.03,l)*smoothstep(sz-.13,sz,l)*step(.01,sz); normal=normalize(normal+normalMatrix*vec3(c.x,0.,c.y)/max(l,.01)*k*-.22); }`,
-      opaque_fragment: `{ vec3 V=normalize(vE),N=normalize(vN3); float nv=min(abs(dot(N,V)),1.),fr=pow(clamp(1.-nv,0.,1.),5.),e=sdH(vP.xz,1.3772,.405); float tt=uT*(1.-frit*.97); tt=pow(max(tt,1e-4),1./max(sqrt(1.-(1.-nv*nv)*.38),.3)); float side=1.-smoothstep(.2,.75,abs(N.y)); tt=mix(tt,uT*.55,side*uOpen);
+      opaque_fragment: `{ vec3 V=normalize(vE),N=normalize(vN3); float nv=min(abs(dot(N,V)),1.),fr=pow(clamp(1.-nv,0.,1.),5.),e=sdH(vP.xz,1.3772,.405); float tt=uT*(1.-frit*.996); tt=pow(max(tt,1e-4),1./max(sqrt(1.-(1.-nv*nv)*.38),.3)); float side=1.-smoothstep(.2,.75,abs(N.y)); tt=mix(tt,uT*.55,side*uOpen);
         vec3 C=uC*uOn; float ln=e+.055; float hal=exp(-abs(ln)*34.)*.5+exp(-abs(ln)*9.)*.13; outgoingLight+=C*hal*(vP.y>.3?1.:.4)*(1.+uPress*.5);
         outgoingLight+=C*side*(.32+.5*smoothstep(.29,.34,vP.y)); float ch=smoothstep(-.02,-.008,e)*(1.-side)*step(.3,vP.y); outgoingLight+=C*ch*.75;
         outgoingLight+=C*mdot*glowP(vP.xz,uPress)*.1*(1.-uOpen*.6);
@@ -201,10 +201,10 @@
     const bk = put(0, 'glass', back, false, 1); put(0, 'glass', glass, false, 3); put(0, 'line', line, false, 4);
     /* --- diffuser and lights --- */
     const diff = hook(F.mat('#d9dce2', 0.42, { sheen: 0.3, sheenRoughness: 0.6 }), 'tile-diff', Object.assign({ uDy: dy[1], uK: { value: 1 } }, U), { head: 'uniform float uOn,uPress,uOpen;uniform vec3 uC;',
-      normal_fragment_maps: `if(vP.y>.27){ vec4 c=hc(vP.xz/.165); float ed=.5-hx(c.xy); normal=normalize(normal+normalMatrix*vec3(c.x,0.,c.y)*.55*smoothstep(.16,.02,ed)); }`,
-      opaque_fragment: `{ vec4 c=hc(vP.xz/.165); float ed=.5-hx(c.xy),wall=smoothstep(.015,.085,ed),l=length(c.xy); vec2 q=mix(vP.xz,c.zw*.165,.55); float g=glowP(q,uPress),core=smoothstep(.62,1.12,g); float cell=mix(.5,1.,wall)*(.8+.34*exp(-l*l*11.)); 
+      normal_fragment_maps: `if(vP.y>.24){ vec4 c=hc(vP.xz/.118); float ed=.5-hx(c.xy); normal=normalize(normal+normalMatrix*vec3(c.x,0.,c.y)*.55*smoothstep(.16,.02,ed)); }`,
+      opaque_fragment: `{ vec4 c=hc(vP.xz/.118); float ed=.5-hx(c.xy),wall=smoothstep(.015,.085,ed),l=length(c.xy); vec2 q=mix(vP.xz,c.zw*.118,.55); float g=glowP(q,uPress),core=smoothstep(.62,1.12,g); float cell=mix(.7,1.,wall)*(.86+.2*exp(-l*l*11.)); 
         float e=sdH(vP.xz,1.2472,.275),rim=exp(e*9.)*.55; float br=(g*cell+rim*(.35+uOpen*.4))*(1.+uPress*.35);
-        vec3 hot=mix(uC*vec3(1.,.9,.8),vec3(1.,.9,.62),core*.62*wall+.12*exp(-l*l*20.)); outgoingLight=outgoingLight*mix(1.,.45,uOn)*mix(1.-.35*(1.-wall),1.,.2)+hot*br*uOn*(vP.y>.262?2.15:1.7); }\n@` });
+        vec3 hot=mix(uC*vec3(1.,.88,.7),vec3(1.,.86,.5),core*.5); outgoingLight=outgoingLight*mix(1.,mix(.03,.1,uOpen),uOn)+hot*br*uOn*1.9*(vP.y>.232?1.:.8); }\n@` });
     const dm = put(1, 'diff', diff); put(1, 'carrier', lit(1, '#0f1730', 0.38, { clearcoat: 0.4, clearcoatRoughness: 0.3 })); put(1, 'ledPk', lit(1, '#e6e2d6', 0.4)); const win = F.mat('#e9c65a', 0.3); put(1, 'ledWin', win, false); put(1, 'ledPad', lit(1, '#e0a743', 0.3, { metalness: 1 }), false); put(1, 'ledRes', lit(1, '#15171c', 0.4), false);
     /* --- force plate --- */
     const tin = (i, k) => lit(i, '#c4c8d0', 0.26, { metalness: 1 }, k), gold = (i, k) => lit(i, '#e0a743', 0.27, { metalness: 1 }, k), black = (i, k) => lit(i, '#101216', 0.46, { bumpMap: tex.grain, bumpScale: 0.3 }, k), bone = (i, k) => lit(i, '#e9e2d2', 0.42, {}, k), navy = (i, k) => lit(i, '#131f42', 0.36, {}, k);
@@ -222,7 +222,7 @@
       const k0 = F.clamp((L[0].position.y - L[1].position.y) / 0.5), k1 = F.clamp((L[1].position.y - L[2].position.y) / 0.6), sink = 0.06 * press; L[0].position.y -= sink * (1 - k0); L[1].position.y -= sink * (1 - k1); dm.position.y = 0.2 * F.smooth(k1);
       const open = any > 1e-4; inside.forEach(g => (g.visible = open)); bk.visible = open; spin.rotation.y = sp;
       U.uOn.value = on; U.uC.value.set(color); U.uPress.value = press; U.uOpen.value = k0; U.uG.value.copy(U.uC.value).multiplyScalar(on * 2.1); U.uT.value = F.lerp(0.035, 0.68, Math.max(F.smooth(on * 1.6), k0));
-      const y = L[1].position.y + dm.position.y + 0.245; for (let i = 0; i < 7; i++) dy[i].value = y - L[i].position.y;
+      const y = L[1].position.y + dm.position.y + 0.215; for (let i = 0; i < 7; i++) dy[i].value = y - L[i].position.y;
       win.emissive.copy(U.uC.value).lerp(ledC.set('#fff1c4'), 0.35); win.emissiveIntensity = on * 5;
     };
     set(st); return { group, set };
@@ -232,7 +232,7 @@
   const stage = () => { const g = new T.Group(), a = demoTile = F.makeTile(); g.add(a.group); const U = { uG: { value: new T.Color(0) }, uDy: { value: 0.5 }, uK: { value: 1 } }; demoU = U; const fl = F.mesh(new T.CircleGeometry(40, 90).rotateX(-PI / 2), hook(F.mat('#0c1120', 0.5), 'tile-floor', U, { opaque_fragment: `{ float d=max(sdH(vP.xz,1.4722,.5),0.); outgoingLight+=uG*(.028*exp(-d*1.1)+.05*exp(-d*5.))*uK; }\n@` })); fl.position.y = -0.001; fl.castShadow = false; g.add(fl); return g; };
   let demoTile, demoU; const E = F.ramp, look = { env: 'night', bg: '#04060c', box: [0, 3, 0, 7], fog: ['#04060c', 16, 60], key: { at: [4, 9, 5], color: '#ffe2bf', power: 2.6, size: 0.2 }, rim: { at: [-7, 4, -8], color: '#9db8ff', power: 3, size: 0.12 }, dome: { color: '#7f96d8', power: 0.8 } };
   F.demos.tile = { build: stage, set(t) { const on = F.smooth(E(t, 0.2, 0.9)), l = Array.from({ length: 7 }, (_, i) => F.inout(E(t, 2 + i * 0.13, 3 + i * 0.13), 3)); demoTile.set({ on, press: F.smooth(E(t, 1.2, 1.4)) * (1 - F.smooth(E(t, 1.6, 1.9))), layers: l, spin: 0.12 }); demoU.uG.value.set('#ffd21f').multiplyScalar(on); },
-    cam(t) { const k = F.inout(E(t, 1.8, 3.4), 3), a = 0.35 + t * 0.03; const d = F.lerp(9.5, 25, k), e = F.lerp(0.6, 0.34, k), y = F.lerp(0.15, 3.75, k); return { at: [Math.sin(a) * Math.cos(e) * d, y + Math.sin(e) * d, Math.cos(a) * Math.cos(e) * d], look: [0, y, 0], fov: 24, aperture: F.lerp(0.09, 0.12, k), focus: [0, F.lerp(0.34, y, k), k > 0.5 ? 1 : 0.8] }; }, look: () => look };
+    cam(t) { const k = F.inout(E(t, 1.8, 3.4), 3), a = 0.35 + t * 0.03; const d = F.lerp(12.5, 25, k), e = F.lerp(0.6, 0.34, k), y = F.lerp(0.15, 3.75, k); return { at: [Math.sin(a) * Math.cos(e) * d, y + Math.sin(e) * d, Math.cos(a) * Math.cos(e) * d], look: [0, y, 0], fov: 24, aperture: F.lerp(0.09, 0.12, k), focus: [0, F.lerp(0.34, y, k), k > 0.5 ? 1 : 0.8] }; }, look: () => look };
   F.demos.tileMacro = { build: stage, set(t) { const on = F.smooth(E(t, 0.1, 0.8)); demoTile.set({ on, press: F.smooth(E(t, 1.2, 1.5)) }); demoU.uG.value.set('#ffd21f').multiplyScalar(on); }, cam: t => ({ at: [3.6 + t * 0.15, 1.75, 4.6], look: [0.95, 0.3, 0.75], fov: 11, aperture: 0.1, focus: [1.05, 0.33, 1.0] }), look: () => Object.assign({}, look, { box: [0, 0, 0, 3] }) };
   /* any part up close: Film.tileView = { cam:{}, state:{}, look:{} } */
   F.tileView = {}; F.demos.tileView = { build: stage, set() { demoTile.set(F.tileView.state || {}); demoU.uG.value.set('#ffd21f').multiplyScalar((F.tileView.state || {}).on || 0); }, cam: () => F.tileView.cam || { at: [6, 5, 8], look: [0, 0.2, 0], fov: 22 }, look: () => Object.assign({}, look, F.tileView.look) };
