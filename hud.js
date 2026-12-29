@@ -128,10 +128,10 @@
 
   /* ==================== 4. press, light, pull ==================== */
   /* three blows: each one drives a bar up, higher than the last; then the bars are sucked into the light that leaves the tile */
-  const BLOWS = [[20, 105, 20.35], [20.15, 175, 20.375], [20.3, 262, 20.4]], bars = (X, t, tt) => {
+  const BLOWS = [[20, 128, 20.35], [20.15, 212, 20.375], [20.3, 296, 20.4]], bars = (X, t, tt) => {
     const Y = 1556, W = 124, aimP = Pv([1.05, 0.75, 0.8]) || [600, 1100];
     BLOWS.forEach(([h, tall, go], i) => {
-      const d = tt - h + 0.028; if (d <= 0 || tt > go + 0.15) return; const x0 = 90 + i * 152, up = pop(d, 5.2, 17), H = Math.max(W * 0.5, tall * up), fat = 1 + 0.16 * Math.exp(-d * 16), hot = Math.exp(-d * 11), R = 34, w = W * fat, x = x0 + W / 2 - w / 2;
+      const d = tt - h + 0.02; if (d <= 0 || tt > go + 0.15) return; const x0 = 90 + i * 152, up = pop(d, 5.2, 17), H = Math.max(W * 0.5, tall * up), fat = 1 + 0.16 * Math.exp(-d * 16), hot = Math.exp(-d * 20), R = 34, w = W * fat, x = x0 + W / 2 - w / 2;
       const rect = (ox, oy) => { const l = [], c = [[x + w - R, Y - H + R, -PI / 2], [x + w - R, Y - R, 0], [x + R, Y - R, PI / 2], [x + R, Y - H + R, PI]]; c.forEach(([cx, cy, a0]) => { for (let j = 0; j <= 8; j++) l.push([cx + Math.cos(a0 + j / 8 * PI / 2) * R + ox, cy + Math.sin(a0 + j / 8 * PI / 2) * R + oy]); });
         return tt < go ? l : l.map(q => { const k = IN(ramp(tt, go + 0.045 * (q[1] - (Y - H)) / H, go + 0.1 + 0.045 * (q[1] - (Y - H)) / H), 1.9); return [lerp(q[0], aimP[0], k), lerp(q[1], aimP[1], k)]; }); };
       const face = (l, c) => { trace(X, l, true); X.globalAlpha = 1; X.fillStyle = c; X.fill(); }; for (let j = 14; j > 0; j--) face(rect(j * 1.5, j * 1.0), '#b06c06'); face(rect(0, 0), new T.Color(YEL).lerp(new T.Color('#fff8d8'), clamp(hot + ramp(tt, go, go + 0.1))).getStyle());
@@ -143,16 +143,16 @@
   const speedAt = x => { let v = 0.12; [[20, 0.14, 0.55], [21.5, 0.16, 0.98]].forEach(([h, r, to]) => { if (x >= h - r) v = lerp(v, to, smooth(ramp(x, h - r, h + 0.06))); }); return x > 22.85 ? lerp(v, 0.16, smooth(ramp(x, 22.95, 23.45))) : v; };
   const pullH = x => { const v = pullAt(x); return v < 5 ? lerp(0.12, 0.55, (v - 3) / 2) : lerp(0.55, 0.98, (v - 5) / 3); }, slackH = x => lerp(0.98, 0.16, smooth(ramp(x, 23.12, 23.8)));
   const gauge = (X, t, tt) => {
-    const leg = F.P && F.P.leg; if (!leg || !leg.anchor) return; const A = smooth(ramp(tt, 20.9, 21.02)) * (1 - smooth(ramp(tt, 23.75, 23.95))); if (A <= 0) return; const g0 = -1, ang = v => g0 + 0.2775 - v * 0.555, f = (r, a) => Pv(where(leg.anchor, Math.cos(a) * r, Math.sin(a) * r, -0.1)), v = pullAt(tt), grow = out(ramp(tt, 20.9, 21.15), 3), arc = (r, a, b, n = 60) => Array.from({ length: n + 1 }, (_, i) => f(r, ang(lerp(a, b, i / n))));
-    const c = f(0, 0), e = f(1, 0); if (!c || !e) return; const px = Math.hypot(e[0] - c[0], e[1] - c[1]), R = 0.705; line(X, arc(R, 0, 10 * grow), 2.5, BONE, A * 0.5, { cap: 'butt' }); for (let i = 0; i <= 50 * grow; i++) { const big = i % 5 === 0; line(X, [f(R + 0.05, ang(i / 5)), f(R + (big ? 0.125 : 0.085), ang(i / 5))], big ? 3.5 : 2, BONE, A * (i / 5 <= v ? 1 : 0.45)); }
+    const leg = F.P && F.P.leg; if (!leg || !leg.anchor) return; const A = smooth(ramp(tt, 20.9, 21.02)) * (1 - smooth(ramp(tt, 23.75, 23.95))); if (A <= 0) return; const g0 = -1, ang = v => g0 + 0.2775 - v * 0.555, f = (r, a) => { const q = Pv(where(leg.anchor, Math.cos(a) * r, Math.sin(a) * r, -0.1)); return q && r && tt < 22.55 && q[0] < 440 && q[1] > 1255 ? null : q; }, v = pullAt(tt), grow = out(ramp(tt, 20.9, 21.15), 3), arc = (r, a, b, n = 60) => Array.from({ length: n + 1 }, (_, i) => f(r, ang(lerp(a, b, i / n))));
+    const c = f(0, 0), px = c ? c[2] : 300, R = 0.705; line(X, arc(R, 0, 10 * grow), 2.5, BONE, A * 0.5, { cap: 'butt' }); for (let i = 0; i <= 50 * grow; i++) { const big = i % 5 === 0; line(X, [f(R + 0.05, ang(i / 5)), f(R + (big ? 0.125 : 0.085), ang(i / 5))], big ? 3.5 : 2, BONE, A * (i / 5 <= v ? 1 : 0.45)); }
     const w = Math.max(12, px * 0.05), hit = Math.max(F.bump(tt, 21, 0.01, 0.35), F.bump(tt, 22, 0.01, 0.35)); line(X, arc(R, 0, v), w, PULL, A, { cap: 'round', glow: 60 * hit }); line(X, [f(R, ang(v)), f(R + 0.16, ang(v))], 6, BONE, A);
   };
   const plot = (X, A, x0, x1, yb, h, tt, span, from, fast, pull, size) => {
     const px = q => x1 - (tt - q) / span * (x1 - x0), run = (fn, dy) => { const l = []; for (let q = Math.max(from, tt - span); q < tt; q += span / 90) l.push([px(q), yb - h * fn(q) + dy]); l.push([x1, yb - h * fn(tt) + dy]); return l; }, a = run(fast, -7), b = run(pull, 7), ea = a[a.length - 1], eb = b[b.length - 1];
     caseLine(X, b, 15, A); caseLine(X, a, 15, A); line(X, b, 15, PULL, A, { glow: 34 }); line(X, a, 15, YEL, A, { glow: 34 });
-    let ya = ea[1], y2 = eb[1]; const gap = size * 1.05 - Math.abs(ya - y2); if (gap > 0) { const s = ya <= y2 ? 1 : -1; ya -= s * gap / 2; y2 += s * gap / 2; } [[ea, ya, YEL, 'speed'], [eb, y2, PULL, 'pull']].forEach(([e, y, c, s]) => { dot(X, e, 19, c, A); cased(X, s, x1 + 34, y + size * 0.3, size, { c, a: A, w: 800 }); });
+    let ya = ea[1], y2 = eb[1]; const gap = size * 1.05 - Math.abs(ya - y2); if (gap > 0) { const s = tt < 22.8 ? 1 : -1; ya -= s * gap / 2; y2 += s * gap / 2; } [[ea, ya, YEL, 'speed'], [eb, y2, PULL, 'pull']].forEach(([e, y, c, s]) => { dot(X, e, 19, c, A); cased(X, s, x1 + 34, y + size * 0.3, size, { c, a: A, w: 800 }); });
   };
-  const curves = (X, t, tt) => { const A = smooth(ramp(tt, 20.95, 21.12)) * (1 - smooth(ramp(tt, 23.72, 23.95))), m = inout(ramp(tt, 22.62, 23.02), 2.2), g = (a, b) => lerp(a, b, m); plot(X, A, g(400, 664), g(838, 868), g(1540, 1290), g(310, 230), tt, g(1.25, 0.95), 19.6, speedAt, x => x < 23.1 ? pullH(x) : slackH(x), g(58, 50)); };
+  const curves = (X, t, tt) => { const A = smooth(ramp(tt, 20.95, 21.12)) * (1 - smooth(ramp(tt, 23.72, 23.95))), m = inout(ramp(tt, 22.62, 23.02), 2.2), g = (a, b) => lerp(a, b, m); plot(X, A, g(446, 664), g(838, 868), g(1540, 1290), g(310, 230), tt, g(1.25, 0.95), 19.6, speedAt, x => x < 23.1 ? pullH(x) : slackH(x), g(58, 50)); };
 
   /* ==================== 5. five places ==================== */
   const five = (X, t, tt) => {
@@ -192,10 +192,10 @@
   const last = (X, t, tt) => behind(X, ['board'], tt, x => [[0, 13, 3], [0.09, 10.5, 3], [0.2, 8, 2]].forEach(([w, r, lw]) => { const d = tt - 30.5 - w; if (d <= 0 || d > 1.5) return; const k = out(d / 1.4, 3); line(x, hexAt(0, 0, 1.8 + r * k), lw, w ? BONE : YEL, 0.85 * (1 - smooth(ramp(d, 0.25, 1.4))), { close: true, glow: 18 * (1 - k), glowC: YEL }); }));
 
   /* the last tap is answered by one ring that runs out over the rug */
-  const reply = (X, t, tt) => behind(X, ['board', 'step', 'leg'], tt, x => { const d = (tt - 32.5) / 0.7; if (d <= 0 || d >= 1) return; const k = out(d, 1.7), a = 1 - smooth(ramp(d, 0.55, 1)); line(x, hexAt(0, 0, 1.8 + 11 * k), lerp(12, 5, k), YEL, a, { close: true, glow: 60 * (1 - 0.6 * k) }); });
+  const reply = (X, t, tt) => behind(X, ['board', 'step', 'leg'], tt, x => { const d = (tt - 32.5) / 0.7; if (d <= 0 || d >= 1) return; const k = out(d, 1.7), a = 1 - smooth(ramp(d, 0.55, 1)); line(x, hexAt(0, 0, 1.8 + 7.6 * k), lerp(12, 5, k), YEL, a, { close: true, glow: 60 * (1 - 0.6 * k) }); });
 
   /* ---------- running order ---------- */
-  const UNDER = [[4.12, 7.55, boring, ['old']], [20.9, 23.95, gauge], [26, 28.5, five], [32.5, 33.21, reply]], OVER = [[10, 12.1, landing], [13.9, 18, play], [19.95, 20.56, bars], [20.95, 23.95, curves], [28.5, 30.5, system], [30.5, 32.2, last]];
+  const UNDER = [[4.12, 7.55, boring, ['old']], [20.9, 23.95, gauge], [26, 28.5, five], [32.5, 33.21, reply]], OVER = [[10, 12.1, landing], [13.9, 18, play], [20, 20.56, bars], [20.95, 23.95, curves], [28.5, 30.5, system], [30.5, 32.2, last]];
   const FAST = [[10, 11.75], [14, 14.2], [15, 15.2], [16, 18], [19.95, 20.6], [21, 21.3], [22, 22.3], [26, 26.14], [26.5, 26.64], [27, 27.14], [27.5, 27.64], [28, 28.14]], HITS = [14, 15, 16, 16.5, 17, 17.56, 20, 20.15, 20.3, 26, 26.5, 27, 27.5, 28], WATCH = [[0, 0.5, 0], [-3, 0.5, 3], [3, 0.5, -3]];
   const go = (ctx, W, H, t, list) => {
     const on = list.filter(s => t >= s[0] - 1e-6 && t < s[1] - 1e-6); if (!on.length || !F.shots.length) return; H1 = H / W * 1080; const s = F.shotAt(t), end = Math.max(t, Math.min(t + BLUR, s.to - 1e-4));
