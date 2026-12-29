@@ -73,7 +73,7 @@
   const CARDS = {
     /* heavy and still: it only surfaces, sinks a hair under its own weight, and is gone before the cane lands */
     fall: { from: 0.4, to: 2.92, draw(X, t) {
-      const y = -8 * ramp(t, 0.4, 2.9) + 16 * F.in(ramp(t, 2.45, 2.9), 2), off = 1 - smooth(ramp(t, 2.5, 2.88)), S = fit('people over 65', 900), fade = (a, d = 0.42) => smooth(ramp(t, a, a + d)) * off, z = 1 + 0.012 * ramp(t, 0.4, 2.9);
+      const y = -8 * ramp(t, 0.4, 2.9) + 16 * F.in(ramp(t, 2.45, 2.9), 2), off = 1 - smooth(ramp(t, 2.5, 2.88)), S = fit('people over 65', 900), fade = (a, d = 0.42) => smooth(ramp(t, a, a + d)) * off, z = 0.988 + 0.012 * ramp(t, 0.4, 2.9);
       about(X, 540, 760, z, 0, () => { say(X, '1 in 4', L0, 640 + y, fit('1 in 4', 896), { a: fade(0.4) }); say(X, 'people over 65', L0, 806 + y, S, { a: fade(0.9) }); say(X, 'fall every year.', L0, 930 + y, S, { a: fade(1.7, 0.34) }); say(X, 'CDC', L0 + 2, 1010 + y, 38, { w: 600, tr: 0.01, a: fade(1.7, 0.34) * 0.8 }); }); } },
     /* the first word is leaning; the second comes up under it and sets it straight */
     helps: { from: 4.1, to: 5.92, fast: [[4.4, 4.75]], draw(X, t) {
@@ -128,7 +128,7 @@
     /* the letters lock together the way the tiles do */
     end: { from: 24.499, to: 27.92, fast: [[24.49, 24.66]], draw(X, t) {
       const S = fit('Trainer', 900), B = fit('Hex', 900), a = 1 - smooth(ramp(t, 27.4, 27.88)), ring = settle(t, 24.5, 6, 17), snap = (n, dy) => (m, g) => { m.x = (g.u - 0.5) * 80 * ring; m.y = dy * ring; };
-      const z = 1 + 0.014 * ramp(t, 24.5, 27.9), y = 244 + B * 0.668; about(X, 540, 700, z, 0, () => {
+      const z = 0.986 + 0.014 * ramp(t, 24.5, 27.9), y = 244 + B * 0.668; about(X, 540, 700, z, 0, () => {
         say(X, 'Hex', L0, y, B, { a, move: snap(3, -22) }); say(X, 'Trainer', L0, y + S * 0.86, S, { a, move: snap(7, 22) });
         const k = out(ramp(t, 25.3, 25.62), 3), T1 = fit('Strength and balance,', 900, 600, -0.028), yy = y + S * 0.86 + 150; say(X, 'Strength and balance,', L0, yy + 14 * (1 - k), T1, { w: 600, tr: -0.028, a: a * smooth(ramp(t, 25.3, 25.48)) }); say(X, 'as a game.', L0, yy + T1 * 1.02 + 14 * (1 - k), T1, { w: 600, tr: -0.028, a: a * smooth(ramp(t, 25.4, 25.58)) });
         say(X, 'Concept design by our UIC SHARP team', L0 + 1, yy + T1 * 1.02 + 104, 44, { w: 400, tr: -0.012, a: a * smooth(ramp(t, 26.42, 26.7)) * 0.86 }); }); } },
