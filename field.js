@@ -36,9 +36,9 @@
     vec2 tile(vec2 p,float s,float id){
       float d=length(p),far=exp(-d/170.),h=0.,l=0.;
       float arr=pow(d/300.,.625), a=uT-arr-s*.014, live=smoothstep(.0,.25,a)*(1.-smoothstep(1.45,1.7,uT));
-      float w1=pulse(a,.022,.045), w2=pulse(uT-.5-d/210.-s*.02,.03,.07), w3=pulse(uT-1.-d/170.-s*.03,.05,.1);
+      float w1=pulse(a,.022,.045), w2=pulse(uT-.5-d/210.-s*.02,.03,.05), w3=pulse(uT-1.-d/170.-s*.02,.035,.06);
       float near=smoothstep(2.,16.,d);
-      h+=near*(5.2*w1+2.6*w2+2.2*w3); l+=far*(1.35*w1*mix(.5,1.,near)+.36*w2+.16*w3);
+      h+=near*(5.2*w1+2.6*w2+2.2*w3); l+=far*(1.35*w1*mix(.5,1.,near)+.55*w2+.4*w3);
       h+=live*near*(1.7*s*s+1.1*(1.+sin(d*.27-uT*8.5+s*.5))*.5+.8*(1.+sin(p.x*.13+p.y*.21+uT*4.))*.5);
       float off=1.47+.3*(1.-sqrt(clamp(d/95.,0.,1.)))+s*.03, q=smoothstep(off,off+.09,uT);
       if(id>.5&&id<6.5){
@@ -46,6 +46,7 @@
         h=mix(h,(id<4.5?5.2:6.4)*r+.65*h,smoothstep(0.,.05,x))*(1.-q); l=(l*.9*smoothstep(.5,.7,uT)+smoothstep(0.,.05,x)*(1.+1.1*exp(-max(x,0.)*9.)))*(1.-q);
       }
       float in1=exp(-pow((uT-off)/.03,2.))*near; l+=in1*.6*far; h+=in1*1.6;
+      if(id<.5&&s>.978){ vec2 m=abs(p-vec2(21.,-20.)); l+=step(1.,max(m.x/52.,m.y/44.))*live*far*(.35+.35*sin(uT*7.+s*900.))*.9; }
       if(id>6.5){ float e=1.05+.9*exp(-uT*8.); l=e*(1.-smoothstep(.12,.42,uT)); l+=.09; l=max(l,id>7.5?1.1*smoothstep(1.5,1.7,uT):1.3*exp(-pow((uT-1.79)/.05,2.))); h=0.; }
       return vec2(h,l);
     }
@@ -56,14 +57,15 @@
   const FRAG = `
     varying vec3 vP,vN3; varying vec4 vS; varying vec3 vA,vB,vHA,vHB; varying float vSeed;
     float hx(vec2 p){p=abs(p);return max(p.x,p.x*.5+p.y*.8660254);}
-    vec3 hue(float l){vec3 c=mix(vec3(1.,.2,.004),vec3(1.,.5,.009),smoothstep(.1,.95,l));return mix(c,vec3(1.,.78,.32),smoothstep(1.3,2.6,l));}
+    /* blue below zero: the film stock pulls bright yellow towards cream, this holds it at gold */
+    vec3 hue(float l){vec3 c=mix(vec3(1.,.17,-.012),vec3(1.,.47,-.05),smoothstep(.1,.95,l));return mix(c,vec3(1.,.72,.2),smoothstep(1.4,2.6,l));}
   `;
   const LIGHT = `{
     vec3 e=vec3(0.); float l=vS.y, ed=${AP.toFixed(5)}-hx(vP.xz), top=smoothstep(.5,.9,vN3.y)*step(.05,vP.y); vec3 c=hue(l);
     float L[6]; L[0]=vA.x;L[1]=vA.y;L[2]=vA.z;L[3]=vB.x;L[4]=vB.y;L[5]=vB.z; float Hn[6]; Hn[0]=vHA.x;Hn[1]=vHA.y;Hn[2]=vHA.z;Hn[3]=vHB.x;Hn[4]=vHB.y;Hn[5]=vHB.z;
     if(top>.01){
       float rr=dot(vP.xz,vP.xz), glass=smoothstep(.1,.16,ed), line=exp(-pow((ed-.085)/.022,2.));
-      e+=top*c*l*(glass*(.42+.5*exp(-rr/.8))+line*.35)*(.84+.32*fract(vSeed*5.3)); e+=top*glass*vec3(1.,.72,.3)*(.12*min(l,1.)+pow(max(l-.75,0.),2.))*exp(-rr/.3);
+      vec3 c2=mix(hue(l*.62),c,exp(-rr/1.1)); e+=top*c2*l*(glass*(.4+1.05*exp(-rr/.75))+line*.25)*(.8+.4*fract(vSeed*5.3)); e+=top*glass*vec3(1.,.66,.16)*(.3*l*l+pow(max(l-.9,0.),2.))*exp(-rr/.28);
       e+=top*line*vec3(.10,.17,.34)*.35*(1.-min(l,1.));
       for(int k=0;k<6;k++){ float a=float(k)*1.0471976, dk=${AP.toFixed(5)}-dot(vP.xz,vec2(cos(a),sin(a))), up=smoothstep(-.6,1.2,Hn[k]-vS.x); e+=top*hue(L[k]*.5)*L[k]*(.05+.3*up)*exp(-dk*1.5)*(1.-min(l,1.)*.7); }
     } else if(vP.y<.0){
@@ -72,7 +74,7 @@
       float a=atan(vN3.z,vN3.x), k0=floor(a/1.0471976+.5), ak=k0*1.0471976; int k=int(mod(k0+6.,6.)); float u=abs(dot(vP.xz,vec2(-sin(ak),cos(ak)))), dy=max(vS.z-vS.w,0.), cn=.85-u;
       float edge=exp(-pow((cn-.05)/.045,2.));
       float Lk=L[k], hk=Hn[k]+.34, open=mix(.12,1.,smoothstep(-.3,.9,vS.w-hk));
-      e+=mix(vec3(1.,.16,.003),c,exp(-dy*.8))*l*open*(.02+.24*exp(-dy*.9)+edge*.8*exp(-dy*.25)+.5*exp(-pow((dy-.06)/.035,2.)));
+      e+=mix(vec3(1.,.13,-.01),c,exp(-dy*2.))*l*open*(.03+.16*exp(-dy*.7)+edge*.55*exp(-dy*.3)+.45*exp(-pow((dy-.06)/.035,2.)));
       e+=hue(Lk*.5)*Lk*.28*(vS.w>hk?exp((hk-vS.w)*.7):.3*exp((vS.w-hk)*1.5));
       e+=vec3(.10,.17,.34)*.12*edge*(1.-min(l,1.));
     }
@@ -95,8 +97,10 @@
       const id = letters.get(i + ',' + x2) || 0; let n = 0; [[0, 2], [1, 1], [1, -1], [0, -2], [-1, -1], [-1, 1]].forEach(([a, b], k) => { const q = letters.get((i + a) + ',' + (x2 + b)) || 0; n += Math.pow(4, k) * (q === 8 ? 3 : q === 7 ? 2 : q ? 1 : 0); });
       (Math.hypot(x, z) < 18 ? near : far).push([x, z, seed, id, n]);
     }
-    const mat = patch(F.mat('#0a0f1c', 0.2, { ior: 1.52 }), U), dep = patch(new T.MeshDepthMaterial({ depthPacking: T.RGBADepthPacking }), U, true);
+    const mat = patch(F.mat('#10182c', 0.2, { ior: 1.52 }), U), dep = patch(new T.MeshDepthMaterial({ depthPacking: T.RGBADepthPacking }), U, true);
     [[near, 6], [far, 2]].forEach(([L, seg]) => { const g = tileGeo(seg); g.instanceCount = L.length; g.setAttribute('aI', new T.InstancedBufferAttribute(new Float32Array(L.flatMap(v => v.slice(0, 4))), 4)); g.setAttribute('aN', new T.InstancedBufferAttribute(new Float32Array(L.map(v => v[4])), 1)); const m = new T.Mesh(g, mat); m.customDepthMaterial = dep; m.castShadow = m.receiveShadow = true; m.frustumCulled = false; group.add(m); });
+    /* what the glass sees overhead: long light bars, so tilting tiles catch them one after another */
+    F.fieldEnv = F.fieldEnv || F.makeEnv([['#10182e', [0, 0, 0], [60, 40, 60], 0.3], ['#a9c6ff', [0, 13, -10], [34, 0.3, 1.3], 11], ['#cfe0ff', [0, 13, -5.2], [34, 0.3, 0.8], 8], ['#ffc98a', [5, 13, -1.6], [16, 0.3, 0.6], 9], ['#8fb0ff', [0, 11, -17], [40, 1, 0.3], 7], ['#6f92e0', [-20, 7, -4], [0.3, 5, 16], 4], ['#ffb76a', [18, 5, -8], [0.3, 3, 4], 5]]);
     group.position.y = 0.12; group.userData.count = near.length + far.length;
     return { group, set({ t }) { U.uT.value = t; } };
   };
@@ -113,7 +117,7 @@
   F.fieldCam = t => { const p = pose(t), c = Math.cos(p.e) * p.D; return { at: [p.L[0] + c * Math.sin(p.a), p.L[1] + Math.sin(p.e) * p.D, p.L[2] + c * Math.cos(p.a)], look: p.L, fov: p.fov, up: [0, 1, 0], roll: 0, near: Math.max(0.3, p.D * 0.05), far: p.D * 6 + 60, aperture: 0.08 + p.D * 0.002, focus: p.D }; };
   F.fieldLook = t => {
     const p = pose(t), away = smooth(ramp(t, 1.6, 1.86)), hit = F.bump(t, 0, 0.001, 0.22), hit2 = F.bump(t, 0.5, 0.01, 0.2), R = Math.max(14, p.D * 0.46);
-    return { env: 'night', envPower: lerp(0.9, 0.35, away), bg: '#04060c', fog: ['#070c1a', p.D * 1.0, p.D * 1.85 + 16], box: [p.L[0], 1, p.L[2] - p.D * 0.06, R], key: { at: [6, 4.6, -4], color: '#ffd9ae', power: 1.7 * (1 - 0.6 * away), size: 0.2 }, rim: { at: [-7, 4, -7], color: '#9dbaff', power: 2.4 * (1 - 0.7 * away), size: 0.14 }, dome: { color: '#8a97c0', power: 0.45 },
+    return { env: F.fieldEnv || 'night', envPower: lerp(1.1, 0.5, away), bg: '#04060c', fog: ['#070c1a', p.D * 1.0, p.D * 1.85 + 16], box: [p.L[0], 1, p.L[2] - p.D * 0.06, R], key: { at: [6, 4.6, -4], color: '#ffd9ae', power: 1.7 * (1 - 0.6 * away), size: 0.2 }, rim: { at: [-7, 4, -7], color: '#9dbaff', power: 2.4 * (1 - 0.7 * away), size: 0.14 }, dome: { color: '#8a97c0', power: 0.45 },
       exposure: 1.1 * (1 + 0.35 * hit + 0.1 * hit2), bloom: 0.075, streak: 0.02 + 0.1 * hit + 0.05 * hit2, ca: 0.0012 + 0.005 * hit + 0.002 * hit2, punch: 0.05 * hit + 0.02 * hit2, vignette: 0.5 };
   };
   F.demos.field = { build() { this.o = F.makeField(); return this.o.group; }, set(t) { this.o.set({ t }); }, cam: F.fieldCam, look: F.fieldLook };
