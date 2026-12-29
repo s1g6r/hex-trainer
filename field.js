@@ -15,7 +15,7 @@
   const N = [12, k => [[0, 3], [9, 12], [Math.max(0, k * 0.5 + 1.5), Math.min(12, k * 0.5 + 4.5)]]];
   const letters = new Map(), write = (list, x, r0, gap, id) => list.forEach(([w, f]) => { for (let k = 0; k < 13; k++) { const r = r0 + k, o = (r & 1) * 0.5; f(k, 13).forEach(([a, b]) => { for (let c = Math.ceil(x + a - o - 1e-6); c + o < x + b - 1e-6; c++) letters.set(r + ',' + Math.round((c + o) * 2), id); }); } x += w + gap; id++; });
   write([G, A, M, E], -7, -22, 1, 1); write([O, N], -6.5, -6, 1.5, 5);               // the heart of the O is where the seven real tiles lie
-  const MID = [6.75 * SP, 1.5, -8 * ROW];
+  const MID = [6.95 * SP, 1.5, -8 * ROW];
   letters.set('0,0', 7); [[0, 2], [0, -2], [1, -1], [-1, 1], [-1, -1]].forEach(([r, x]) => letters.set(r + ',' + x, 7)); letters.set('1,1', 8);
 
   /* ---------- one tile ---------- */
@@ -107,9 +107,9 @@
 
   /* ---------- the camera: rocket up, hang, dive home ----------
      The eye rides a straight line between the marks and its height changes by ratio, so the climb feels steady at every size. */
-  const S0 = { D: Math.hypot(0.2, 24, 3.2), e: Math.asin(24 / Math.hypot(0.2, 24, 3.2)), a: Math.atan2(0.2, 3.2), L: [0, 0, 0], fov: 33 }, S2 = { D: Math.hypot(5, 6.7), e: 0, a: Math.atan2(5, 6.7), L: [1.5, 1.35, 2.7], fov: 35 }, DH = 222, FH = 46, EH = 1.075;
+  const S0 = { D: Math.hypot(0.2, 24, 3.2), e: Math.asin(24 / Math.hypot(0.2, 24, 3.2)), a: Math.atan2(0.2, 3.2), L: [0, 0, 0], fov: 33 }, S2 = { D: Math.hypot(5, 6.7), e: 0, a: Math.atan2(5, 6.7), L: [1.5, 1.35, 2.7], fov: 35 }, DH = 225, FH = 46, EH = 1.075;
   const pose = t => {
-    const up = 1 - Math.pow(1 - Math.pow(ramp(t, 0.0, 0.72), 1.5), 3.4), q = ramp(t, 1.46, 1.92), dn = 1 - Math.pow(1 - Math.pow(q, 2.6), 1.6), h = ramp(t, 0.3, 1.6);
+    const up = 1 - Math.pow(1 - Math.pow(ramp(t, 0.0, 0.64), 1.5), 3.4), q = ramp(t, 1.48, 1.92), dn = 1 - Math.pow(1 - Math.pow(q, 2.6), 1.6), h = ramp(t, 0.3, 1.6);
     const dh = DH * (1.03 - 0.06 * h), ah = lerp(-0.1, 0.09, smooth(h)), eh = EH - 0.05 * h;
     if (dn <= 0) { const D = Math.exp(lerp(Math.log(S0.D), Math.log(dh), up)), k = (D - S0.D) / (dh - S0.D); return { D, e: lerp(S0.e, eh, smooth(up)), a: lerp(S0.a, ah, up), L: MID.map((m, i) => lerp(S0.L[i], m, k)), fov: lerp(S0.fov, FH, smooth(up)) }; }
     const D = Math.exp(lerp(Math.log(dh), Math.log(S2.D), dn)), k = (D - S2.D) / (dh - S2.D); return { D, e: lerp(eh, S2.e, F.inout(dn, 2.4)), a: lerp(ah, S2.a, smooth(dn)), L: MID.map((m, i) => lerp(S2.L[i], m, k)), fov: lerp(FH, S2.fov, dn) };
