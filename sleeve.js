@@ -220,7 +220,7 @@
     const E = { x: 0, y: 0 }, PX = new Float32Array((NS + 1) * 3), RO = new Float32Array(NS + 1), base = F.col('#ff5a35'), pale = F.col('#ff7a52'), Y = F.col('#ffd21f'), FC = new T.Color(), z0 = hz + BZ * k, z1 = r(st, PI / 2, 0) + 0.02 + CZ * k, PZ = 1; let wa, wb, wc, wu, la, lb, lc;
     function drawBand(th, open, lv, pull, tilt) {
       const ang = R.fk(th, st, 0, E), dx = E.x - sh, dy = E.y, D = Math.hypot(dx, dy), dir = Math.atan2(dy, dx), cx = dx / D, cy = dy / D, tight = lv / 10, tug = Math.max(0, pull); guide.rotation.z = dir; clampG.rotation.z = dir - ang;
-      const a0 = 0.45 * k, a1 = 0.79 * k, b1 = D - 0.24 * k, b0 = D - 0.02 * k, slack = clamp(Math.pow(1 - tight, 1.35) * (1 - 0.55 * open) - pull * 0.52, 0, 1.35), free = b1 - a1, down = cy * Math.sin(tilt) - cx * Math.cos(tilt) > 0 ? -1 : 1, nx = cy * down, ny = -cx * down; /* n = sideways, on the side that hangs down */
+      const a0 = 0.45 * k, a1 = 0.79 * k, b1 = D - 0.24 * k, b0 = D - 0.02 * k, slack = clamp(Math.pow(Math.max(0, 1 - tight * 1.28), 1.15) * (1 - 0.55 * open) - pull * 0.52, 0, 1.35), free = b1 - a1, down = cy * Math.sin(tilt) - cx * Math.cos(tilt) > 0 ? -1 : 1, nx = cy * down, ny = -cx * down; /* n = sideways, on the side that hangs down */
       const w = (0.178 - 0.022 * tight - 0.008 * tug) * k, h = (0.036 - 0.009 * tight - 0.004 * tug) * k * PZ;
       for (let j = 0; j <= NS; j++) { const d = j < 8 ? lerp(a0, a1, j / 8) : j > NS - 8 ? lerp(b1, b0, (j - NS + 8) / 8) : lerp(a1, b1, (j - 8) / (NS - 16)), t = clamp((d - a1) / free), b = Math.pow(4 * t * (1 - t), 1.6), q = b * slack * free, sag = q * 0.2 + Math.sin(t * PI * 3 + 0.6) * q * 0.035; PX[j * 3] = sh + cx * d + nx * sag; PX[j * 3 + 1] = cy * d + ny * sag; PX[j * 3 + 2] = lerp(z0, z1, smooth(t)) + q * 0.17; RO[j] = -b * slack * 0.75 * down * (1 + 0.3 * Math.sin(t * PI * 2)); }
       for (let j = 0; j <= NS; j++) {
@@ -234,7 +234,7 @@
     }
     return { anchor, set(th, open, { level = 3, pull = 0, flash = 0, flashColor = '#ffd21f', spin = 0 }, tilt = 0) {
       level = clamp(level, 0, 10); pull = clamp(pull, -1, 1); if (th !== wa || level !== wb || pull !== wc || tilt !== wu) { drawBand(th, open, level, pull, tilt); wa = th; wb = level; wc = pull; wu = tilt; } spool.rotation.z = spin;
-      if (level !== la || flash !== lb || flashColor !== lc) { la = level; lb = flash; if (flashColor !== lc) FC.set(lc = flashColor); for (let i = 0; i < SEG; i++) { const on = clamp(level - i); c.copy(Y).multiplyScalar(0.012 + on * 1.75); c.r += FC.r * flash * 3; c.g += FC.g * flash * 3; c.b += FC.b * flash * 3; lights.setColorAt(i, c); } lights.instanceColor.needsUpdate = true; glow.emissive.copy(FC); glow.emissiveIntensity = flash * 5; }
+      if (level !== la || flash !== lb || flashColor !== lc) { la = level; lb = flash; if (flashColor !== lc) FC.set(lc = flashColor); for (let i = 0; i < SEG; i++) { const on = clamp(level - i); c.copy(Y).multiplyScalar(0.012 + on * 1.75); c.r += FC.r * flash * 3 * on; c.g += FC.g * flash * 3 * on; c.b += FC.b * flash * 3 * on; lights.setColorAt(i, c); } lights.instanceColor.needsUpdate = true; glow.emissive.copy(FC); glow.emissiveIntensity = flash * 5; }
     } };
   }
 
@@ -277,8 +277,6 @@
     const upper = (u, v, o) => { out(u, -0.035, t2); collar(u, C); const x = t2[0], z = t2[1], y = 0.2 + spring(x), toe = step(0.35, 1.5, x), ax = x + (x > 1.1 ? 0.04 : 0) + (x < -0.3 ? -0.045 : 0), bx = lerp(C[0] + (x < -0.2 ? -0.02 : 0), C[0] + 0.42, toe), by = C[1] - lerp(0.3, 0.1, toe), w = 1 - v, k0 = w * w * w, k1 = 3 * w * w * v, k2 = 3 * w * v * v, k3 = v * v * v; o[0] = k0 * x + k1 * ax + k2 * bx + k3 * C[0]; o[1] = k0 * y + k1 * (y + 0.42) + k2 * by + k3 * C[1]; o[2] = k0 * z + k1 * z * 1.05 + k2 * C[2] * lerp(1.12, 1.05, toe) + k3 * C[2];
       const s = Math.sin(v * PI); o[1] += 0.022 * s * n3(o[0] * 1.8 + 7, o[1] * 2, o[2] * 2) + 0.03 * s * ridge(n3(o[0] * 2.8, o[1] * 0.8 + 3, o[2] * 0.9)) * step(0.4, 0.9, o[0]) * (1 - step(1.2, 1.5, o[0])); };
     const ug = grid(n, 90, upper, { uv: (u, v) => [u * 6, v * 1.3] }); g.add(F.mesh(ug, m.felt), F.mesh(nap(ug, 5000, 0.016, 77), m.shoeNap));
-    /* a pull loop at the heel */
-    { const loop = grid(12, 40, (u, v, o) => { const a = v * PI * 2, w = (u - 0.5) * 0.17; o[0] = -0.79 + 0.028 * Math.sin(a) - 0.07 * Math.max(0, Math.cos(a)) * 0 + (Math.cos(a) > 0 ? 0 : 0.03 * Math.cos(a) ** 2); o[1] = 0.86 + 0.17 * Math.cos(a); o[2] = w + 0.0; }, { closed: false, uv: (u, v) => [u * 0.55, v * 2] }); g.add(F.mesh(loop, m.web2)); }
     /* collar roll and lining */
     g.add(F.mesh(grid(n, 14, (u, v, o) => { collar(u, C); const b = v * PI * 1.9 - 0.4, nx = C[0] - 0.05, l = Math.hypot(nx, C[2]), c = Math.cos(b) * 0.05; o[0] = C[0] + nx / l * c; o[1] = C[1] + Math.sin(b) * 0.05; o[2] = C[2] + C[2] / l * c; }, { uv: (u, v) => [u * 5, v * 0.3] }), m.sock));
     g.add(F.mesh(grid(n, 12, (u, v, o) => { collar(u, C); o[0] = C[0] * (1 - 0.12 * v); o[1] = C[1] - v * 0.4; o[2] = C[2] * (1 - 0.1 * v); }, { uv: (u, v) => [u * 4, v] }), m.lining));
@@ -296,7 +294,7 @@
     /* a knit skin over the cloth: firm, a bit thicker at the cuffs, crushed at the back of the knee */
     const m0 = 3.92, m1 = 5.72, r = (s, a, st) => { const ca = Math.cos(a), sa = Math.sin(a), x0 = s - WORN[0], x1 = WORN[1] - s, w = gauss(s - MID, 0.62); let q = under(s, a, st) + 0.018 + 0.02 * Math.max(step(m0 + 0.03, m0 - 0.03, s), step(m1 - 0.03, m1 + 0.03, s)) - 0.012 * (gauss(x0 - 0.2, 0.02) + gauss(x1 - 0.2, 0.02)) + 0.014 * (step(0.2, 0.17, x0) + step(0.2, 0.17, x1)); q += (1 - st) * w * smooth((0.25 - ca) / 1.1) * 0.055 * ridge(n3(ca * 0.8 + 3, sa * 0.8, (s - MID) * 4.2)) + 0.014 * n3(ca * 1.4, sa * 1.4 + 5, s * 1.3) + w * 0.012 * ridge(n3(ca * 2, sa * 2, s * 2.4 + 9)); for (const c of [3.12, 6.32]) q -= 0.016 * gauss(s - c, 0.2); return q; };
     const S = sleeve(main.R, { r, s0: WORN[0], s1: WORN[1], hub: 3.12, tie: 6.32, k: 0.92, m0, m1, sB: LEG.sB, sE: LEG.sE, sg: LEG.sg, cap: 0, buckle: 0.35, gauge: -1.0 });
-    const set = ({ angle = 0, level = 3, pull = 0, flash = 0, flashColor, spin = 0, other: ot = true } = {}) => { const a = clamp(angle), th = lerp(PI / 2, 0.03, a); main.R.bend(th, smooth(a)); main.an.rotation.z = PI / 2 - 0.2 * Math.sin(a * PI / 2); other.R.root.visible = ot; S.set(th, a, { level, pull, flash, flashColor, spin }); };
+    const set = ({ angle = 0, level = 3, pull = 0, flash = 0, flashColor, spin = 0, other: ot = true, flat = 0 } = {}) => { const a = clamp(angle), th = lerp(PI / 2, 0.03, a); main.R.bend(th, smooth(a)); main.an.rotation.z = lerp(PI / 2 - 0.2 * Math.sin(a * PI / 2), PI / 2 - (PI / 2 - th), flat); other.R.root.visible = ot; S.set(th, a, { level, pull, flash, flashColor, spin }); };
     set(); return { group, anchor: S.anchor, set, knee: K };
   };
 

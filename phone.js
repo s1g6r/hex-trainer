@@ -12,7 +12,7 @@
     x.globalAlpha = 1; const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#141c36'); g.addColorStop(1, '#0a0f1e'); x.fillStyle = g; x.fillRect(0, 0, W, H);
     const up = spring(t - UP, 2.4, 8), k = t < AT[0] ? 0.03 * ramp(t, 22.2, 22.4) : AT.reduce((a, h, i) => i && t >= AT[i - 1] ? (i - 1 + F.inout(ramp(t, AT[i - 1], h), 2)) / 4 : a, 0);
     txt('Your average pull', 90, 470, 58, 600, DIM); const v = lerp(3, 5, smooth(k)); txt(v.toFixed(1).replace('.0', ''), 84, 680, 230, 800, BONE, 'left', -0.05);
-    x.globalAlpha = ramp(t, 22.15, 22.4); txt('of 10', 910, 680, 58, 600, DIM, 'right'); x.globalAlpha = 1;
+    x.globalAlpha = ramp(t, 22.15, 22.4); txt('of 10', 420, 680, 58, 600, DIM); x.globalAlpha = 1;
     x.strokeStyle = 'rgba(160,176,220,.16)'; x.lineWidth = 3; [770, 870, 970, 1070].forEach(y => { x.beginPath(); x.moveTo(90, y); x.lineTo(910, y); x.stroke(); });
     /* the line is the same light that ran up her leg */
     const n = 90, head = curve(k); if (k > 0) {
