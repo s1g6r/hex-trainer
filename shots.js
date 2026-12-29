@@ -114,7 +114,7 @@
     if (t < 14.62) return dropCam(t); const [x, z] = at(KEYS[DIVE]), a = dropCam(14.62);
     return ride(t, [[14.62, a], [15.0, { at: [1.2, 15.5, 9.5], look: [0.2, 0.2, 0.3], roll: 10, aperture: 0.1 }, 'whip'], [15.5, { at: [-0.4, 15, 8.4], look: [-0.4, 0.2, 0.2], roll: 2, aperture: 0.1 }, 'soft'], [16.0, { at: [x, 0.72, z + 0.02], look: [x, 0.3, z], up: [0, 0, -1], fov: 40, aperture: 0.02 }, 'dive']], shake(t, [[15, 0.8]], 0.08));
   };
-  shot(13.86, 16, { enter() { show('room', 'board', 'step', 'fx'); }, set: t => { if (t < 14) { dropSet(t); doStep(t, pathA); } else gameSet(t); }, cam: gameCam, look: t => hitLook(t, [[14, 1.1], [15, 0.8], [15.5, 0.5]], { box: [0, 1, 0, 14], flash: [YEL, 1.4 * IN(ramp(t, 15.8, 16), 2)] }) });
+  shot(13.86, 16, { enter() { show('room', 'board', 'step', 'fx'); }, set: t => { if (t < 14) { dropSet(t); doStep(t, pathA); } else gameSet(t); }, cam: gameCam, look: t => hitLook(t, [[14, 1.1], [15, 0.8], [15.5, 0.5]], { box: [0, 1, 0, 14]}) });
 
   /* 6 ---------- inside: it bursts apart, one layer per beat ---------- */
   const labels = t => { const c = F.shotAt(t).cam(t), k = F.lc || (F.lc = new T.PerspectiveCamera()); k.fov = c.fov; k.aspect = F.W / F.H; k.position.set(...c.at); k.up.set(...(c.up || [0, 1, 0])); k.lookAt(...c.look); k.updateProjectionMatrix(); k.updateMatrixWorld(); const O = F.P.hero.layerObjs; F.labelCues = { at: [16.45, 16.7, 17, 17.25], out: [17.7, 17.7, 17.7, 17.7], layer: [0, 2, 4, 5] }; F.labelPoints = Array.from({ length: 7 }, (_, i) => { const side = i === 0 || i === 4 ? -1 : 1, y = O ? O[i].getWorldPosition(wp).y + 0.18 : F.P.hero.group.position.y + 7 - i * 1.15, r = i === 4 ? 0.75 : 1.3; wp.set(side * r, y, 0.55).project(k); return { x: wp.x / 2 + 0.5, y: 0.5 - wp.y / 2 }; }); };
@@ -127,7 +127,7 @@
       const P = F.P, back = shut(t), l = POP.map(p => spring(t - p + 0.02, 2.4, 8.5) * (1 - back)); P.hero.set({ on: 0.8 + 0.4 * bump(t, 16, 0.01, 0.4) + 0.5 * back, press: 0, layers: l }); P.dust.set({ t, amount: 0.3 });
       P.hero.group.rotation.set(0, lerp(-0.45, 0.62, smooth((t - 16) / 1.8)) * (1 - back) + back * Math.PI / 3 * 2, 0); P.hero.group.position.y = (3.6 - 3.5 * l[0]) * (1 - back); glowAt(7, P.hero.group, 1, 4, LY, 4); labels(t);
     },
-    look: t => hitLook(t, POP.map((p, i) => [p, i ? 0.35 : 1.2]), { env: 'studio', envPower: 0.8, bg: '#05070e', fog: null, key: { at: [6, 7, 7], color: '#fff0dc', power: 2.4, size: 0.35 }, rim: { at: [-7, 3, -6], color: '#a9c1ff', power: 3, size: 0.2 }, dome: { color: '#8a97c0', power: 0.4 }, box: [0, 3.5, 0, 6], exposure: 1.12, flash: [YEL, 1.4 * Math.exp(-(t - 16) * 14)] }),
+    look: t => hitLook(t, POP.map((p, i) => [p, i ? 0.35 : 1.2]), { env: 'studio', envPower: 0.8, bg: '#05070e', fog: null, key: { at: [6, 7, 7], color: '#fff0dc', power: 2.4, size: 0.35 }, rim: { at: [-7, 3, -6], color: '#a9c1ff', power: 3, size: 0.2 }, dome: { color: '#8a97c0', power: 0.4 }, box: [0, 3.5, 0, 6], exposure: 1.12}),
     cam(t) { const y = 3.75, d = 19.4; return ride(t, [[16, { at: [0, 5.1, 0.03], look: [0, 3.6, 0], up: [0, 0, -1], fov: 40, aperture: 0.01 }], [16.45, { at: [3.4, y + 8.6, 14.2], look: [0, y + 0.4, 0], up: [0, 1, -0.05], fov: 29, aperture: 0.05, focus: [0, y, 0.9] }, 'land'], [17.7, { at: [-2.4, y + d * 0.38, d * 0.92], look: [0, y, 0], fov: 29, aperture: 0.05, focus: [0, y, 0.9] }, 'soft'], [18, { at: REL, look: [0, 0.35, 0], fov: 33, aperture: 0.1 }, 'whip']], shake(t, POP.map(p => [p, 0.35]).concat([[17.96, 1.5]]), 0.05)); }
   });
 
@@ -148,7 +148,7 @@
       const k = clamp(inout(ramp(t - 0.05, 18.08, 19), 1.7)), p = trail().getPoint(k), a = smooth(ramp(t, 18.06, 18.4)), z = smooth(ramp(t, 18.5, 19)); const near = [p.x + lerp(2.6, 1.7, z), p.y + lerp(0.9, 0.55, z), p.z + lerp(6.2, 4.7, z)], look = [lerp(p.x, b[0] + 0.1, z), lerp(p.y, b[1] - 0.15, z), lerp(p.z, b[2], z)];
       return cam(mix([TX + REL[0], 0.12 + REL[1], REL[2]], near, a), mix([TX, 0.47, 0], look, a), { fov: lerp(33, 30, z), roll: 7 * Math.sin(a * Math.PI) - 4 * Math.sin(z * Math.PI), aperture: 0.09, focus: look }, sh);
     }
-    return ride(t, [[19, { at: h(1.7, 0.55, 4.7), look: h(0.1, -0.15, 0), fov: 30, aperture: 0.08, focus: b }], [19.7, { at: h(1.2, 0.35, 4.5), look: h(0.05, -0.15, 0), fov: 30, aperture: 0.08, focus: b }, 'line'], [20, { at: h(-1.5, 0.95, 4.1), look: h(0, 0.2, 0), fov: 28, roll: -4, aperture: 0.08, focus: b }, 'whip'], [20.5, { at: h(-1.2, 0.85, 4.0), look: h(0, 0.2, 0), fov: 28, roll: -4, aperture: 0.08, focus: b }, 'line'], [21, { at: [4.4, 5.4, 17], look: [1.0, 3.6, 0], fov: 34, aperture: 0.13, focus: [0.3, 4.2, 1] }, 'whip'], [21.82, { at: [3.7, 5.2, 16.3], look: [1.2, 3.7, 0], fov: 34, aperture: 0.13, focus: [0.3, 4.2, 1] }, 'soft'], [22, { at: [5.2, 5.3, 15.5], look: [13, 3.8, 0], fov: 34, aperture: 0.13, focus: 16 }, 'dive']], sh);
+    return ride(t, [[19, { at: h(1.7, 0.55, 4.7), look: h(0.1, -0.15, 0), fov: 30, aperture: 0.08, focus: b }], [19.7, { at: h(1.2, 0.35, 4.5), look: h(0.05, -0.15, 0), fov: 30, aperture: 0.08, focus: b }, 'line'], [20, { at: h(-1.5, 0.95, 4.1), look: h(0, 0.2, 0), fov: 28, roll: -4, aperture: 0.08, focus: b }, 'whip'], [20.5, { at: h(-1.2, 0.85, 4.0), look: h(0, 0.2, 0), fov: 28, roll: -4, aperture: 0.08, focus: b }, 'line'], [21, { at: [4.4, 5.4, 17], look: [1.0, 3.6, 0], fov: 34, aperture: 0.13, focus: [0.3, 4.2, 1] }, 'whip'], [21.82, { at: [3.7, 5.2, 16.3], look: [1.2, 3.7, 0], fov: 34, aperture: 0.13, focus: [0.3, 4.2, 1] }, 'soft'], [22, { at: [5.2, 5.3, 15.5], look: [13, 3.8, 0], fov: 34, aperture: 0.13, focus: [6, 4, 0] }, 'dive']], sh);
   };
   shot(18, 22, { enter: linkEnter, set: linkSet, cam: linkCam, look: t => { const m = smooth(ramp(t, 18.6, 19)) * (1 - smooth(ramp(t, 20.6, 20.9))); return hitLook(t, [[18, 1.3], [19, 0.9], [20, 1.2], [21, 0.3]], { exposure: 1.15 + 0.1 * m, box: [0.6, 3.2, 0, lerp(10, 6.5, m)], key: { at: [5, 7, 8], color: '#ffd4a2', power: 1.6 + 0.7 * m, size: 0.3 } }); } });
 
@@ -157,7 +157,7 @@
     enter: phoneEnter,
     set(t) { const P = F.P; P.room.set({ lamp: 1, window: 1 }); P.phone.set({ t }); const k = ramp(t, 22, 24); P.phone.group.rotation.set(-0.06 + 0.03 * k, lerp(-0.34, 0.1, out(ramp(t, 22, 22.7), 3)) + 0.05 * k, 0.015); allTiles(i => ({ on: i === 0 ? 0.35 : 0 })); },
     look: t => hitLook(t, [[23.4, 0.7]], { exposure: 1.12, box: [0, 4, 6, 9], key: { at: [5, 6, 7], color: '#ffd4a2', power: 1.5, size: 0.3 } }),
-    cam: t => ride(t, [[22, { at: [-3.4, 5.0, 20.4], look: [-13, 4.6, 4], aperture: 0.12, focus: 14 }], [22.3, { at: [-1.2, 5.0, 20.2], look: [0, 5.15, 6], focus: [0, 5, 6.4], aperture: 0.1 }, 'land'], [23.4, { at: [0.4, 4.9, 19.0], look: [0.05, 5.0, 6], focus: [0, 5, 6.4], aperture: 0.1 }, 'line'], [24, { at: [0.9, 4.2, 15.6], look: [0.55, 3.6, 6], focus: [0, 4, 6.4], aperture: 0.1 }, 'dive']], shake(t, [[23.4, 0.6]], 0.05))
+    cam: t => ride(t, [[22, { at: [-3.4, 5.0, 20.4], look: [-13, 4.6, 4], aperture: 0.12, focus: [-3, 5, 6.4] }], [22.3, { at: [-1.2, 5.0, 20.2], look: [0, 5.15, 6], focus: [0, 5, 6.4], aperture: 0.1 }, 'land'], [23.4, { at: [0.4, 4.9, 19.0], look: [0.05, 5.0, 6], focus: [0, 5, 6.4], aperture: 0.1 }, 'line'], [24, { at: [0.9, 4.2, 15.6], look: [0.55, 3.6, 6], focus: [0, 4, 6.4], aperture: 0.1 }, 'dive']], shake(t, [[23.4, 0.6]], 0.05))
   });
   const PHONE_END = S.length;
 
@@ -176,7 +176,7 @@
   shot(24.5, 28, {
     enter() { show('room', 'board'); },
     set(t) { const P = F.P, d = t - 24.5, wave = i => { const [x, z] = at(KEYS[i]); return Math.hypot(x, z) * 0.05; }, off = smooth(ramp(t, 26.6, 27.5)); P.room.set({ lamp: 1 - 0.9 * off, window: 1 - off }); allTiles(i => ({ on: 1.15 * out(ramp(d, wave(i), wave(i) + 0.08), 2) * (0.92 + 0.08 * Math.cos((d - wave(i)) * Math.PI * 2)) * (i ? 1 - smooth(ramp(t, 25.6 + i * 0.12, 26.1 + i * 0.12)) : 1 - smooth(ramp(t, 26.65, 27.3))) + (i ? 0 : 0.5 * bump(t, 26.5, 0.02, 0.3)), press: i ? 0 : bump(t, 26.5, 0.04, 0.4) })); },
-    look: t => hitLook(t, [[24.5, 1.8], [26.5, 0.3]], { fade: 1 - smooth(ramp(t, 27.1, 27.85)), box: [0, 2, -2, 15], fog: ['#070b16', 34, 75], flash: [YEL, 0.9 * Math.exp(-(t - 24.5) * 13)] }),
+    look: t => hitLook(t, [[24.5, 1.8], [26.5, 0.3]], { fade: 1 - smooth(ramp(t, 27.1, 27.85)), box: [0, 2, -2, 15], fog: ['#070b16', 34, 75]}),
     cam: t => ride(t, [[24.5, { at: [0.3, 2.0, 1.6], look: [0, 0.2, 0], fov: 40, up: [0, 1, -0.4], aperture: 0.03 }], [25.4, { at: [1.6, 6.2, 23], look: [0, 3.9, -2], fov: 33, aperture: 0.13, focus: [0, 0.4, 1] }, 'land'], [28, { at: [-0.8, 7.4, 26], look: [0, 4.4, -2], fov: 33, aperture: 0.13, focus: [0, 0.4, 1] }, 'line']], shake(t, [[24.5, 1.6]], 0.12))
   });
 
@@ -186,7 +186,9 @@
   const pj = new T.PerspectiveCamera(), project = (p, t) => { const c = F.shotAt(t).cam(t); pj.fov = c.fov; pj.aspect = F.W / F.H; pj.position.set(...c.at); pj.up.set(...(c.up || [0, 1, 0])); pj.lookAt(...c.look); pj.updateProjectionMatrix(); pj.updateMatrixWorld(); p.project(pj); return { x: p.x / 2 + 0.5, y: 0.5 - p.y / 2 }; };
   F.overlay = (x, W, H, t) => {
     if (t >= 23.7 && t < 24) { const g = F.P.phone.group; g.updateWorldMatrix(true, false); const p = project(g.localToWorld(F.P.phone.level4.clone()), t), k = IN(ramp(t, 23.7, 23.97), 2.6), X = lerp(p.x * W, W / 2, k), Y = lerp(p.y * H, H / 2, k); x.fillStyle = YEL; F.hexPath(x, X, Y, lerp(60, H * 0.95, k)); x.globalAlpha = Math.min(1, k * 30); x.fill(); x.globalAlpha = 1; }
-    if (t >= 24 && t < 24.2) { const k = out(ramp(t, 23.98, 24.2), 2); x.fillStyle = YEL; F.hexPath(x, W / 2, H / 2, lerp(120, H * 1.0, k)); x.rect(W + 5, -5, -W - 10, H + 10); x.fill('evenodd'); }
+    const iris = (a, d, y = 0.5) => { if (t < a || t >= a + d) return; const k = out(ramp(t, a - 0.02, a + d), 2); x.fillStyle = YEL; F.hexPath(x, W / 2, H * y, lerp(90, H * 0.95, k)); x.rect(-5, -5, W + 10, H + 10); x.fill('evenodd'); };
+    const fill = (a, b) => { if (t < a || t >= b) return; x.globalAlpha = IN(ramp(t, a, b - 0.03), 1.6); x.fillStyle = YEL; x.fillRect(0, 0, W, H); x.globalAlpha = 1; };
+    iris(24, 0.2); fill(15.84, 16); iris(16, 0.24); fill(26.4, 26.5); iris(26.5, 0.22, 0.56);
   };
   /* where the reaction-time readouts sit: beside the tile that was hit */
   const rp = F.frame; F.frame = (t, n) => { F.readPoint = t >= 13.9 && t < 14.7 ? { x: 0.74, y: 0.66 } : { x: 0.72, y: 0.6 }; return rp(t, n); };
