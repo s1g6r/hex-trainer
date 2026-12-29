@@ -112,7 +112,7 @@
     /* thrown in, then the band takes up the slack */
     fast: { from: 18.06, to: 20.82, fast: [[18.06, 18.34], [18.86, 19.2]], draw(X, t) {
       const S = fit('and it pulls', 900), B = fit('harder.', 900), S1 = fit('Press fast,', 900), a = 1 - smooth(ramp(t, 20.6, 20.8)), y0 = 470;
-      say(X, 'Press fast,', L0, y0, S1, { a, move: (m, g) => { const at = 18.2 + (1 - g.u) * 0.03, v = 1 - ramp(t, at - 0.11, at); m.x = v > 0 ? -1080 * v : 26 * Math.sin(38 * (t - at)) * Math.exp(-15 * (t - at)); m.k = v > 0 ? -0.22 : 0.12 * Math.sin(38 * (t - at)) * Math.exp(-15 * (t - at)); m.a = v >= 1 ? 0 : 1; } });
+      say(X, 'Press fast,', L0, y0, S1, { a, move: (m, g) => { const at = 18.17 + (1 - g.u) * 0.03, v = 1 - ramp(t, at - 0.11, at); m.x = v > 0 ? -1080 * v : 26 * Math.sin(38 * (t - at)) * Math.exp(-15 * (t - at)); m.k = v > 0 ? -0.22 : 0.12 * Math.sin(38 * (t - at)) * Math.exp(-15 * (t - at)); m.a = v >= 1 ? 0 : 1; } });
       const slack = at => t < at ? 1 - F.in(ramp(t, at - 0.13, at), 1.7) : -0.12 * Math.sin(44 * (t - at)) * Math.exp(-12 * (t - at));
       say(X, 'and it pulls', L0, y0 + S * 1.02, S, { a: a * ramp(t, 18.87, 18.96), move: (m, g) => { m.x = slack(19) * 85 * (g.u - 0); } });
       const hold = smooth(ramp(t, 19.1, 20.5)); say(X, 'harder.', L0, y0 + S * 1.02 + B * 0.86, B, { a: a * ramp(t, 18.9, 18.98), move: (m, g) => { m.x = (slack(19.06) * 95 - 30 * hold) * g.u + Math.sin(t * 190 + g.i) * 0.9 * hold * (1 - ramp(t, 20.4, 20.6)); m.sx = 1 - 0.034 * hold; } }); } },
@@ -126,10 +126,10 @@
     knee: beat('Knee', 23.5, 0, L0, 520, t => ({ bend: 0.2 })),
     elbow: beat('Elbow', 24, 1, R0, 1440, t => ({ bend: -0.16 })),
     /* the letters lock together the way the tiles do */
-    end: { from: 24.38, to: 27.92, fast: [[24.38, 24.62]], draw(X, t) {
-      const S = fit('Trainer', 900), B = fit('Hex', 900), a = 1 - smooth(ramp(t, 27.4, 27.88)), v = 1 - F.in(ramp(t, 24.4, 24.5), 1.5), ring = settle(t, 24.5, 8, 17), snap = (n, dy) => (m, g) => { const s = v > 0 ? v : -0.05 * ring; m.x = (g.u - 0.5) * 190 * s; m.y = dy * s; m.a = ramp(t, 24.39, 24.45); };
-      const z = 1 + 0.014 * ramp(t, 24.5, 27.9), y = 330 + B * 0.33; about(X, 540, 700, z, 0, () => {
-        say(X, 'Hex', L0, y, B, { a, move: snap(3, -70) }); say(X, 'Trainer', L0, y + S * 0.86, S, { a, move: snap(7, 70) });
+    end: { from: 24.499, to: 27.92, fast: [[24.49, 24.66]], draw(X, t) {
+      const S = fit('Trainer', 900), B = fit('Hex', 900), a = 1 - smooth(ramp(t, 27.4, 27.88)), ring = settle(t, 24.5, 6, 17), snap = (n, dy) => (m, g) => { m.x = (g.u - 0.5) * 80 * ring; m.y = dy * ring; };
+      const z = 1 + 0.014 * ramp(t, 24.5, 27.9), y = 244 + B * 0.668; about(X, 540, 700, z, 0, () => {
+        say(X, 'Hex', L0, y, B, { a, move: snap(3, -22) }); say(X, 'Trainer', L0, y + S * 0.86, S, { a, move: snap(7, 22) });
         const k = out(ramp(t, 25.3, 25.62), 3), T1 = fit('Strength and balance,', 900, 600, -0.028), yy = y + S * 0.86 + 150; say(X, 'Strength and balance,', L0, yy + 14 * (1 - k), T1, { w: 600, tr: -0.028, a: a * smooth(ramp(t, 25.3, 25.48)) }); say(X, 'as a game.', L0, yy + T1 * 1.02 + 14 * (1 - k), T1, { w: 600, tr: -0.028, a: a * smooth(ramp(t, 25.4, 25.58)) });
         say(X, 'Concept design by our UIC SHARP team', L0 + 1, yy + T1 * 1.02 + 104, 44, { w: 400, tr: -0.012, a: a * smooth(ramp(t, 26.42, 26.7)) * 0.86 }); }); } },
   };
