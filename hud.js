@@ -152,7 +152,7 @@
     caseLine(X, b, 15, A); caseLine(X, a, 15, A); line(X, b, 15, PULL, A, { glow: 34 }); line(X, a, 15, YEL, A, { glow: 34 });
     let ya = ea[1], y2 = eb[1]; const s = tt < 22.8 ? 1 : -1, gap = size * 1.05 - (y2 - ya) * s; if (gap > 0) { ya -= s * gap / 2; y2 += s * gap / 2; } [[ea, ya, YEL, 'speed'], [eb, y2, PULL, 'pull']].forEach(([e, y, c, s]) => { dot(X, e, 19, c, A); cased(X, s, x1 + 34, y + size * 0.3, size, { c, a: A, w: 800 }); });
   };
-  const curves = (X, t, tt) => { const A = smooth(ramp(tt, 20.95, 21.12)) * (1 - smooth(ramp(tt, 23.72, 23.95))), m = inout(ramp(tt, 22.62, 23.02), 2.2), g = (a, b) => lerp(a, b, m); { const q = X.createLinearGradient(0, 1130, 0, 1500), o = A * (1 - m) * 0.8; q.addColorStop(0, 'rgba(6,9,20,0)'); q.addColorStop(0.45, `rgba(6,9,20,${0.45 * o})`); q.addColorStop(1, `rgba(6,9,20,${o})`); if (o > 0.01) { X.save(); X.globalAlpha = 1; X.fillStyle = q; X.fillRect(-2000, 1130, 5000, 1400); X.restore(); } } plot(X, A, g(420, 664), g(838, 868), g(1640, 1290), g(270, 230), tt, g(1.25, 0.95), 19.6, speedAt, x => x < 23.1 ? pullH(x) : slackH(x), g(58, 50)); };
+  const curves = (X, t, tt) => { const A = smooth(ramp(tt, 20.95, 21.12)) * (1 - smooth(ramp(tt, 23.72, 23.95))), m = inout(ramp(tt, 22.62, 23.02), 2.2), g = (a, b) => lerp(a, b, m); plot(X, A, g(420, 664), g(838, 868), g(1640, 1290), g(270, 230), tt, g(1.25, 0.95), 19.6, speedAt, x => x < 23.1 ? pullH(x) : slackH(x), g(58, 50)); };
 
   /* ==================== 5. five places ==================== */
   const five = (X, t, tt) => {
@@ -205,6 +205,8 @@
     for (let i = 0; i < N; i++) { const tt = N > 1 ? lerp(t, end, (i + 0.5) / N) : t, X = N > 1 ? sheet(1) : ctx; X.save(); unit(X); aim(tt); pose(tt); for (const [, , fn, cover] of on) { X.save(); try { cover ? behind(X, cover, tt, x => fn(x, t, tt)) : fn(X, t, tt); } catch (e) { F.hudError = fn.name + ': ' + e.message; } X.restore(); } X.restore(); if (sum) { sum.globalCompositeOperation = 'lighter'; sum.globalAlpha = 1 / N; sum.drawImage(X.canvas, 0, 0); } for (const c of masks.values()) if (c) spare.push(c); masks.clear(); }
     if (sum) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.drawImage(sum.canvas, 0, 0); ctx.restore(); }
   };
-  F.drawHudUnder = (ctx, W, H, t) => go(ctx, W, H, t, UNDER);
+  /* calm dark ground under the chart and the number, behind every word */
+  const ground = (x, W, H, t) => { const o = 0.8 * smooth(ramp(t, 20.95, 21.15)) * (1 - smooth(ramp(t, 22.55, 22.95))); if (o < 0.01) return; const q = x.createLinearGradient(0, H * 0.59, 0, H * 0.78); q.addColorStop(0, 'rgba(6,9,20,0)'); q.addColorStop(0.45, `rgba(6,9,20,${0.45 * o})`); q.addColorStop(1, `rgba(6,9,20,${o})`); x.save(); x.setTransform(1, 0, 0, 1, 0, 0); x.fillStyle = q; x.fillRect(0, H * 0.59, W, H * 0.41); x.restore(); };
+  F.drawHudUnder = (ctx, W, H, t) => { ground(ctx, W, H, t); go(ctx, W, H, t, UNDER); };
   F.drawHud = (ctx, W, H, t) => go(ctx, W, H, t, OVER);
 }
