@@ -128,7 +128,7 @@
       const S = fit('and it pulls harder.', 900), y0 = 240 + S * 0.72, a = 1 - smooth(ramp(t, 23.5, 23.68)), climb = at => (m, g) => { const b = at - 0.02 + g.u * 0.14, k = ramp(t, b - 0.1, b); m.y = k < 1 ? 74 * (1 - out(k, 1.5)) : -9 * Math.sin(30 * (t - b)) * Math.exp(-13 * (t - b)); m.a = clamp(k * 2.2); };
       say(X, 'Levels go up', L0, y0, S, { a, move: climb(22.1) }); say(X, 'as you do.', L0, y0 + S * 1.06, S, { a, move: climb(22.6) }); } },
     /* instruments: how quick each press was, and how hard the band is pulling */
-    react1: react(14, 1.0), react2: react(15, 0.8),
+    react1: react(14, 1.0),
     level1: level(18.9, 20.45, [[19, 3, 5], [20, 5, 8]], 0.2),
     floor: beat('Floor', 24), wall: beat('Wall', 24.5), table: beat('Table', 25), knee: beat('Knee', 25.5), elbow: beat('Elbow', 26),
     /* rides the camera back from the lens and locks together the way the tiles do */
@@ -136,7 +136,7 @@
       const S = fit('Trainer', 900), B = fit('Hex', 900), a = 1 - smooth(ramp(t, 27.75, 27.94)), fly = Math.pow(1 - ramp(t, 24.56, 24.75), 1.6), ring = t < 24.75 ? 0 : Math.sin(6.2832 * 6 * (t - 24.75)) * Math.exp(-17 * (t - 24.75)), near = smooth(ramp(t, 24.56, 24.67)), snap = (n, dy) => (m, g) => { m.x = (g.u - 0.5) * (260 * fly - 42 * ring); m.y = dy * (3 * fly - ring); };
       const z = 0.986 + 0.014 * ramp(t, 24.5, 27.9), y = 244 + B * 0.668; about(X, 540, 860, z * (1 + 1.5 * fly), 0, () => {
         say(X, 'Hex', L0, y, B, { a: a * near, move: snap(3, -22) }); say(X, 'Trainer', L0, y + S * 0.86, S, { a: a * near, move: snap(7, 22) });
-        const k = out(ramp(t, 25.3, 25.62), 3), T1 = fit('Strength and balance,', 900, 600, -0.028), yy = y + S * 0.86 + 150; say(X, 'Strength and balance,', L0, yy + 14 * (1 - k), T1, { w: 600, tr: -0.028, a: a * smooth(ramp(t, 25.3, 25.48)) }); say(X, 'as a game.', L0, yy + T1 * 1.02 + 14 * (1 - k), T1, { w: 600, tr: -0.028, a: a * smooth(ramp(t, 25.4, 25.58)) });
+        const k = out(ramp(t, 25.3, 25.62), 3), T1 = fit('Strength and balance', 900, 600, -0.028), yy = y + S * 0.86 + 150; say(X, 'Strength and balance', L0, yy + 14 * (1 - k), T1, { w: 600, tr: -0.028, a: a * smooth(ramp(t, 25.3, 25.48)) }); say(X, 'for older adults.', L0, yy + T1 * 1.02 + 14 * (1 - k), T1, { w: 600, tr: -0.028, a: a * smooth(ramp(t, 25.4, 25.58)) });
         say(X, 'Concept design by our UIC SHARP team', L0 + 1, yy + T1 * 1.02 + 104, 47, { w: 600, tr: -0.014, a: a * smooth(ramp(t, 25.42, 25.58)) }); }); } }),
   };
   /* five words, one place, one size: only the word changes. A single frame of punch on the cut */

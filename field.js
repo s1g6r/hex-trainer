@@ -1,4 +1,4 @@
-/* The field: an endless dark floor of light-up hexagons that rise and spell GAME ON.
+/* The field: an endless dark floor of light-up hexagons that rise and spell MOVE MORE.
    Film.makeField() -> { group, set({ t }) }, Film.fieldCam(t), Film.fieldLook(t).  t = seconds since the chord at 12.0, 0..2.
    Everything a tile does is worked out in the vertex shader from its place, its seed and the clock. */
 {
@@ -7,15 +7,14 @@
   /* ---------- the letters, drawn on the honeycomb ----------
      A letter gives, for row k of 13, the stretches [from, to) that are lit, in tiles. Every slope is half a tile per row, the only slope this floor can draw cleanly. */
   const cut = (k, H, c) => Math.max(0, (c - Math.min(k, H - 1 - k)) * 0.5);
-  const G = [6, (k, H) => { const i = cut(k, H, 2); return k < 2 || k > H - 3 ? [[i, 6 - i]] : k < 6 ? [[i, 2 + i]] : k < 8 ? [[0, 2], [3, 6]] : [[i, 2 + i], [4 - i, 6 - i]]; }];
-  const A = [6, k => { const i = Math.max(0, (3 - k) * 0.5); return k < 2 || k === 7 || k === 8 ? [[i, 6 - i]] : [[i, i + 2], [4 - i, 6 - i]]; }];
   const M = [8, k => { const a = k * 0.5 + 0.5, r = [[0, 2], [6, 8]]; if (a < 4) r.push([a, Math.min(a + 2, 4)], [Math.max(6 - a, 4), 8 - a]); return r; }];
   const E = [5, (k, H) => k < 2 || k > H - 3 ? [[0, 5]] : k === 6 || k === 7 ? [[0, 4]] : [[0, 2]]];
-  const O = [13, k => { const y = Math.abs(k - 6), h = (13 - y) / 2, r = (7 - y) / 2; return y < 4 ? [[6.5 - h, 6.5 - r], [6.5 + r, 6.5 + h]] : [[6.5 - h, 6.5 + h]]; }];
-  const N = [12, k => [[0, 3], [9, 12], [Math.max(0, k * 0.5 + 1.5), Math.min(12, k * 0.5 + 4.5)]]];
-  const letters = new Map(), write = (list, x, r0, gap, id) => list.forEach(([w, f]) => { for (let k = 0; k < 13; k++) { const r = r0 + k, o = (r & 1) * 0.5; f(k, 13).forEach(([a, b]) => { for (let c = Math.ceil(x + a - o - 1e-6); c + o < x + b - 1e-6; c++) letters.set(r + ',' + Math.round((c + o) * 2), id); }); } x += w + gap; id++; });
-  write([G, A, M, E], -7, -22, 1, 1); write([O, N], -6.5, -6, 1.5, 5);               // the heart of the O is where the seven real tiles lie
-  const MID = [6.95 * SP, 1.5, -8 * ROW];
+  const O = [7, (k, H) => { const i = cut(k, H, 2); return k < 2 || k > H - 3 ? [[i, 7 - i]] : [[i, 2 + i], [5 - i, 7 - i]]; }];
+  const V = [7, k => { const o = Math.max(0, (k - 7) * 0.5); return [[o, o + 2], [5 - o, 7 - o]]; }];
+  const R = [6, k => k < 2 || k === 5 || k === 6 ? [[0, k === 0 || k === 6 ? 5 : 5.5]] : k < 5 ? [[0, 2], [4, 6]] : [[0, 2], [1.5 + (k - 7) * 0.5, 3.5 + (k - 7) * 0.5]]];
+  const letters = new Map(), write = (list, x, r0, gap, id) => list.forEach(([w, f]) => { for (let k = 0; k < 13; k++) { const r = r0 + k, o = (r & 1) * 0.5; f(k, 13).forEach(([a, b]) => { for (let c = Math.ceil(x + a - o - 1e-6); c + o < x + b - 1e-6; c++) letters.set(r + ',' + Math.round((c + o) * 2), id); }); } x += w + gap; });
+  write([M, O, V, E], -13, -22, 1, 1); write([M, O, R, E], -12.5, -6, 1, 5);           // the heart of the lower O is where the seven real tiles lie
+  const MID = [2.0 * SP, 1.5, -8 * ROW];
   letters.set('0,0', 7); [[0, 2], [0, -2], [1, -1], [-1, 1], [-1, -1]].forEach(([r, x]) => letters.set(r + ',' + x, 7)); letters.set('1,1', 8);
 
   /* ---------- one tile ---------- */
@@ -32,7 +31,7 @@
   const MOVE = `
     attribute vec4 aI; attribute float aN; uniform float uT;
     float pulse(float x,float up,float dn){return x<=0.?0.:smoothstep(0.,up,x)*exp(-max(x-up,0.)/dn);}
-    /* place, seed, letter (0 = floor, 1-4 GAME, 5-6 ON, 7 the first tiles, 8 the one the foot will press) -> height, light */
+    /* place, seed, letter (0 = floor, 1 MOVE, 5 MORE, 7 the first tiles, 8 the one the foot will press) -> height, light */
     vec2 tile(vec2 p,float s,float id){
       float d=length(p),far=exp(-d/170.),h=0.,l=0.;
       float arr=pow(d/340.,.625), a=uT-arr-s*.014, live=smoothstep(.0,.25,a)*(1.-smoothstep(1.45,1.7,uT));
@@ -42,11 +41,11 @@
       h+=live*near*(1.7*s*s+1.1*(1.+sin(d*.27-uT*8.5+s*.5))*.5+.8*(1.+sin(p.x*.13+p.y*.21+uT*4.))*.5);
       float off=1.47+.3*(1.-sqrt(clamp(d/95.,0.,1.)))+s*.03, q=smoothstep(off,off+.09,uT);
       if(id>.5&&id<6.5){
-        float t0=id<4.5?.23+.0019*(p.x+22.):.37+.0013*(p.x+20.), x=uT-t0-s*.035, r=x>0.?1.-exp(-10.*x)*cos(x*15.):0.;
+        float t0=id<4.5?.23+.0019*(p.x+40.):.40+.0013*(p.x+39.), x=uT-t0-s*.035, r=x>0.?1.-exp(-10.*x)*cos(x*15.):0.;
         h=mix(h,(id<4.5?5.2:6.4)*r+.7*h+1.6*w2*step(id,4.5)+2.4*w3,smoothstep(0.,.05,x))*(1.-q); l=(l*.9*smoothstep(.5,.7,uT)+smoothstep(0.,.05,x)*(1.+1.1*exp(-max(x,0.)*9.)))*(1.-q);
       }
       float in1=exp(-pow((uT-off)/.03,2.))*near; l+=in1*.6*far; h+=in1*1.6;
-      if(id<.5&&s>.978){ vec2 m=abs(p-vec2(21.,-20.)); l+=step(1.,max(m.x/52.,m.y/44.))*live*far*(.35+.35*sin(uT*7.+s*900.))*.9; }
+      if(id<.5&&s>.978){ vec2 m=abs(p-vec2(6.2,-20.)); l+=step(1.,max(m.x/52.,m.y/44.))*live*far*(.35+.35*sin(uT*7.+s*900.))*.9; }
       if(id>6.5){ float e=1.05+.9*exp(-uT*8.); l=e*(1.-smoothstep(.12,.42,uT)); l+=.09; l=max(l,id>7.5?1.1*smoothstep(1.5,1.7,uT):1.3*exp(-pow((uT-1.79)/.05,2.))); h=0.; }
       return vec2(h,l);
     }
@@ -92,7 +91,7 @@
 
   F.makeField = () => {
     const group = new T.Group(), U = { uT: { value: 0 } }, r = F.rng(4711), near = [], far = [];
-    for (let i = -84; i <= 34; i++) for (let c = -56; c <= 70; c++) {
+    for (let i = -84; i <= 34; i++) for (let c = -64; c <= 68; c++) {
       const x2 = 2 * c + (i & 1), x = x2 / 2 * SP, z = i * ROW, seed = r(), dx = (x - MID[0]) / 150, dz = (z + 30) / (z < -30 ? 205 : 120); if (dx * dx + dz * dz > 1) continue;
       const id = letters.get(i + ',' + x2) || 0; let n = 0; [[0, 2], [1, 1], [1, -1], [0, -2], [-1, -1], [-1, 1]].forEach(([a, b], k) => { const q = letters.get((i + a) + ',' + (x2 + b)) || 0; n += Math.pow(4, k) * (q === 8 ? 3 : q === 7 ? 2 : q ? 1 : 0); });
       (Math.hypot(x, z) < 18 ? near : far).push([x, z, seed, id, n]);
@@ -107,7 +106,7 @@
 
   /* ---------- the camera: rocket up, hang, dive home ----------
      The eye rides a straight line between the marks and its height changes by ratio, so the climb feels steady at every size. */
-  const S0 = { D: Math.hypot(0.2, 24, 3.2), e: Math.asin(24 / Math.hypot(0.2, 24, 3.2)), a: Math.atan2(0.2, 3.2), L: [0, 0, 0], fov: 33 }, S2 = { D: Math.hypot(5, 6.7), e: 0, a: Math.atan2(5, 6.7), L: [1.5, 1.35, 2.7], fov: 35 }, DH = 225, FH = 46, EH = 1.075;
+  const S0 = { D: Math.hypot(0.2, 24, 3.2), e: Math.asin(24 / Math.hypot(0.2, 24, 3.2)), a: Math.atan2(0.2, 3.2), L: [0, 0, 0], fov: 33 }, S2 = { D: Math.hypot(5, 6.7), e: 0, a: Math.atan2(5, 6.7), L: [1.5, 1.35, 2.7], fov: 35 }, DH = 238, FH = 46, EH = 1.075;
   const pose = t => {
     const up = 1 - Math.pow(1 - Math.pow(ramp(t, 0.0, 0.64), 1.5), 3.4), q = ramp(t, 1.48, 1.92), dn = 1 - Math.pow(1 - Math.pow(q, 2.6), 1.6), h = ramp(t, 0.3, 1.6);
     const dh = DH * (1.03 - 0.06 * h), ah = lerp(-0.1, 0.09, smooth(h)), eh = EH - 0.05 * h;
