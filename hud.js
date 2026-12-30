@@ -94,7 +94,7 @@
 
   /* ==================== 3. the game ==================== */
   /* tile, hit, lights up, what it trains, its size, where it hangs, when it goes, which way it turns */
-  const STEPS = [[5, 14, 13.9, 'Reaction', 214, 540, 1010, 14.72, -0.16], [0, 15, 14.2, 'Balance', 236, 540, 860, 15.8, 0.16], [3, 16, 15.4, 'Strength', 214, 540, 800, 17.56, -0.14], [1, 16.5, 16.1], [6, 17, 16.6]], QUICK = [[2, 17.25], [4, 17.5]];
+  const STEPS = [[5, 14, 13.9, 'Reaction', 214, 540, 830, 14.72, -0.16], [0, 15, 14.2, 'Balance', 236, 540, 830, 15.8, 0.16], [3, 16, 15.4, 'Strength', 214, 540, 800, 17.56, -0.14], [1, 16.5, 16.1], [6, 17, 16.6]], QUICK = [[2, 17.25], [4, 17.5]];
   const ribbon = (a, b, k0, k1, bow) => { const l = [], dx = b[0] - a[0], dz = b[1] - a[1], q = Math.hypot(dx, dz), n = 26; for (let i = 0; i <= n; i++) { const k = lerp(k0, k1, i / n), s = Math.sin(PI * k) * bow; l.push([a[0] + dx * k - dz / q * s, a[1] + dz * k + dx / q * s]); } return l; };
   /* a plane that faces the lens, one hand's reach away: solid figures live on it */
   const NEAR = 9, facing = (x, y, yaw) => { const M = lens.matrixWorld.elements, r = [M[0], M[1], M[2]], u = [M[4], M[5], M[6]], b = [M[8], M[9], M[10]], ppu = H1 / 2 / Math.tan(lens.fov * PI / 360) / NEAR, e = lens.position, o = [0, 1, 2].map(i => [e.x, e.y, e.z][i] - b[i] * NEAR + r[i] * (x - 540) / ppu - u[i] * (y - H1 / 2) / ppu), c = Math.cos(yaw), s = Math.sin(yaw); return { o, ppu, r: [0, 1, 2].map(i => r[i] * c + b[i] * s), u, b: [0, 1, 2].map(i => b[i] * c - r[i] * s) }; };
